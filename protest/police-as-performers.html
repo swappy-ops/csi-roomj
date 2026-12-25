@@ -1,0 +1,605 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Police as Performers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: surveillance-room poster. A live canvas "lens" over a police line is the thesis (behaviour changes under observation),
+   then a sticky tab rail over tickable question cards, stair-step coding scales and a live record builder.
+   Colour is semantic: police = cyan, protesters = orange, observation = yellow. */
+:root{
+  --bg:#0A0E1A; --surface:#121829; --ink:#EEF1F6; --mute:#8E98AD; --line:#27314B;
+  --police:#46D3F0; --police-soft:#0F2F3A; --pro:#FF5530; --pro-soft:#3A1810;
+  --lens:#F4E94A; --lens-ink:#0A0E1A; --on:#0A0E1A;
+  --display:'Archivo','Arial Narrow',Arial,sans-serif;
+  --body:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#ECEEE5; --surface:#F8F9F3; --ink:#0A0E1A; --mute:#566075; --line:#C4C9D2;
+  --police:#0A6C86; --police-soft:#D3E7ED; --pro:#CF3811; --pro-soft:#F7D9CF;
+  --lens:#F4E94A; --lens-ink:#0A0E1A; --on:#FFFFFF; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#ECEEE5; --surface:#F8F9F3; --ink:#0A0E1A; --mute:#566075; --line:#C4C9D2;
+  --police:#0A6C86; --police-soft:#D3E7ED; --pro:#CF3811; --pro-soft:#F7D9CF;
+  --lens:#F4E94A; --lens-ink:#0A0E1A; --on:#FFFFFF; color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding-inline:16px;padding-block:0 90px;overflow-x:hidden}
+.wrap{max-width:1080px;margin-inline:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--lens);outline-offset:2px}
+::selection{background:var(--lens);color:var(--lens-ink)}
+
+/* masthead */
+header.mast{padding-block:28px 18px;display:grid;gap:18px}
+.tag{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag b{background:var(--lens);color:var(--lens-ink);padding:5px 8px;font-weight:500}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:var(--pro);display:inline-block;animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.theme{margin-left:auto;border:1px solid var(--line);background:var(--surface);padding:6px 10px;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+h1{font:900 clamp(54px,14.2vw,176px)/.82 var(--display);font-stretch:62%;text-transform:uppercase;margin:0;letter-spacing:-.012em}
+h1 .l2{display:inline-block;background:var(--lens);color:var(--lens-ink);padding:.02em .1em 0;margin-top:.06em;transform:rotate(-1.2deg);transform-origin:left center}
+.lede{font-size:clamp(17px,2.2vw,21px);max-width:60ch}
+.lede b{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--lens) 70%,transparent) 60%);font-weight:600}
+
+/* stage */
+.stagewrap{border:2px solid var(--ink);position:relative;background:var(--bg)}
+canvas#stage{display:block;width:100%;height:clamp(340px,50vw,470px);touch-action:pan-y;cursor:crosshair}
+.cap{font:400 12px/1.5 var(--mono);color:var(--mute);padding:8px 12px;border-top:2px solid var(--ink);display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:space-between}
+.cap b{color:var(--lens);font-weight:500}
+:root[data-theme="light"] .cap b{color:var(--ink);background:var(--lens);padding:0 4px}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .cap b{color:var(--ink);background:var(--lens);padding:0 4px}}
+
+/* marquee */
+.mq{margin:22px -16px 0;background:var(--lens);color:var(--lens-ink);overflow:hidden;white-space:nowrap;border-block:2px solid var(--ink)}
+.mq div{display:inline-block;padding:10px 0;font:800 20px/1 var(--display);font-stretch:70%;text-transform:uppercase;letter-spacing:.06em;animation:mq 38s linear infinite}
+.mq span{margin-inline:18px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* tabs */
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);margin-inline:-16px;padding-inline:16px}
+nav.rail .in{max-width:1080px;margin-inline:auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.rail button{flex:none;border:0;background:none;padding:14px 16px 12px;font:800 15px var(--display);font-stretch:75%;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);border-bottom:5px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav.rail button:hover{color:var(--ink)}
+nav.rail button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--lens)}
+
+section.panel{padding-block:36px 8px;display:grid;gap:28px}
+h2{font:900 clamp(40px,8vw,92px)/.86 var(--display);font-stretch:62%;text-transform:uppercase;margin:0;text-wrap:balance}
+h3{font:500 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.16em;margin:0;color:var(--mute)}
+.sub{color:var(--mute);max-width:66ch}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+
+/* big quotes */
+.rq{font:800 clamp(24px,4vw,44px)/1.04 var(--display);font-stretch:78%;text-transform:uppercase;max-width:26ch;text-wrap:balance;border-left:10px solid var(--lens);padding-left:18px}
+.rq.p{border-color:var(--pro)}
+.rq.c{border-color:var(--police)}
+.rq small{display:block;font:500 12px var(--mono);letter-spacing:.14em;color:var(--mute);margin-bottom:8px;text-transform:uppercase}
+
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0;border:2px solid var(--ink)}
+.layers>div{padding:20px;display:grid;gap:8px;align-content:start;border-right:2px solid var(--ink);margin-right:-2px;background:var(--surface)}
+.layers .k{font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;padding:4px 7px;justify-self:start}
+.layers .o{font:800 28px/1 var(--display);font-stretch:70%;text-transform:uppercase}
+.layers .a .k{background:var(--lens);color:var(--lens-ink)}
+.layers .b .k{background:var(--ink);color:var(--bg)}
+.layers .c .k{background:var(--pro);color:var(--on)}
+
+/* episode flow */
+.seq{display:flex;flex-wrap:wrap;gap:0}
+.seq div{flex:1 1 150px;min-width:0;background:var(--surface);border:2px solid var(--ink);padding:14px;margin:0 -2px -2px 0;position:relative}
+.seq .t{font:500 11px var(--mono);letter-spacing:.14em;display:block;margin-bottom:6px;color:var(--lens)}
+:root[data-theme="light"] .seq .t{color:var(--pro)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .seq .t{color:var(--pro)}}
+.seq b{display:block;font:700 15px/1.25 var(--body)}
+.bounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+
+/* callouts */
+.call{border:2px solid var(--ink);padding:20px;display:grid;gap:10px;background:var(--surface);align-content:start}
+.call.hot{border-color:var(--pro)}
+.call.lens{border-color:var(--lens)}
+.h0{display:grid;gap:10px;background:var(--lens);color:var(--lens-ink);padding:22px;border:2px solid var(--ink)}
+.h0 h3{color:var(--lens-ink);opacity:.7}
+.h0 .big{font:900 clamp(22px,3.6vw,38px)/1.02 var(--display);font-stretch:75%;text-transform:uppercase}
+.h0 .big i{font:italic 900 1.2em var(--display);font-stretch:75%}
+
+/* hypothesis cards */
+.hyp{background:var(--surface);border:2px solid var(--ink);padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.hyp .id{font:900 84px/.8 var(--display);font-stretch:62%;color:var(--c,var(--lens));margin-bottom:2px}
+.hyp .nm{font:800 22px/1.05 var(--display);font-stretch:75%;text-transform:uppercase}
+.hyp .test{font:400 13px/1.45 var(--mono);color:var(--mute);border-top:1px dashed var(--line);padding-top:10px}
+
+/* ladder */
+.lad{display:grid;gap:10px}
+.lad .r{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center;border:2px solid var(--ink);padding:16px 18px;background:var(--surface)}
+.lad .r .w{font:800 clamp(18px,2.6vw,28px)/1.05 var(--display);font-stretch:78%;text-transform:uppercase;min-width:0}
+.lad .r .w u{text-decoration:none;color:var(--mute);font-weight:600}
+.lad .r .w b{background:var(--lens);color:var(--lens-ink);padding:0 .22em}
+.lad .r .o{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;border:2px solid var(--c);color:var(--c);padding:7px 10px;white-space:nowrap}
+@media (max-width:560px){.lad .r{grid-template-columns:1fr}.lad .r .o{justify-self:start}}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--bg);padding:5px 10px;font:500 13px var(--body)}
+button.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--lens);border-color:var(--lens);color:var(--lens-ink);font-weight:600}
+.chip.st{background:var(--surface)}
+ul.plain{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.plain li{padding-left:22px;position:relative}
+ul.plain li::before{content:"";position:absolute;left:0;top:.62em;width:11px;height:3px;background:var(--lens)}
+ul.plain.c li::before{background:var(--police)}
+ul.plain.no li::before{background:var(--pro)}
+
+/* stairs */
+.stairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;align-items:end}
+.step{border:2px solid var(--line);background:var(--surface);padding:0;display:flex;flex-direction:column;text-align:left;min-width:0}
+.step .tx{padding:10px 10px 8px;display:grid;gap:4px}
+.step .d{font:900 40px/.85 var(--display);font-stretch:62%}
+.step .l{font:600 13px/1.2 var(--body)}
+.step .bar{height:var(--h);background:var(--bar,var(--lens));opacity:.85}
+.step:hover{border-color:var(--ink)}
+.step[aria-pressed="true"]{border-color:var(--ink);border-width:3px}
+.step[aria-pressed="true"] .bar{opacity:1}
+.info{border:2px solid var(--ink);padding:16px 18px;display:grid;gap:6px;background:var(--surface);min-height:96px}
+.info .t{font:800 26px/1.05 var(--display);font-stretch:75%;text-transform:uppercase}
+
+/* interviews */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.meter{display:flex;align-items:center;gap:12px;font:500 13px var(--mono);color:var(--mute)}
+.meter i{display:block;width:160px;height:10px;background:var(--line);position:relative}
+.meter i u{position:absolute;inset:0 auto 0 0;background:var(--c);width:0;transition:width .25s}
+.btn{border:2px solid var(--ink);background:var(--surface);padding:8px 14px;font:800 13px var(--display);font-stretch:80%;text-transform:uppercase;letter-spacing:.1em}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.solid{background:var(--lens);color:var(--lens-ink);border-color:var(--lens)}
+.btn.solid:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:grid;gap:8px}
+.grp>h3{display:flex;gap:12px;align-items:center;color:var(--ink);font-size:13px;margin-top:10px}
+.grp>h3::after{content:"";height:2px;flex:1;background:var(--line)}
+.q{display:grid;grid-template-columns:34px auto 1fr auto;gap:12px;align-items:start;background:var(--surface);border:2px solid var(--line);padding:12px 14px;border-left:8px solid var(--side)}
+.q:hover{border-color:var(--side)}
+.q .n{font:500 12px/1.9 var(--mono);color:var(--mute)}
+.q input{appearance:none;width:22px;height:22px;border:2px solid var(--ink);margin:2px 0 0;background:var(--bg);display:grid;place-content:center;cursor:pointer}
+.q input:checked{background:var(--side);border-color:var(--side)}
+.q input:checked::after{content:"";width:10px;height:5px;border:solid var(--on);border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+.q .t{font-size:17px;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.q:has(input:checked) .t{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line)}
+.q .cp{border:0;background:none;color:var(--mute);font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 6px}
+.q .cp:hover{color:var(--ink)}
+.q.police{--side:var(--police)}
+.q.pro{--side:var(--pro)}
+.q.key{background:var(--lens);color:var(--lens-ink);border-color:var(--lens)}
+.q.key .n,.q.key .cp,.q.key:has(input:checked) .t{color:var(--lens-ink)}
+.q.key input{border-color:var(--lens-ink);background:transparent}
+.q.key input:checked{background:var(--lens-ink)}
+.q.key input:checked::after{border-color:var(--lens)}
+.pill{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:5px 7px;background:var(--side-soft);color:var(--side)}
+.pill.police{--side:var(--police);--side-soft:var(--police-soft)}
+.pill.pro{--side:var(--pro);--side-soft:var(--pro-soft)}
+@media (max-width:560px){.q{grid-template-columns:auto 1fr}.q .n{display:none}.q .cp{grid-column:2;justify-self:start;padding-left:0}}
+
+/* sheet */
+.sheet{display:grid;border:2px solid var(--ink);background:var(--surface)}
+.row{display:grid;grid-template-columns:minmax(130px,200px) 1fr;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);align-items:center}
+.row:last-child{border-bottom:0}
+.row .vn{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.row.grpH{background:var(--bg);display:block}
+.row.grpH span{font:800 14px var(--display);font-stretch:75%;text-transform:uppercase;letter-spacing:.12em}
+.rec{font:500 13px/1.7 var(--mono);background:var(--ink);color:var(--bg);padding:14px;overflow-wrap:anywhere;min-height:3.4em}
+.rec em{font-style:normal;background:var(--lens);color:var(--lens-ink);padding:0 4px;margin-right:2px}
+.logwrap{overflow-x:auto;border:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font:400 12.5px var(--mono);min-width:900px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--surface);text-transform:uppercase;letter-spacing:.08em;font-weight:500;color:var(--mute)}
+tr.ex td{color:var(--mute)}
+.empty{padding:18px;color:var(--mute);font:400 13px var(--mono)}
+.bars{display:grid;gap:8px}
+.bars .b{display:grid;grid-template-columns:120px 1fr 120px;gap:12px;align-items:center;font:500 12px var(--mono)}
+.bars .tr{height:22px;background:var(--line);position:relative}
+.bars .tr u{position:absolute;inset:0 auto 0 0;background:var(--pro);transition:width .3s}
+.bars .v{color:var(--mute);text-align:right}
+@media (max-width:560px){.row{grid-template-columns:1fr;gap:6px}.bars .b{grid-template-columns:70px 1fr 78px;gap:8px}}
+.tl{font:400 14px/1.8 var(--mono);background:var(--surface);border:2px solid var(--ink);padding:14px 16px;overflow-x:auto;white-space:nowrap}
+.tl span{background:var(--lens);color:var(--lens-ink);padding:0 5px;margin-right:8px}
+.rules{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.title-card{font:900 clamp(28px,5vw,56px)/.94 var(--display);font-stretch:66%;text-transform:uppercase}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--lens);color:var(--lens-ink);padding:10px 16px;font:500 13px var(--mono);opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{border-top:2px solid var(--ink);margin-top:40px;padding-top:16px;color:var(--mute);font-size:13px;max-width:70ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+<header class="mast">
+  <div class="tag"><b>Field protocol v2</b><span class="rec-dot"></span><span>Delhi demonstrations</span><span>Observer / interviewer</span><button class="theme" id="themeBtn" type="button">Theme</button></div>
+  <h1>Police as<br><span class="l2">Performers</span></h1>
+  <p class="lede">Identity, command and discretion in Delhi protest policing. The question is not whether police perform. It is whether behaviour <b>changes as a function of visibility, identity, command, unit and interaction</b>.</p>
+  <div class="stagewrap">
+    <canvas id="stage" aria-label="Animated illustration: a line of officers advances when outside the yellow lens and holds steady and displays IDs inside it"></canvas>
+    <div class="cap"><span>Move the lens over the line. Officers inside it hold position and show an ID. Outside it they drift forward.</span><span><b>Illustration of H1.</b> Nothing here is data.</span></div>
+  </div>
+</header>
+
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<nav class="rail" aria-label="Sections"><div class="in" role="tablist" id="tabs"></div></nav>
+
+<section class="panel" id="p-frame" role="tabpanel">
+  <h2>Refined frame</h2>
+  <div class="rq"><small>Primary question</small>How does police behaviour during demonstrations change with visibility, identification, unit affiliation, command structure and interaction with protesters?</div>
+  <div class="rq c"><small>Secondary question</small>To what extent is police conduct determined by institutional orders, and to what extent is it produced through individual discretion and interaction?</div>
+  <div class="rq p"><small>Performance hypothesis</small>Officers may modify their behaviour when their identity, actions or authority are more visible to protesters, journalists, cameras or supervisors.</div>
+
+  <div class="h0">
+    <h3>Null hypothesis, stated up front</h3>
+    <div class="big">H<i>0</i>: observable differences in police behaviour are not meaningfully associated with visibility or identification once unit, command and crowd behaviour are accounted for.</div>
+    <p>Without it, "performance" becomes something you can always find after the fact.</p>
+  </div>
+
+  <h3>Keep three layers of evidence apart</h3>
+  <div class="layers">
+    <div class="a"><span class="k">Layer: observed</span><span class="o">What happened?</span><p class="sub" style="color:inherit;opacity:.8">Observable behaviour, coded from what you can see.</p></div>
+    <div class="b"><span class="k">Layer: explained</span><span class="o">Why might it have happened?</span><p class="sub" style="color:inherit;opacity:.8">Competing explanations, tested against the coding.</p></div>
+    <div class="c"><span class="k">Layer: reported</span><span class="o">What does the participant say?</span><p class="sub" style="color:inherit;opacity:.8">Interview evidence. It never stands in for the other two.</p></div>
+  </div>
+  <p class="sub">This stops interviews from turning into confirmation of what you already believe.</p>
+
+  <h3>Unit of analysis: one police-protester episode with a clear start and end</h3>
+  <div class="bounds">
+    <div class="call lens"><h3>Begins</h3><p>First observable interaction preceding escalation.</p></div>
+    <div class="call lens"><h3>Ends</h3><p>Separation, arrest, retreat, cessation of force, or loss of observation.</p></div>
+  </div>
+  <div class="seq">
+    <div><span class="t">CONTEXT</span><b>What happened immediately before? What did the officer perceive?</b></div>
+    <div><span class="t">ACTORS</span><b>Who is involved: unit, rank, protesters, press?</b></div>
+    <div><span class="t">COMMAND</span><b>What order was issued, by whom, how?</b></div>
+    <div><span class="t">BEHAVIOUR</span><b>What did the officer do?</b></div>
+    <div><span class="t">RESPONSE</span><b>How did protesters respond?</b></div>
+    <div><span class="t">OUTCOME</span><b>What happened afterwards?</b></div>
+  </div>
+  <p class="sub">Both sides are actors. A protester filming, chanting or pushing a barricade changes what an officer does, and an officer raising a baton or removing a nameplate changes what the crowd does. The model is interactional, not bad police against passive protesters. The method is micro-ethnography plus behavioural coding.</p>
+
+  <div class="rq"><small>The question underneath it all</small>How does an institution translate an abstract mandate to maintain public order into physical behaviour by individual officers, and how much is fixed before the interaction versus produced during it?</div>
+
+  <div class="call">
+    <h3>Context from the brief</h3>
+    <p>Your earlier brief pointed to live material around the current protests: Supreme Court proceedings on proportionality and officer identification, a Delhi High Court request on always-on body cameras, reports of missing nameplates, competing injury accounts, and a July 20 record attributing RAF action to a Delhi Police DCP's direction. These are as reported in the brief and are not independently checked here. They show why the variables matter. They are not findings.</p>
+  </div>
+</section>
+
+<section class="panel" id="p-hyp" role="tabpanel" hidden>
+  <h2>Five explanations. One survives.</h2>
+  <div class="grid" id="hypGrid"></div>
+
+  <h3>The central comparison</h3>
+  <p class="sub">Change one thing, hold the rest, and see which explanation moves the behaviour.</p>
+  <div class="lad" id="lad"></div>
+  <p class="sub">Crowd interaction is handled inside every episode, by coding the preceding event and what protesters did.</p>
+
+  <h3>Visibility variables to record</h3>
+  <div class="chips" id="visVars"></div>
+
+  <h3>Visibility gradient. Tap a level.</h3>
+  <div class="stairs" id="visSt" style="--bar:var(--lens)"></div>
+  <div class="info" id="visInfo"></div>
+  <p class="sub">Code every episode on this scale, then measure whether the officer's observable behaviour changes. That is much closer to testing the original intuition.</p>
+
+  <h3>Nameplate and identification, expanded</h3>
+  <div class="grid">
+    <div class="call"><h3>Nameplate</h3><ul class="plain" id="npList"></ul></div>
+    <div class="call"><h3>Officer identification</h3><ul class="plain c" id="idList"></ul></div>
+  </div>
+  <div class="rq"><small>The question is not</small>Why did this officer hide their name?</div>
+  <div class="rq c"><small>It is</small>Is individual accountability associated with different observable conduct?</div>
+
+  <h3>"Are local cops harder?" becomes unit type</h3>
+  <div class="grid">
+    <div class="call"><h3>Unit type</h3><ul class="plain c" id="unitList"></ul></div>
+    <div class="call hot"><h3>Measure the same things for every unit</h3><ul class="plain no" id="hardList"></ul></div>
+  </div>
+  <p class="sub">"Harder" never appears in the data collection. You decide afterwards whether any behavioural differences exist.</p>
+</section>
+
+<section class="panel" id="p-officers" role="tabpanel" hidden>
+  <div class="toolbar"><h2>Police interview</h2><div class="meter"><span id="m-off">0/0</span><i><u id="b-off" style="--c:var(--police)"></u></i></div></div>
+  <p class="sub">Less conversation, more institutional reconstruction. Tick each question as you ask it. You are mapping authority, not collecting tactical intelligence.</p>
+  <div id="offList" class="grp" style="gap:14px"></div>
+  <div class="actions"><button class="btn solid" data-copy="off" type="button">Copy all police questions</button><button class="btn" data-reset="off" type="button">Reset ticks</button></div>
+</section>
+
+<section class="panel" id="p-protesters" role="tabpanel" hidden>
+  <div class="toolbar"><h2>Protester interview</h2><div class="meter"><span id="m-pro">0/0</span><i><u id="b-pro" style="--c:var(--pro)"></u></i></div></div>
+  <div class="rq"><small>Not</small>Were the police brutal?</div>
+  <p class="sub">Ask for the sequence instead. The result is two accounts of the same interaction, not two ideological narratives.</p>
+  <div id="proList" class="grp" style="gap:14px"></div>
+  <div class="actions"><button class="btn solid" data-copy="pro" type="button">Copy all protester questions</button><button class="btn" data-reset="pro" type="button">Reset ticks</button></div>
+</section>
+
+<section class="panel" id="p-orders" role="tabpanel" hidden>
+  <h2>Command</h2>
+  <p class="sub">Your explicit, conditional and ambiguous orders become a coding variable. Tap a level.</p>
+  <h3>Order specificity</h3>
+  <div class="stairs" id="specSt" style="--bar:var(--pro)"></div>
+  <div class="info" id="specInfo"></div>
+
+  <h3>Decision-maker, coded separately</h3>
+  <div class="stairs" id="decSt" style="--bar:var(--police)"></div>
+  <div class="info" id="decInfo"></div>
+
+  <h3>Transmission</h3>
+  <div class="chips" id="trans"></div>
+
+  <div class="rq"><small>Real empirical question</small>Does force become more coordinated as the specificity and organisational level of the order increase?</div>
+
+  <div class="call lens"><h3>The "control the crowd" test</h3><p>Ask several officers independently what "control the crowd" means operationally. Ten different definitions suggests wide discretion. Near-identical answers suggest institutional standardisation.</p></div>
+
+  <h3>Coordination, defined as things you can see</h3>
+  <p class="sub">Do not ask officers whether police are coordinated. They will say yes. Observe these, ideally by coding video frame by frame.</p>
+  <ul class="plain" id="coordList"></ul>
+  <div class="tl"><span>T = 0</span>officer raises baton<br><span>T + 2 s</span>five officers advance<br><span>T + 5 s</span>crowd retreats<br><span>T + 7 s</span>supervisor gestures<br><span>T + 10 s</span>officers stop</div>
+  <p class="sub">Compare what you code against the institutional framework. Delhi Police's own crowd-management training, as described in the brief, covers incident command systems, unified command, communication with organisers, visual documentation, use-of-force decisions, dispersal procedures and mass-arrest protocols.</p>
+</section>
+
+<section class="panel" id="p-sheet" role="tabpanel" hidden>
+  <h2>Coding sheet</h2>
+  <p class="sub">Tap one option per variable to build a coded record for one episode. Log it and the chart below updates. Look for patterns, not causes.</p>
+  <div class="sheet" id="sheet"></div>
+  <div class="rec" id="rec"></div>
+  <div class="actions">
+    <button class="btn solid" id="logBtn" type="button">Log record</button>
+    <button class="btn" id="clearSel" type="button">Clear selection</button>
+    <button class="btn" id="csvBtn" type="button">Copy log as CSV</button>
+    <button class="btn" id="wipeBtn" type="button">Empty log</button>
+  </div>
+
+  <h3>Physical force by visibility level</h3>
+  <div class="bars" id="bars"></div>
+  <p class="sub" id="barNote"></p>
+  <div class="logwrap" id="log"></div>
+</section>
+
+<section class="panel" id="p-rules" role="tabpanel" hidden>
+  <h2>Field rules</h2>
+  <p class="sub">Your role is observer and interviewer, not participant.</p>
+  <div class="rules">
+    <div class="call"><h3>Do</h3><ul class="plain c" id="doList"></ul></div>
+    <div class="call hot"><h3>Do not</h3><ul class="plain no" id="dontList"></ul></div>
+  </div>
+  <div class="call lens">
+    <h3>Attribution, not judgment</h3>
+    <p>Do not ask whether individual attribution is good or bad. You are testing whether it matters.</p>
+  </div>
+  <div class="call">
+    <h3>Working title</h3>
+    <div class="title-card">Police as Performers: Identity, Command and Discretion in Delhi Protest Policing</div>
+  </div>
+</section>
+
+<footer>Built from your refined research brief. If the performance hypothesis survives a fair null, you hold something stronger than an argument based on allegiance or footage.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Select and copy manually')}a.remove()}}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+/* theme */
+let onTheme=()=>{};
+$('#themeBtn').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme==='dark'||(!r.dataset.theme&&!matchMedia('(prefers-color-scheme:light)').matches);r.dataset.theme=dark?'light':'dark';onTheme()};
+
+/* marquee */
+const WORDS=['Visibility','Identity','Command','Discretion','Unit','Interaction','Attribution','Order specificity','Null hypothesis','Episode'];
+$('#mq').innerHTML=[0,1].map(()=>WORDS.map(w=>`<span>${w}</span><span>/</span>`).join('')).join('');
+
+/* data */
+const HYP=[
+ ['H1','Performance','Officers behave differently when identifiable or being observed.','Force shifts with nameplate, camera and being filmed.','var(--lens)'],
+ ['H2','Deployment','Differences come mainly from unit: local, RAF, reserve, plain-clothes.','Behaviour clusters by unit whatever the visibility.','var(--police)'],
+ ['H3','Command','Differences come mainly from orders passed down the chain.','Behaviour changes together after an order, across ranks.','var(--pro)'],
+ ['H4','Discretion','Similar instructions, different interpretation and execution.','Officers under the same order act differently in the same moment.','var(--lens)'],
+ ['H5','Crowd interaction','Police behaviour follows protester behaviour more than internal differences.','Escalation tracks barricade breaches, approaches and provocation.','var(--police)']
+];
+const LAD=[['situation','visibility','Performance','var(--lens)'],['visibility','unit','Deployment','var(--police)'],['unit','command','Command','var(--pro)'],['command','individual officers','Discretion','var(--lens)']];
+const VISVARS=['Officer being filmed','Nameplate visible','Rank identifiable','Body camera visible','Journalists present','Supervisor present','Crowd vs individual interaction','Officer aware incident is documented'];
+const VIS=[['0','No apparent observation','No camera, journalist or supervisor visible.'],['1','Public observation','Crowd visibly watching.'],['2','Personal recording','Protester filming the officer.'],['3','Professional recording','Journalist or camera crew filming.'],['4','Institutional visibility','Supervisor, body camera or official documentation visibly present.']];
+const SPEC=[['0','No identifiable order','Nothing you can point to as an instruction.'],['1','Ambiguous','"Control the crowd." Discretion sits almost entirely with the officer.'],['2','Conditional','"If they cross the barricade, disperse them." Discretion sits in judging whether the condition is met.'],['3','Explicit','"Remove these people from the barricade." Little discretion in what, some in how.']];
+const DEC=[['I','Individual officer','The officer decided alone.'],['S','Immediate supervisor','The nearest supervisor decided.'],['U','Unit commander','Decided at unit level.'],['C','Senior police command','Decided above the unit.'],['?','Unknown','You could not tell who decided.']];
+const TRANS=['Direct','Radio','Hand signal','Relay through officer','Unknown'];
+const NP=['Clearly visible','Partially visible','Obscured','Absent','Cannot determine'];
+const IDS=['Identifiable by name','Identifiable by number or unit','Identifiable only by appearance','Completely unidentified'];
+const UNITS=['Local Delhi Police','Delhi Police deployed from elsewhere','RAF','CRPF or other central force','Plain-clothes','Unidentified'];
+const HARD=['Frequency of physical intervention','Threshold for escalation','Verbal aggression','Distance maintained from protesters','Frequency of baton use','Willingness to negotiate','Response to noncompliance','Response to journalists','Response to protesters who are filming','Duration of physical contact'];
+const COORD=['Do officers advance simultaneously?','Do they retreat simultaneously?','Do multiple officers react to the same radio communication?','Does one officer initiate force and others immediately follow?','Do officers look toward a supervisor before acting?','Are commands repeated?','Does the same command propagate through multiple ranks?','Do different units behave differently during the same event?','Does the formation change after a particular order?'];
+const OFF=[
+ ['A. Identity',['Which unit are you deployed with today?','What is your normal posting?','Were you specifically deployed for this demonstration?','When did you arrive?','What is your rank?']],
+ ['B. Orders',['What instructions were you given before deployment?','Who gave those instructions?','Were they written, verbal, radioed, or passed through another officer?','Were additional instructions given once the demonstration began?','Who can change those instructions?']],
+ ['C. Force',['Who decides when physical force becomes necessary?','What circumstances were you told justified physical force?','Were you instructed to give warnings?','Who decides when a warning has been sufficient?','If two officers disagree about whether force is necessary, who decides?']],
+ ['D. Discretion',['What decisions can you make without asking a superior?','What decisions require authorisation?','What does "control the crowd" mean operationally?','What happens when protesters don\'t follow an instruction?','At what point does a demonstration become a law-and-order problem?']],
+ ['E. Visibility',['Does being filmed affect how you behave?','Does knowing your nameplate is visible affect how you behave?','Does the presence of journalists change police behaviour?','Does the presence of a senior officer change police behaviour?','Does the presence of a body camera change police behaviour?',['Do you think an officer behaves differently when they know their actions can be individually attributed to them?','key']]]
+];
+const PRO=[
+ ['Sequence',['What happened immediately before the police intervention?','What were you doing immediately beforehand?','Did police give an instruction?','What exactly did they say?','Did you understand the instruction?','Did you comply?','What happened next?']],
+ ['Filming and visibility',['Were you filming?','Did police appear to behave differently when they realised they were being filmed?','Did the presence of journalists change police behaviour?','Did the presence of cameras change your behaviour?']],
+ ['Identifying officers',['Could you identify the unit?','Could you identify the individual officer?','Did you notice differences between local police and deployed personnel?']],
+ ['Your own part',['Did you deliberately approach, confront, film or otherwise engage with officers?']]
+];
+const DO=['Observe and interview from outside the cordon','Ask officers to map authority: who instructs, who decides','Ask several officers the same question independently','Record time, place, unit and visible identification for every episode','Reconstruct the full sequence before judging an incident','Interview protesters on the same framework as officers'];
+const DONT=['Obstruct officers, follow individual officers or enter restricted areas','Interfere with arrests','Try to provoke an officer into revealing behaviour','Ask about current deployment locations, tactical formations or planned movements','Ask about radio frequencies or vulnerabilities','Treat a viral clip as the incident'];
+const SHEET=[
+ ['Visibility',[['Visibility level',['0','1','2','3','4']],['Nameplate',NP],['Identification',['By name','By number or unit','By appearance only','None']],['Body camera visible',['Yes','No']],['Journalists present',['Yes','No']],['Supervisor present',['Yes','No']],['Officer being filmed',['Yes','No']]]],
+ ['Who',[['Unit type',['Local DP','Deployed DP','RAF','CRPF/other','Plain-clothes','Unidentified']],['Uniform',['Full','Partial','Plain clothes']],['Apparent rank',['Constable','ASI','SI','Inspector','Unknown']],['Position',['Front line','Second line','Rear','Perimeter']]]],
+ ['Command',[['Order specificity',['0','1','2','3']],['Decision-maker',['Individual','Supervisor','Unit commander','Senior command','Unknown']],['Transmission',['Direct','Radio','Hand signal','Relay','Unknown']]]],
+ ['Episode',[['Preceding event',['Barricade breach','Verbal exchange','Advance','Retreat','Unclear']],['Interaction with',['Individual protester','Crowd','Journalist','Other officer']],['Force used',['None','Verbal','Physical','Baton','Chemical','Projectile']],['Episode end',['Separation','Arrest','Retreat','Force ceased','Observation lost']]]]
+];
+const VARS=SHEET.flatMap(g=>g[1]);
+const PHYS=['Physical','Baton','Chemical','Projectile'];
+
+/* simple lists */
+$('#hypGrid').innerHTML=HYP.map(h=>`<div class="hyp" style="--c:${h[4]}"><div class="id">${h[0]}</div><div class="nm">${h[1]}</div><p>${h[2]}</p><div class="test">If true: ${h[3]}</div></div>`).join('');
+$('#lad').innerHTML=LAD.map(r=>`<div class="r"><div class="w"><u>Same</u> ${r[0]} <u>+ different</u> <b>${r[1]}</b></div><div class="o" style="--c:${r[3]}">Isolates ${r[2]}</div></div>`).join('');
+$('#visVars').innerHTML=VISVARS.map(x=>`<span class="chip st">${x}</span>`).join('');
+$('#npList').innerHTML=NP.map(x=>`<li>${x}</li>`).join('');
+$('#idList').innerHTML=IDS.map(x=>`<li>${x}</li>`).join('');
+$('#unitList').innerHTML=UNITS.map(x=>`<li>${x}</li>`).join('');
+$('#hardList').innerHTML=HARD.map(x=>`<li>${x}</li>`).join('');
+$('#coordList').innerHTML=COORD.map(x=>`<li>${x}</li>`).join('');
+$('#doList').innerHTML=DO.map(x=>`<li>${x}</li>`).join('');
+$('#dontList').innerHTML=DONT.map(x=>`<li>${x}</li>`).join('');
+$('#trans').innerHTML=TRANS.map(x=>`<span class="chip st">${x}</span>`).join('');
+
+/* stair scales */
+function stairs(el,items,info,step){
+  const root=$(el),box=$(info);
+  root.innerHTML=items.map((it,i)=>`<button type="button" class="step" data-i="${i}" aria-pressed="false"><span class="tx"><span class="d">${it[0]}</span><span class="l">${it[1]}</span></span><span class="bar" style="--h:${28+i*step}px"></span></button>`).join('');
+  const pick=i=>{root.querySelectorAll('.step').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));box.innerHTML=`<div class="t">${it(i,0)} ${it(i,1)}</div><p>${it(i,2)}</p>`};
+  const it=(i,k)=>items[i][k];
+  root.addEventListener('click',e=>{const b=e.target.closest('.step');if(b)pick(+b.dataset.i)});
+  pick(items.length-1>3?2:1);
+}
+stairs('#visSt',VIS,'#visInfo',20);
+stairs('#specSt',SPEC,'#specInfo',26);
+stairs('#decSt',DEC,'#decInfo',20);
+
+/* interviews */
+const sets={off:{data:OFF,el:'#offList',cls:'police',label:'Police account'},pro:{data:PRO,el:'#proList',cls:'pro',label:'Protester account'}};
+function renderQ(key){
+  const s=sets[key];const done=store.get('done-'+key,{});let n=0,all=0,num=0;
+  $(s.el).innerHTML=s.data.map((g,gi)=>`<div class="grp"><h3><span class="pill ${s.cls}">${s.label}</span>${g[0]}</h3>${g[1].map((q,qi)=>{
+    const text=Array.isArray(q)?q[0]:q;const isKey=Array.isArray(q);const id=gi+'.'+qi;all++;num++;if(done[id])n++;
+    return `<div class="q ${s.cls}${isKey?' key':''}"><span class="n">${isKey?'KEY':String(num).padStart(2,'0')}</span><input type="checkbox" id="q-${key}-${id}" data-k="${key}" data-id="${id}" ${done[id]?'checked':''} aria-label="Asked"><label class="t" for="q-${key}-${id}">${esc(text)}</label><button class="cp" type="button" data-q="${esc(text)}">Copy</button></div>`}).join('')}</div>`).join('');
+  $('#m-'+key).textContent=n+'/'+all;$('#b-'+key).style.width=(all?n/all*100:0)+'%';
+}
+document.addEventListener('change',e=>{const c=e.target.closest('input[data-k]');if(!c)return;const k=c.dataset.k;const d=store.get('done-'+k,{});d[c.dataset.id]=c.checked;store.set('done-'+k,d);const all=document.querySelectorAll(`input[data-k="${k}"]`);const n=[...all].filter(x=>x.checked).length;$('#m-'+k).textContent=n+'/'+all.length;$('#b-'+k).style.width=(n/all.length*100)+'%'});
+document.addEventListener('click',e=>{
+  const cp=e.target.closest('.cp');if(cp){copy(cp.dataset.q);return}
+  const ca=e.target.closest('[data-copy]');if(ca){const k=ca.dataset.copy;copy(sets[k].data.map(g=>g[0]+'\n'+g[1].map(q=>'- '+(Array.isArray(q)?q[0]:q)).join('\n')).join('\n\n'));return}
+  const rs=e.target.closest('[data-reset]');if(rs){store.set('done-'+rs.dataset.reset,{});renderQ(rs.dataset.reset)}
+});
+renderQ('off');renderQ('pro');
+
+/* coding sheet */
+const SAMPLE=[
+ {'Visibility level':'0','Unit type':'Local DP','Nameplate':'Absent','Order specificity':'1','Decision-maker':'Individual','Force used':'Baton','Preceding event':'Advance','Position':'Front line'},
+ {'Visibility level':'0','Unit type':'RAF','Nameplate':'Absent','Order specificity':'2','Decision-maker':'Unit commander','Force used':'Physical','Preceding event':'Barricade breach','Position':'Front line'},
+ {'Visibility level':'1','Unit type':'Local DP','Nameplate':'Partially visible','Order specificity':'1','Decision-maker':'Supervisor','Force used':'Verbal','Preceding event':'Verbal exchange','Position':'Second line'},
+ {'Visibility level':'2','Unit type':'Deployed DP','Nameplate':'Clearly visible','Order specificity':'2','Decision-maker':'Supervisor','Force used':'Physical','Preceding event':'Barricade breach','Position':'Front line'},
+ {'Visibility level':'3','Unit type':'Local DP','Nameplate':'Clearly visible','Order specificity':'3','Decision-maker':'Unit commander','Force used':'None','Preceding event':'Verbal exchange','Position':'Perimeter'},
+ {'Visibility level':'3','Unit type':'Plain-clothes','Nameplate':'Absent','Order specificity':'0','Decision-maker':'Unknown','Force used':'Physical','Preceding event':'Unclear','Position':'Front line'},
+ {'Visibility level':'4','Unit type':'Deployed DP','Nameplate':'Clearly visible','Order specificity':'3','Decision-maker':'Senior command','Force used':'Verbal','Preceding event':'Advance','Position':'Second line'},
+ {'Visibility level':'4','Unit type':'RAF','Nameplate':'Obscured','Order specificity':'2','Decision-maker':'Unit commander','Force used':'Chemical','Preceding event':'Barricade breach','Position':'Front line'}
+].map(r=>({...r,ex:true}));
+let sel={};let logRows=store.get('log',null);if(!Array.isArray(logRows))logRows=SAMPLE;
+const KEYCOLS=['Visibility level','Unit type','Nameplate','Order specificity','Decision-maker','Force used','Preceding event','Position'];
+function renderSheet(){
+  $('#sheet').innerHTML=SHEET.map(([g,vs])=>`<div class="row grpH"><span>${g}</span></div>`+vs.map(([v,opts])=>`<div class="row"><div class="vn">${v}</div><div class="chips">${opts.map(o=>`<button type="button" class="chip" data-v="${esc(v)}" data-o="${esc(o)}" aria-pressed="${sel[v]===o}">${o}</button>`).join('')}</div></div>`).join('')).join('');
+  const parts=VARS.filter(([v])=>sel[v]).map(([v])=>`<em>${v.toLowerCase().replace(/ /g,'_')}</em>${sel[v]}`);
+  $('#rec').innerHTML=parts.length?parts.join(' '):'No selections yet. Pick an option per variable.';
+}
+function renderLog(){
+  const el=$('#log');
+  if(!logRows.length){el.innerHTML='<div class="empty">No records logged. Logged rows appear here.</div>'}
+  else el.innerHTML='<table><thead><tr><th>#</th>'+KEYCOLS.map(v=>`<th>${v}</th>`).join('')+'</tr></thead><tbody>'+logRows.map((r,i)=>`<tr class="${r.ex?'ex':''}"><td>${r.ex?'S':''}${i+1}</td>${KEYCOLS.map(v=>`<td>${r[v]||''}</td>`).join('')}</tr>`).join('')+'</tbody></table>';
+  const levels=['0','1','2','3','4'];
+  $('#bars').innerHTML=levels.map(l=>{const rs=logRows.filter(r=>r['Visibility level']===l&&r['Force used']);const n=rs.length;const k=rs.filter(r=>PHYS.includes(r['Force used'])).length;const p=n?Math.round(k/n*100):0;
+    return `<div class="b"><span>LEVEL ${l}</span><div class="tr"><u style="width:${p}%"></u></div><span class="v">${n?p+'% · n='+n:'no records'}</span></div>`}).join('');
+  const anyEx=logRows.some(r=>r.ex);
+  $('#barNote').textContent=anyEx?'Rows marked S are sample data so you can see the chart work. They are not observations. Empty the log to start your own.':'Share of logged episodes with physical force, baton, chemical or projectile use. Small n means small conclusions.';
+}
+$('#sheet').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const v=c.dataset.v,o=c.dataset.o;if(sel[v]===o)delete sel[v];else sel[v]=o;renderSheet()});
+$('#logBtn').onclick=()=>{if(!Object.keys(sel).length){toast('Select at least one option');return}if(logRows.every(r=>r.ex)&&logRows.length)logRows=logRows.filter(r=>!r.ex);logRows.push({...sel});store.set('log',logRows);sel={};renderSheet();renderLog();toast('Record '+logRows.length+' logged')};
+$('#clearSel').onclick=()=>{sel={};renderSheet()};
+$('#wipeBtn').onclick=()=>{logRows=[];store.set('log',logRows);renderLog()};
+$('#csvBtn').onclick=()=>{const rs=logRows.filter(r=>!r.ex);if(!rs.length){toast('No real records to copy');return}const q=x=>'"'+String(x||'').replace(/"/g,'""')+'"';copy([VARS.map(([v])=>q(v)).join(',')].concat(rs.map(r=>VARS.map(([v])=>q(r[v])).join(','))).join('\n'))};
+renderSheet();renderLog();
+
+/* tabs */
+const TABS=[['frame','Frame'],['hyp','Hypotheses'],['officers','Police'],['protesters','Protesters'],['orders','Command'],['sheet','Sheet'],['rules','Rules']];
+const tabs=$('#tabs');
+tabs.innerHTML=TABS.map(([id,l])=>`<button role="tab" type="button" data-t="${id}" aria-selected="false">${l}</button>`).join('');
+function show(id,push){
+  if(!TABS.some(t=>t[0]===id))id='frame';
+  TABS.forEach(([t])=>{$('#p-'+t).hidden=t!==id});
+  tabs.querySelectorAll('button').forEach(b=>{const on=b.dataset.t===id;b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'})});
+  if(push){try{history.replaceState(null,'','#'+id)}catch(e){}}
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.t,true);const top=document.querySelector('nav.rail').offsetTop;if(window.scrollY>top)window.scrollTo({top,behavior:'smooth'})}});
+show((location.hash||'').slice(1),false);
+
+/* hero stage: officers hold and show IDs inside the lens, drift forward outside it */
+(function(){
+  const cv=$('#stage'),ctx=cv.getContext('2d');
+  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let W=0,H=0,cols={},officers=[],crowd=[],gap=30,ptr=null,visible=true,t=0,last=performance.now(),fc=0;
+  const lens={x:0,y:0,r:90};
+  function readCols(){const s=getComputedStyle(document.documentElement);['bg','ink','police','pro','lens','mute','line'].forEach(k=>cols[k]=s.getPropertyValue('--'+k).trim()||'#888')}
+  onTheme=()=>{readCols();if(RM)draw()};
+  function init(){
+    const n=Math.max(10,Math.floor(W/36));gap=W/n;
+    officers=Array.from({length:n},(_,i)=>({x:gap*(i+.5),hy:H*.26,y:H*.26,ph:Math.random()*6.28,id:String(100+Math.floor(Math.random()*900)),obs:false}));
+    crowd=Array.from({length:Math.floor(W/5.5)},()=>({x:Math.random()*W,y:H*.42+Math.random()*H*.52,vx:0,vy:0,ph:Math.random()*6.28,f:false}));
+    lens.r=Math.max(70,Math.min(112,W*.15));lens.x=W/2;lens.y=H*.4;
+  }
+  function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);readCols();init();if(RM){for(let i=0;i<150;i++)step(.016);draw()}}
+  function step(dt){
+    t+=dt;
+    const tx=ptr?ptr.x:W*(.5+.4*Math.sin(t*.42)),ty=ptr?ptr.y:H*(.36+.26*Math.sin(t*.29+1));
+    lens.x+=(tx-lens.x)*.12;lens.y+=(ty-lens.y)*.12;
+    officers.forEach(o=>{
+      o.obs=Math.hypot(o.x-lens.x,o.y-lens.y)<lens.r;
+      const target=o.hy+(o.obs?0:14+16*(.5+.5*Math.sin(t*1.6+o.ph)));
+      o.y+=(target-o.y)*(o.obs?.18:.06);
+    });
+    crowd.forEach(c=>{
+      c.f=Math.hypot(c.x-lens.x,c.y-lens.y)<lens.r;
+      const k=c.f?.004:.02;
+      c.vx+=Math.sin(t*.9+c.ph*3)*k;c.vy+=Math.cos(t*.7+c.ph*5)*k;
+      const i=Math.floor(c.x/gap);
+      for(let j=i-1;j<=i+1;j++){const o=officers[j];if(!o)continue;const dx=c.x-o.x,dy=c.y-o.y;const d=Math.hypot(dx,dy);if(d<34&&d>.01){c.vx+=dx/d*.12;c.vy+=dy/d*.18}}
+      c.vx*=.94;c.vy*=.94;c.x+=c.vx;c.y+=c.vy;
+      if(c.x<4){c.x=4;c.vx*=-1}if(c.x>W-4){c.x=W-4;c.vx*=-1}
+      const minY=H*.26+46;if(c.y<minY){c.y=minY;c.vy=Math.abs(c.vy)}if(c.y>H-16){c.y=H-16;c.vy=-Math.abs(c.vy)}
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);ctx.fillStyle=cols.bg;ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle=cols.line;ctx.globalAlpha=.55;ctx.lineWidth=1;ctx.beginPath();
+    for(let x=0;x<W;x+=40){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=0;y<H;y+=40){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();ctx.globalAlpha=1;
+    crowd.forEach(c=>{ctx.fillStyle=cols.pro;ctx.beginPath();ctx.arc(c.x,c.y,2.6,0,6.283);ctx.fill();if(c.f){ctx.strokeStyle=cols.pro;ctx.lineWidth=1;ctx.beginPath();ctx.arc(c.x,c.y,6,0,6.283);ctx.stroke()}});
+    let nObs=0,sa=0,so=0,nu=0;
+    officers.forEach(o=>{
+      const adv=o.y-o.hy;
+      if(o.obs){nObs++;so+=adv}else{nu++;sa+=adv}
+      ctx.strokeStyle=cols.mute;ctx.globalAlpha=.5;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.x,o.hy);ctx.lineTo(o.x,o.y);ctx.stroke();ctx.globalAlpha=1;
+      const jx=o.obs?0:Math.sin(t*9+o.ph)*1.1;
+      ctx.fillStyle=cols.police;ctx.globalAlpha=o.obs?1:.8;ctx.fillRect(o.x+jx-7,o.y-7,14,14);ctx.globalAlpha=1;
+      if(o.obs){ctx.strokeStyle=cols.lens;ctx.lineWidth=2;ctx.strokeRect(o.x-9,o.y-9,18,18);ctx.fillStyle=cols.lens;ctx.font='500 9px IBM Plex Mono,monospace';ctx.textAlign='center';ctx.fillText('ID '+o.id,o.x,o.hy-14)}
+    });
+    ctx.save();ctx.globalAlpha=.5;ctx.fillStyle=cols.bg;ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(lens.x,lens.y,lens.r,0,6.283,true);ctx.fill('evenodd');ctx.restore();
+    ctx.strokeStyle=cols.lens;ctx.lineWidth=2;ctx.beginPath();ctx.arc(lens.x,lens.y,lens.r,0,6.283);ctx.stroke();
+    const b=lens.r+10,l=14;ctx.lineWidth=3;ctx.beginPath();
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const cx=lens.x+sx*b,cy=lens.y+sy*b;ctx.moveTo(cx,cy-sy*l);ctx.lineTo(cx,cy);ctx.lineTo(cx-sx*l,cy)});ctx.stroke();
+    ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(lens.x-8,lens.y);ctx.lineTo(lens.x+8,lens.y);ctx.moveTo(lens.x,lens.y-8);ctx.lineTo(lens.x,lens.y+8);ctx.stroke();
+    ctx.font='500 11px IBM Plex Mono,monospace';ctx.textBaseline='top';
+    ctx.fillStyle=cols.pro;if(Math.floor(t*1.8)%2===0||RM){ctx.beginPath();ctx.arc(18,18,5,0,6.283);ctx.fill()}
+    ctx.fillStyle=cols.ink;ctx.textAlign='left';ctx.fillText('REC',30,12);
+    const s=Math.floor(t),f=Math.floor((t%1)*25);const tc=[Math.floor(s/3600),Math.floor(s/60)%60,s%60,f].map(x=>String(x).padStart(2,'0')).join(':');
+    ctx.textAlign='right';ctx.fillText(tc,W-12,12);
+    ctx.textAlign='left';ctx.textBaseline='bottom';
+    ctx.fillText('OBSERVED '+nObs+'/'+officers.length,12,H-26);
+    const mo=nObs?(so/nObs):0,mu=nu?(sa/nu):0;
+    ctx.fillStyle=cols.lens;ctx.fillText('MEAN ADVANCE  in lens '+mo.toFixed(0)+'px  outside '+mu.toFixed(0)+'px',12,H-10);
+  }
+  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(visible&&!document.hidden){step(dt);draw()}requestAnimationFrame(loop)}
+  cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top};if(RM){lens.x=ptr.x;lens.y=ptr.y;officers.forEach(o=>{o.obs=Math.hypot(o.x-lens.x,o.y-lens.y)<lens.r});draw()}});
+  ['pointerleave','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{ptr=null}));
+  new ResizeObserver(resize).observe(cv);
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(cv);
+  resize();
+  if(!RM)requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

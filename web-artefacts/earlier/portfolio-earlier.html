@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swapnil Karki | Portfolio</title>
+    <style>
+        :root { --bg: #0e0e0e; --accent: #00ff88; --text: #e0e0e0; --panel: #1a1a1a; }
+        body, html { margin: 0; padding: 0; font-family: sans-serif; background: #f4f4f4; color: #333; transition: 0.3s; overflow-x: hidden; }
+        .hidden { display: none !important; }
+        body.studio-active { background: var(--bg); color: var(--text); }
+        
+        /* Standard Mode */
+        #standard { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .card { background: #fff; padding: 1.5rem; margin: 1rem 0; border-radius: 8px; border-left: 4px solid var(--accent); }
+        button { cursor: pointer; padding: 10px 20px; background: var(--accent); border: none; font-weight: bold; border-radius: 4px; }
+        
+        /* Studio Mode */
+        #studio { height: 100vh; display: flex; flex-direction: column; }
+        .top-bar { display: flex; justify-content: space-between; padding: 10px; background: #000; border-bottom: 1px solid #333; }
+        .layout { display: flex; flex: 1; }
+        .tracks { flex: 1; padding: 20px; background: #111; }
+        .track { background: var(--panel); padding: 15px; margin-bottom: 15px; border-radius: 4px; display: flex; gap: 10px; }
+        .clip { background: #333; padding: 10px; border-radius: 2px; font-size: 12px; transition: 0.2s; }
+        .clip:hover { background: var(--accent); color: #000; }
+        .inspector { width: 300px; background: #111; border-left: 1px solid #333; padding: 20px; }
+        .progress-bar { height: 6px; background: #222; border-radius: 3px; margin: 10px 0; overflow: hidden; }
+        #fill { height: 100%; background: var(--accent); width: 0%; transition: 0.5s; }
+        canvas { width: 150px; height: 30px; background: #000; }
+        
+        /* Iframe Overlay */
+        #overlay { position: fixed; inset: 0; background: #000; z-index: 9999; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .close-btn { position: absolute; top: 10px; right: 10px; z-index: 10000; background: red; color: white; }
+    </style>
+</head>
+<body id="body">
+
+    <!-- STANDARD MODE -->
+    <div id="standard">
+        <h1>Swapnil Karki</h1>
+        <p>Interactive Systems Designer</p>
+        <div class="card">
+            <h3>LifeOS (Primary)</h3>
+            <p>Telemetry → reasoning → output</p>
+            <button onclick="launch('projects/lifeos.html', 0.4)">Open Demo</button>
+        </div>
+        <div class="card">
+            <h3>Portfolio Game</h3>
+            <button onclick="launch('projects/game.html', 0.3)">Play</button>
+        </div>
+        <button onclick="toggleMode()">ENTER STUDIO MODE</button>
+    </div>
+
+    <!-- STUDIO MODE -->
+    <div id="studio" class="hidden">
+        <div class="top-bar">
+            <div>
+                <button onclick="playAudio()">▶</button>
+                <button onclick="audio.pause()">⏸</button>
+            </div>
+            <canvas id="viz"></canvas>
+            <button onclick="toggleMode()">EXIT</button>
+        </div>
+        <div class="layout">
+            <div class="tracks">
+                <div class="track">
+                    <div class="clip" onclick="inspect('LifeOS', 'Agentic system.', 'projects/lifeos.html', 0.4)">LifeOS</div>
+                    <div class="clip" onclick="inspect('Game', 'Interactive env.', 'projects/game.html', 0.3)">Game</div>
+                </div>
+                <div class="track">
+                    <div class="clip" onclick="inspect('Exp', 'InAmigos...', '#', 0)">Experience</div>
+                </div>
+            </div>
+            <div class="inspector">
+                <h2 id="ins-t">Select Clip</h2>
+                <p id="ins-d"></p>
+                <button id="ins-btn" class="hidden">Open Project</button>
+                <div class="progress-bar"><div id="fill"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IFRAME -->
+    <div id="overlay" class="hidden">
+        <button class="close-btn" onclick="closeOverlay()">CLOSE</button>
+        <iframe id="frame"></iframe>
+    </div>
+
+    <script>
+        let progress = 0;
+        let audioCtx, filter, analyser, dataArray;
+        const audio = new Audio('assets/audio/track.mp3');
+
+        function toggleMode() {
+            document.getElementById('body').classList.toggle('studio-active');
+            document.getElementById('standard').classList.toggle('hidden');
+            document.getElementById('studio').classList.toggle('hidden');
+        }
+
+        function launch(url, weight) {
+            if(url === '#') return;
+            document.getElementById('frame').src = url;
+            document.getElementById('overlay').classList.remove('hidden');
+            updateProgress(weight);
+        }
+
+        function closeOverlay() {
+            document.getElementById('overlay').classList.add('hidden');
+            document.getElementById('frame').src = '';
+        }
+
+        function inspect(t, d, url, w) {
+            document.getElementById('ins-t').innerText = t;
+            document.getElementById('ins-d').innerText = d;
+            const btn = document.getElementById('ins-btn');
+            btn.classList.remove('hidden');
+            btn.onclick = () => launch(url, w);
+        }
+
+        function updateProgress(w) {
+            progress = Math.min(progress + w, 1);
+            document.getElementById('fill').style.width = (progress * 100) + '%';
+            if(filter) filter.frequency.setTargetAtTime(400 + (progress * 19600), audioCtx.currentTime, 0.1);
+        }
+
+        function playAudio() {
+            if(!audioCtx) {
+                audioCtx = new AudioContext();
+                filter = audioCtx.createBiquadFilter();
+                analyser = audioCtx.createAnalyser();
+                const src = audioCtx.createMediaElementSource(audio);
+                filter.type = 'lowpass';
+                filter.frequency.value = 400;
+                src.connect(filter).connect(analyser).connect(audioCtx.destination);
+                visualize();
+            }
+            audio.play();
+        }
+
+        function visualize() {
+            const canvas = document.getElementById('viz');
+            const ctx = canvas.getContext('2d');
+            analyser.fftSize = 32;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+            function draw() {
+                requestAnimationFrame(draw);
+                analyser.getByteFrequencyData(dataArray);
+                ctx.clearRect(0,0,canvas.width, canvas.height);
+                ctx.fillStyle = '#00ff88';
+                dataArray.forEach((v, i) => ctx.fillRect(i*10, 30-v/10, 8, v/10));
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>

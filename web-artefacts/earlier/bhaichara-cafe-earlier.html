@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bhai-Chara Cafe</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: #c8a87a;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(0,0,0,0.03) 28px, rgba(0,0,0,0.03) 29px),
+      repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(0,0,0,0.02) 28px, rgba(0,0,0,0.02) 29px);
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    padding: 24px 16px 80px;
+  }
+
+  .menu-board {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #d4a96a;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    border-radius: 4px;
+    padding: 28px 20px 36px;
+    box-shadow: 4px 6px 24px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(0,0,0,0.1);
+    position: relative;
+  }
+
+  .menu-board::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: 0; right: 0;
+    height: 12px;
+    background: #d4a96a;
+    clip-path: polygon(0% 100%, 2% 20%, 5% 80%, 8% 10%, 11% 70%, 14% 30%, 17% 90%, 20% 20%, 23% 75%, 26% 15%, 29% 85%, 32% 25%, 35% 65%, 38% 10%, 41% 80%, 44% 30%, 47% 90%, 50% 20%, 53% 75%, 56% 15%, 59% 85%, 62% 25%, 65% 70%, 68% 10%, 71% 80%, 74% 35%, 77% 90%, 80% 20%, 83% 75%, 86% 15%, 89% 85%, 92% 30%, 95% 70%, 98% 10%, 100% 60%, 100% 100%);
+  }
+
+  /* ── HEADER ── */
+  .cafe-name {
+    font-family: 'Caveat', cursive;
+    font-size: 2.6rem;
+    font-weight: 700;
+    text-align: center;
+    color: #1a1a2e;
+    line-height: 1.1;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+  }
+  .cafe-name span { color: #2d6a4f; }
+
+  .divider {
+    border: none;
+    border-top: 2px dashed rgba(0,0,0,0.2);
+    margin: 12px 0;
+  }
+
+  /* ── TABLE / TOKEN ── */
+  .table-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,0,0,0.07);
+    border-radius: 3px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+  }
+  .table-label {
+    font-family: 'Caveat', cursive;
+    font-size: 1.15rem;
+    color: rgba(0,0,0,0.55);
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+  .table-input {
+    flex: 1;
+    background: rgba(255,255,255,0.35);
+    border: 1.5px solid rgba(0,0,0,0.15);
+    border-radius: 3px;
+    padding: 7px 12px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1a1a2e;
+    outline: none;
+    min-width: 0;
+  }
+  .table-input:focus { border-color: #2d6a4f; background: rgba(255,255,255,0.5); }
+  .table-input::placeholder { color: rgba(0,0,0,0.28); font-weight: 400; }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #e07a5f;
+    text-align: center;
+    margin-bottom: 14px;
+    letter-spacing: 2px;
+  }
+  .special-label {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: rgba(0,0,0,0.38);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+    padding-left: 2px;
+  }
+  .special-section { margin-top: 16px; }
+
+  /* ── ITEM ROWS ── */
+  .items-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.16);
+    border: 1.5px solid rgba(0,0,0,0.1);
+    border-radius: 3px;
+    padding: 10px 14px;
+    gap: 10px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .item-row.in-cart {
+    background: rgba(45,106,79,0.15);
+    border-color: #2d6a4f;
+    border-width: 2px;
+  }
+
+  .item-bullet {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #e07a5f;
+    flex-shrink: 0;
+  }
+
+  .item-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .item-name {
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #1a1a2e;
+    line-height: 1.1;
+  }
+  .item-price {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: #2d6a4f;
+    font-weight: 700;
+  }
+
+  .special-tag {
+    font-family: 'Caveat', cursive;
+    font-size: 0.8rem;
+    background: #e07a5f;
+    color: white;
+    padding: 1px 7px;
+    border-radius: 2px;
+    margin-left: 6px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+
+  /* ── QTY STEPPER ── */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-shrink: 0;
+  }
+  .stepper-btn {
+    width: 32px; height: 32px;
+    border: none;
+    border-radius: 3px;
+    background: rgba(0,0,0,0.12);
+    color: #1a1a2e;
+    font-family: 'Caveat', cursive;
+    font-size: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+    transition: background 0.1s, transform 0.08s;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .stepper-btn:active { background: rgba(0,0,0,0.22); transform: scale(0.93); }
+  .stepper-btn.add-btn {
+    background: rgba(45,106,79,0.22);
+    color: #2d6a4f;
+  }
+  .stepper-btn.add-btn:active { background: rgba(45,106,79,0.38); }
+
+  .stepper-qty {
+    width: 30px;
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    user-select: none;
+  }
+  .stepper-qty.zero { color: rgba(0,0,0,0.25); }
+
+  /* ── CART ── */
+  .cart-area {
+    margin-top: 22px;
+    background: rgba(0,0,0,0.08);
+    border-radius: 3px;
+    padding: 14px 16px;
+    min-height: 60px;
+  }
+  .cart-label {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: rgba(0,0,0,0.42);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .cart-lines {
+    font-family: 'Caveat', cursive;
+    font-size: 1.15rem;
+    color: #1a1a2e;
+    line-height: 1.7;
+  }
+  .cart-empty {
+    font-family: 'Caveat', cursive;
+    font-size: 1.05rem;
+    color: rgba(0,0,0,0.28);
+    font-style: italic;
+  }
+  .cart-total {
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #2d6a4f;
+    margin-top: 10px;
+    border-top: 1px dashed rgba(0,0,0,0.15);
+    padding-top: 8px;
+    display: none;
+  }
+
+  /* ── ORDER NOTE ── */
+  .note-row {
+    margin-top: 14px;
+  }
+  .note-label {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: rgba(0,0,0,0.38);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .note-input {
+    width: 100%;
+    background: rgba(255,255,255,0.28);
+    border: 1.5px solid rgba(0,0,0,0.13);
+    border-radius: 3px;
+    padding: 9px 12px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.1rem;
+    color: #1a1a2e;
+    outline: none;
+    resize: none;
+    min-height: 52px;
+  }
+  .note-input:focus { border-color: #2d6a4f; background: rgba(255,255,255,0.45); }
+  .note-input::placeholder { color: rgba(0,0,0,0.26); }
+
+  /* ── BUTTONS ── */
+  .order-btn {
+    display: flex;
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    background: #25D366;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.5rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: opacity 0.15s, transform 0.1s;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .order-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .order-btn:not(:disabled):active { transform: scale(0.98); opacity: 0.9; }
+
+  .wa-icon { width: 22px; height: 22px; flex-shrink: 0; }
+
+  .clear-btn {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px;
+    background: transparent;
+    color: rgba(0,0,0,0.33);
+    border: 1px dashed rgba(0,0,0,0.18);
+    border-radius: 3px;
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .clear-btn:active { color: #e07a5f; border-color: #e07a5f; }
+
+  .footer-note {
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 0.92rem;
+    color: rgba(0,0,0,0.28);
+    margin-top: 20px;
+    font-style: italic;
+  }
+
+  /* ── ADD CUSTOM ── */
+  .add-item-section { margin-top: 16px; }
+  .add-item-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: rgba(255,255,255,0.1);
+    border: 1.5px dashed rgba(0,0,0,0.18);
+    border-radius: 3px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-family: 'Caveat', cursive;
+    font-size: 1.15rem;
+    color: rgba(0,0,0,0.4);
+    letter-spacing: 1px;
+    transition: background 0.15s;
+  }
+  .add-item-toggle:hover { background: rgba(255,255,255,0.2); }
+
+  .add-item-form {
+    display: none;
+    margin-top: 10px;
+    background: rgba(0,0,0,0.06);
+    border-radius: 3px;
+    padding: 14px;
+    gap: 10px;
+    flex-direction: column;
+  }
+  .add-item-form.open { display: flex; }
+  .add-item-row { display: flex; gap: 8px; }
+  .add-item-row input:first-child { flex: 2; }
+  .add-item-row input:last-child { flex: 1; }
+
+  .add-item-form input {
+    background: rgba(255,255,255,0.35);
+    border: 1.5px solid rgba(0,0,0,0.15);
+    border-radius: 3px;
+    padding: 9px 12px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.15rem;
+    color: #1a1a2e;
+    outline: none;
+    width: 100%;
+  }
+  .add-item-form input::placeholder { color: rgba(0,0,0,0.28); }
+  .add-item-form input:focus { border-color: #2d6a4f; background: rgba(255,255,255,0.5); }
+
+  .add-confirm-btn {
+    background: #2d6a4f;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    padding: 10px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: opacity 0.15s;
+  }
+  .add-confirm-btn:active { opacity: 0.78; }
+
+  /* ── CONFIRMATION OVERLAY ── */
+  .confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .confirm-overlay.show { display: flex; }
+  .confirm-card {
+    background: #d4a96a;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    border-radius: 4px;
+    padding: 32px 24px 28px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: 4px 6px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  .confirm-icon {
+    font-size: 3rem;
+    margin-bottom: 8px;
+  }
+  .confirm-title {
+    font-family: 'Caveat', cursive;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 6px;
+  }
+  .confirm-sub {
+    font-family: 'Caveat', cursive;
+    font-size: 1.1rem;
+    color: rgba(0,0,0,0.45);
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+  .confirm-order-id {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    background: rgba(0,0,0,0.08);
+    border-radius: 3px;
+    padding: 6px 14px;
+    display: inline-block;
+    color: rgba(0,0,0,0.5);
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+  }
+  .confirm-new-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: #2d6a4f;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: opacity 0.15s;
+  }
+  .confirm-new-btn:active { opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<!-- CONFIRMATION OVERLAY -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-card">
+    <div class="confirm-icon">🍃</div>
+    <div class="confirm-title">Order Sent!</div>
+    <div class="confirm-sub" id="confirmSub">Opening WhatsApp...<br>Your order is on its way.</div>
+    <div class="confirm-order-id" id="confirmId">ORD-000000</div>
+    <button class="confirm-new-btn" onclick="startNewOrder()">Place Another Order</button>
+  </div>
+</div>
+
+<!-- MAIN BOARD -->
+<div class="menu-board">
+  <div class="cafe-name">Bhai<span>·</span>Chara<br>Cafe</div>
+
+  <hr class="divider">
+
+  <!-- TABLE / TOKEN -->
+  <div class="table-row">
+    <span class="table-label">📋 Table / Token</span>
+    <input class="table-input" id="tableNumber" type="text" placeholder="e.g. T3 or Gate-2" maxlength="20">
+  </div>
+
+  <!-- BEVERAGES -->
+  <div class="section-label">Beverages @ ₹99</div>
+  <div class="items-grid" id="mainItems">
+
+    <div class="item-row" id="row-Mango Shake">
+      <span class="item-bullet" style="background:#f5a623"></span>
+      <div class="item-info">
+        <div class="item-name">Mango Shake</div>
+        <div class="item-price">₹99</div>
+      </div>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="changeQty('Mango Shake',99,-1)">−</button>
+        <span class="stepper-qty zero" id="qty-Mango Shake">0</span>
+        <button class="stepper-btn add-btn" onclick="changeQty('Mango Shake',99,1)">+</button>
+      </div>
+    </div>
+
+    <div class="item-row" id="row-Banana Shake">
+      <span class="item-bullet" style="background:#f4c430"></span>
+      <div class="item-info">
+        <div class="item-name">Banana Shake</div>
+        <div class="item-price">₹99</div>
+      </div>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="changeQty('Banana Shake',99,-1)">−</button>
+        <span class="stepper-qty zero" id="qty-Banana Shake">0</span>
+        <button class="stepper-btn add-btn" onclick="changeQty('Banana Shake',99,1)">+</button>
+      </div>
+    </div>
+
+    <div class="item-row" id="row-Cold Coffee">
+      <span class="item-bullet" style="background:#6f4e37"></span>
+      <div class="item-info">
+        <div class="item-name">Cold Coffee</div>
+        <div class="item-price">₹99</div>
+      </div>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="changeQty('Cold Coffee',99,-1)">−</button>
+        <span class="stepper-qty zero" id="qty-Cold Coffee">0</span>
+        <button class="stepper-btn add-btn" onclick="changeQty('Cold Coffee',99,1)">+</button>
+      </div>
+    </div>
+
+    <div class="item-row" id="row-Peach Ice Tea">
+      <span class="item-bullet" style="background:#ffb347"></span>
+      <div class="item-info">
+        <div class="item-name">Peach Ice Tea</div>
+        <div class="item-price">₹99</div>
+      </div>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="changeQty('Peach Ice Tea',99,-1)">−</button>
+        <span class="stepper-qty zero" id="qty-Peach Ice Tea">0</span>
+        <button class="stepper-btn add-btn" onclick="changeQty('Peach Ice Tea',99,1)">+</button>
+      </div>
+    </div>
+
+    <div class="item-row" id="row-Mint Mojito">
+      <span class="item-bullet" style="background:#4caf50"></span>
+      <div class="item-info">
+        <div class="item-name">Mint Mojito</div>
+        <div class="item-price">₹99</div>
+      </div>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="changeQty('Mint Mojito',99,-1)">−</button>
+        <span class="stepper-qty zero" id="qty-Mint Mojito">0</span>
+        <button class="stepper-btn add-btn" onclick="changeQty('Mint Mojito',99,1)">+</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SPECIALS -->
+  <div class="special-section">
+    <div class="special-label">Specials</div>
+    <div class="items-grid">
+
+      <div class="item-row" id="row-Lassi">
+        <span class="item-bullet" style="background:#e8d44d; border:1px solid rgba(0,0,0,0.15)"></span>
+        <div class="item-info">
+          <div class="item-name">Lassi <span class="special-tag">Special</span></div>
+          <div class="item-price">₹60</div>
+        </div>
+        <div class="stepper">
+          <button class="stepper-btn" onclick="changeQty('Lassi',60,-1)">−</button>
+          <span class="stepper-qty zero" id="qty-Lassi">0</span>
+          <button class="stepper-btn add-btn" onclick="changeQty('Lassi',60,1)">+</button>
+        </div>
+      </div>
+
+      <div class="item-row" id="row-Buransh Juice">
+        <span class="item-bullet" style="background:#e91e8c"></span>
+        <div class="item-info">
+          <div class="item-name">Buransh Juice <span class="special-tag">Special</span></div>
+          <div class="item-price">₹60</div>
+        </div>
+        <div class="stepper">
+          <button class="stepper-btn" onclick="changeQty('Buransh Juice',60,-1)">−</button>
+          <span class="stepper-qty zero" id="qty-Buransh Juice">0</span>
+          <button class="stepper-btn add-btn" onclick="changeQty('Buransh Juice',60,1)">+</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CANS & BOTTLES -->
+  <div class="special-section">
+    <div class="special-label">Cans &amp; Bottles</div>
+    <div class="items-grid">
+
+      <div class="item-row" id="row-Sprite">
+        <span class="item-bullet" style="background:#a8d8a8"></span>
+        <div class="item-info">
+          <div class="item-name">Sprite</div>
+          <div class="item-price">₹25</div>
+        </div>
+        <div class="stepper">
+          <button class="stepper-btn" onclick="changeQty('Sprite',25,-1)">−</button>
+          <span class="stepper-qty zero" id="qty-Sprite">0</span>
+          <button class="stepper-btn add-btn" onclick="changeQty('Sprite',25,1)">+</button>
+        </div>
+      </div>
+
+      <div class="item-row" id="row-Water">
+        <span class="item-bullet" style="background:#b3d9f5"></span>
+        <div class="item-info">
+          <div class="item-name">Water</div>
+          <div class="item-price">₹15</div>
+        </div>
+        <div class="stepper">
+          <button class="stepper-btn" onclick="changeQty('Water',15,-1)">−</button>
+          <span class="stepper-qty zero" id="qty-Water">0</span>
+          <button class="stepper-btn add-btn" onclick="changeQty('Water',15,1)">+</button>
+        </div>
+      </div>
+
+      <div class="item-row" id="row-Diet Coke">
+        <span class="item-bullet" style="background:#c0c0c0"></span>
+        <div class="item-info">
+          <div class="item-name">Diet Coke</div>
+          <div class="item-price">₹35</div>
+        </div>
+        <div class="stepper">
+          <button class="stepper-btn" onclick="changeQty('Diet Coke',35,-1)">−</button>
+          <span class="stepper-qty zero" id="qty-Diet Coke">0</span>
+          <button class="stepper-btn add-btn" onclick="changeQty('Diet Coke',35,1)">+</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CUSTOM ITEM -->
+  <div class="add-item-section" id="customSection">
+    <button class="add-item-toggle" onclick="toggleAddForm()">
+      <span style="font-size:1.3rem;line-height:1">+</span> add custom item
+    </button>
+    <div class="add-item-form" id="addItemForm">
+      <div class="add-item-row">
+        <input type="text" id="customName" placeholder="item name..." />
+        <input type="number" id="customPrice" placeholder="₹ price" min="0" />
+      </div>
+      <button class="add-confirm-btn" onclick="addCustomItem()">Add to Menu</button>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin-top:20px">
+
+  <!-- CART -->
+  <div class="cart-area">
+    <div class="cart-label">YOUR ORDER</div>
+    <div class="cart-lines" id="cartDisplay">
+      <span class="cart-empty">tap + to add items...</span>
+    </div>
+    <div class="cart-total" id="cartTotal"></div>
+  </div>
+
+  <!-- NOTE -->
+  <div class="note-row">
+    <div class="note-label">📝 note (optional)</div>
+    <textarea class="note-input" id="orderNote" placeholder="no ice, less sugar, allergies..." rows="2"></textarea>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <button class="order-btn" id="orderBtn" disabled onclick="sendWhatsApp()">
+    <svg class="wa-icon" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    Send Order on WhatsApp
+  </button>
+  <button class="clear-btn" onclick="clearCart()">clear order</button>
+
+  <div class="footer-note">tap + to add · tap − to remove · order goes to staff via WhatsApp</div>
+</div>
+
+<script>
+  // cart: { itemName: { qty, price } }
+  const cart = {};
+
+  // ── QTY STEPPER ──────────────────────────────────────────
+  function changeQty(name, price, delta) {
+    if (!cart[name]) cart[name] = { qty: 0, price };
+    cart[name].qty = Math.max(0, cart[name].qty + delta);
+    if (cart[name].qty === 0) delete cart[name];
+
+    const row = document.getElementById('row-' + name);
+    const qtyEl = document.getElementById('qty-' + name);
+
+    const qty = cart[name] ? cart[name].qty : 0;
+    qtyEl.textContent = qty;
+    qtyEl.classList.toggle('zero', qty === 0);
+    row.classList.toggle('in-cart', qty > 0);
+
+    updateCart();
+  }
+
+  // ── UPDATE CART DISPLAY ───────────────────────────────────
+  function updateCart() {
+    const display = document.getElementById('cartDisplay');
+    const totalEl = document.getElementById('cartTotal');
+    const orderBtn = document.getElementById('orderBtn');
+
+    const keys = Object.keys(cart);
+    if (keys.length === 0) {
+      display.innerHTML = '<span class="cart-empty">tap + to add items...</span>';
+      totalEl.style.display = 'none';
+      orderBtn.disabled = true;
+      return;
+    }
+
+    display.innerHTML = keys.map(k => {
+      const { qty, price } = cart[k];
+      return `• ${k} ×${qty} — ₹${price * qty}`;
+    }).join('<br>');
+
+    const sum = keys.reduce((a, k) => a + cart[k].qty * cart[k].price, 0);
+    totalEl.textContent = `Total: ₹${sum}`;
+    totalEl.style.display = 'block';
+    orderBtn.disabled = false;
+  }
+
+  // ── CLEAR ─────────────────────────────────────────────────
+  function clearCart() {
+    Object.keys(cart).forEach(k => {
+      const qty = document.getElementById('qty-' + k);
+      const row = document.getElementById('row-' + k);
+      if (qty) { qty.textContent = '0'; qty.classList.add('zero'); }
+      if (row) row.classList.remove('in-cart');
+      delete cart[k];
+    });
+    updateCart();
+  }
+
+  // ── GENERATE ORDER ID ─────────────────────────────────────
+  function genOrderId() {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    return `BCC-${dd}${mm}-${hh}${min}${ss}`;
+  }
+
+  // ── SEND WHATSAPP (message = DB entry) ───────────────────
+  function sendWhatsApp() {
+    const keys = Object.keys(cart);
+    if (keys.length === 0) return;
+
+    const tableVal = document.getElementById('tableNumber').value.trim();
+    const note = document.getElementById('orderNote').value.trim();
+    const table = tableVal || 'WALK-IN';
+    const orderId = genOrderId();
+    const now = new Date();
+    const timestamp = now.toLocaleString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+    });
+
+    const sum = keys.reduce((a, k) => a + cart[k].qty * cart[k].price, 0);
+    const itemLines = keys.map(k => `  ${k} ×${cart[k].qty}  →  ₹${cart[k].qty * cart[k].price}`).join('\n');
+
+    // Structured message — each field on its own line for easy parsing
+    let msg = `🧾 *ORDER RECEIVED*
+━━━━━━━━━━━━━━━━
+🆔 ${orderId}
+📋 Table: ${table}
+🕐 ${timestamp}
+━━━━━━━━━━━━━━━━
+*ITEMS:*
+${itemLines}
+━━━━━━━━━━━━━━━━
+💰 *TOTAL: ₹${sum}*`;
+
+    if (note) msg += `\n📝 Note: ${note}`;
+    msg += `\n━━━━━━━━━━━━━━━━\n_STATUS: PENDING_`;
+
+    const encoded = encodeURIComponent(msg);
+    window.open(`https://wa.me/917982523582?text=${encoded}`, '_blank');
+
+    // Show confirmation
+    document.getElementById('confirmId').textContent = orderId;
+    document.getElementById('confirmSub').textContent =
+      `Table ${table} · ₹${sum} · Opening WhatsApp...`;
+    document.getElementById('confirmOverlay').classList.add('show');
+  }
+
+  // ── NEW ORDER ─────────────────────────────────────────────
+  function startNewOrder() {
+    clearCart();
+    document.getElementById('tableNumber').value = '';
+    document.getElementById('orderNote').value = '';
+    document.getElementById('confirmOverlay').classList.remove('show');
+  }
+
+  // ── CUSTOM ITEM ───────────────────────────────────────────
+  function toggleAddForm() {
+    const form = document.getElementById('addItemForm');
+    form.classList.toggle('open');
+    if (form.classList.contains('open')) document.getElementById('customName').focus();
+  }
+
+  function addCustomItem() {
+    const nameEl = document.getElementById('customName');
+    const priceEl = document.getElementById('customPrice');
+    const name = nameEl.value.trim();
+    const price = parseInt(priceEl.value);
+
+    if (!name || isNaN(price) || price < 0) {
+      nameEl.style.borderColor = '#e07a5f';
+      setTimeout(() => nameEl.style.borderColor = '', 800);
+      return;
+    }
+
+    // Build row
+    const safeId = 'row-' + name;
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.id = safeId;
+    row.innerHTML = `
+      <span class="item-bullet" style="background:#c8a87a;border:1px solid rgba(0,0,0,0.18)"></span>
+      <div class="item-info">
+        <div class="item-name">${name}</div>
+        <div class="item-price">₹${price}</div>
+      </div>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="changeQty('${name}',${price},-1)">−</button>
+        <span class="stepper-qty zero" id="qty-${name}">0</span>
+        <button class="stepper-btn add-btn" onclick="changeQty('${name}',${price},1)">+</button>
+      </div>`;
+
+    const section = document.getElementById('customSection');
+    section.insertBefore(row, section.querySelector('.add-item-toggle'));
+
+    nameEl.value = '';
+    priceEl.value = '';
+    document.getElementById('addItemForm').classList.remove('open');
+  }
+</script>
+</body>
+</html>

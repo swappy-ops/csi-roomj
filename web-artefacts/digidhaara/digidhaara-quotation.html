@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DigiDhaara · Quotation</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1110;
+    --earth: #2c4a3e;
+    --marigold: #e8a020;
+    --clay: #c4603a;
+    --mist: #f0ede6;
+    --sage: #8aaa8e;
+    --white: #fafaf7;
+    --f-display: 'Fraunces', Georgia, serif;
+    --f-body: 'DM Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--f-body);
+    background: var(--white);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 4rem 2rem 6rem;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--earth);
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .logo {
+    font-family: var(--f-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--earth);
+    letter-spacing: -0.03em;
+  }
+  .logo span { color: var(--marigold); }
+
+  .quote-id {
+    text-align: right;
+  }
+  .quote-id-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 0.25rem;
+  }
+  .quote-id-val {
+    font-family: var(--f-display);
+    font-size: 1.3rem;
+    font-weight: 300;
+    color: var(--earth);
+  }
+  .quote-date {
+    font-size: 0.78rem;
+    color: var(--ink);
+    opacity: 0.45;
+    margin-top: 0.2rem;
+  }
+
+  /* PARTIES */
+  .parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .party-block { }
+  .party-role {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--clay);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .party-name {
+    font-weight: 600;
+    color: var(--earth);
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+  }
+  .party-detail {
+    font-size: 0.8rem;
+    color: var(--ink);
+    opacity: 0.55;
+    line-height: 1.6;
+  }
+
+  /* SECTION */
+  .sec { margin-bottom: 2.5rem; }
+
+  .sec-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(44,74,62,0.1);
+  }
+
+  /* LINE ITEMS */
+  .line-items { width: 100%; border-collapse: collapse; }
+
+  .line-items th {
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 600;
+    text-align: left;
+    padding: 0 0 0.6rem 0;
+    border-bottom: 1.5px solid rgba(44,74,62,0.1);
+  }
+  .line-items th:last-child { text-align: right; }
+
+  .line-items td {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgba(44,74,62,0.06);
+    vertical-align: top;
+    font-size: 0.875rem;
+    color: var(--ink);
+    opacity: 0.8;
+  }
+  .line-items td:last-child { text-align: right; font-weight: 500; opacity: 1; }
+
+  .li-name { font-weight: 500; color: var(--earth); opacity: 1 !important; }
+  .li-sub {
+    font-size: 0.78rem;
+    color: var(--ink);
+    opacity: 0.5;
+    margin-top: 0.2rem;
+    line-height: 1.5;
+  }
+
+  .domain-badge {
+    display: inline-block;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.1rem 0.45rem;
+    border-radius: 2px;
+    margin-right: 0.35rem;
+    margin-bottom: 0.2rem;
+  }
+  .badge-org { background: rgba(44,74,62,0.1); color: var(--earth); }
+  .badge-com { background: rgba(232,160,32,0.15); color: #a06a00; }
+
+  /* TOTALS */
+  .totals {
+    margin-top: 0.5rem;
+    border-top: 1.5px solid var(--earth);
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(44,74,62,0.06);
+    font-size: 0.875rem;
+  }
+
+  .total-row:last-child { border-bottom: none; }
+
+  .total-row.grand {
+    padding-top: 1rem;
+    border-bottom: none;
+  }
+
+  .total-row.grand .tr-label {
+    font-family: var(--f-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--earth);
+  }
+
+  .total-row.grand .tr-val {
+    font-family: var(--f-display);
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--earth);
+    letter-spacing: -0.02em;
+  }
+
+  .tr-label { color: var(--ink); opacity: 0.6; }
+  .tr-val { font-weight: 600; color: var(--ink); }
+
+  .tr-note {
+    font-size: 0.75rem;
+    color: var(--sage);
+    font-weight: 400;
+    margin-left: 0.5rem;
+  }
+
+  /* RANGE EXPLAINER */
+  .range-block {
+    background: var(--mist);
+    padding: 1.5rem;
+    margin-top: 2rem;
+    border-left: 3px solid var(--marigold);
+  }
+
+  .range-block h3 {
+    font-family: var(--f-display);
+    font-weight: 400;
+    font-size: 1rem;
+    color: var(--earth);
+    margin-bottom: 0.6rem;
+  }
+
+  .range-block p {
+    font-size: 0.85rem;
+    color: var(--ink);
+    opacity: 0.65;
+    line-height: 1.65;
+  }
+
+  .market-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: rgba(44,74,62,0.08);
+    border: 1px solid rgba(44,74,62,0.08);
+    margin-top: 1rem;
+  }
+
+  .mc-cell { background: var(--white); padding: 1rem; }
+  .mc-type { font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.3rem; }
+  .mc-price { font-weight: 700; color: var(--earth); font-size: 0.9rem; }
+  .mc-note { font-size: 0.72rem; color: var(--ink); opacity: 0.45; margin-top: 0.15rem; }
+
+  /* TERMS */
+  .terms-list {
+    list-style: none;
+    margin-top: 0.5rem;
+  }
+
+  .terms-list li {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--ink);
+    opacity: 0.7;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid rgba(44,74,62,0.05);
+    align-items: flex-start;
+  }
+
+  .terms-list li::before {
+    content: '·';
+    color: var(--marigold);
+    font-weight: 900;
+    font-size: 1.2rem;
+    line-height: 1.3;
+    flex-shrink: 0;
+  }
+
+  /* SIGNATURE */
+  .sig-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(44,74,62,0.15);
+  }
+
+  .sig-line {
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 0.5rem;
+    height: 2.5rem;
+  }
+
+  .sig-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0.4;
+  }
+
+  .sig-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--earth);
+    margin-top: 0.2rem;
+  }
+
+  .doc-footer {
+    margin-top: 4rem;
+    font-size: 0.72rem;
+    color: var(--ink);
+    opacity: 0.3;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .parties { grid-template-columns: 1fr; }
+    .market-compare { grid-template-columns: 1fr; }
+    .sig-block { grid-template-columns: 1fr; }
+    .header { flex-direction: column; }
+    .quote-id { text-align: left; }
+  }
+
+  @media print {
+    body { padding: 1.5rem; }
+    .range-block, .totals { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Digi<span>Dhaara</span></div>
+  <div class="quote-id">
+    <div class="quote-id-label">Quotation</div>
+    <div class="quote-id-val">QT-DD-001</div>
+    <div class="quote-date">June 2026 · Valid for 30 days</div>
+  </div>
+</div>
+
+<div class="parties">
+  <div class="party-block">
+    <div class="party-role">Client</div>
+    <div class="party-name">DigiDhaara Foundation</div>
+    <div class="party-detail">
+      Section 8 Non-Profit<br>
+      digidhaara.org<br>
+      Uttarakhand / Delhi
+    </div>
+  </div>
+  <div class="party-block">
+    <div class="party-role">Service Provider</div>
+    <div class="party-name">Swapnil (Swappy)</div>
+    <div class="party-detail">
+      UX/UI Designer & Developer<br>
+      Web · Automation · Brand<br>
+      Noida, India
+    </div>
+  </div>
+</div>
+
+<!-- LINE ITEMS -->
+<div class="sec">
+  <div class="sec-label">Scope & Pricing</div>
+
+  <table class="line-items">
+    <thead>
+      <tr>
+        <th style="width:55%">Deliverable</th>
+        <th style="width:20%">Timeline</th>
+        <th style="width:25%">Price (INR)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <span class="domain-badge badge-org">.org</span>
+          <span class="li-name">Full Website Redesign & Rebuild</span>
+          <div class="li-sub">Complete rebuild of digidhaara.org. New architecture, all pages, mobile-responsive, deployed to GoDaddy. Includes 3 design concepts for selection.</div>
+        </td>
+        <td style="font-size:0.82rem; opacity:0.6;">Days 1–5</td>
+        <td>₹16,000</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="domain-badge badge-org">.org</span>
+          <span class="li-name">Interactive Ecosystem Graph</span>
+          <div class="li-sub">Custom SVG node diagram showing programs → participants → stories → impact. Hover interactions included.</div>
+        </td>
+        <td style="font-size:0.82rem; opacity:0.6;">Incl. above</td>
+        <td>Included</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="domain-badge badge-org">.org</span>
+          <span class="li-name">Content Migration</span>
+          <div class="li-sub">All existing content from current WordPress site migrated and reformatted. Photos optimised.</div>
+        </td>
+        <td style="font-size:0.82rem; opacity:0.6;">Incl. above</td>
+        <td>Included</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="domain-badge badge-com">.com</span>
+          <span class="li-name">Shopify E-Commerce Store</span>
+          <div class="li-sub">Shopify setup, custom branded theme, product templates (with maker stories), Instagram Shopping integration, handoff documentation.</div>
+        </td>
+        <td style="font-size:0.82rem; opacity:0.6;">Days 6–7</td>
+        <td>₹9,000</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="domain-badge badge-org">.org</span><span class="domain-badge badge-com">.com</span>
+          <span class="li-name">Handoff Documentation</span>
+          <div class="li-sub">Written guide + video walkthrough for how to add stories, products, and update content independently without needing a developer.</div>
+        </td>
+        <td style="font-size:0.82rem; opacity:0.6;">End of project</td>
+        <td>Included</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="li-name">Revision Rounds</span>
+          <div class="li-sub">2 rounds of revisions included per site. Additional rounds billed at ₹500/hour.</div>
+        </td>
+        <td style="font-size:0.82rem; opacity:0.6;">—</td>
+        <td>Included (2×)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="totals">
+    <div class="total-row">
+      <span class="tr-label">digidhaara.org rebuild</span>
+      <span class="tr-val">₹16,000</span>
+    </div>
+    <div class="total-row">
+      <span class="tr-label">digidhaara.com Shopify store</span>
+      <span class="tr-val">₹9,000</span>
+    </div>
+    <div class="total-row grand">
+      <span class="tr-label">Total project <span class="tr-note">(excl. Shopify subscription ≈ ₹1,994/mo)</span></span>
+      <span class="tr-val">₹25,000</span>
+    </div>
+  </div>
+</div>
+
+<!-- RANGE EXPLAINER -->
+<div class="range-block">
+  <h3>Fixed price. No surprises.</h3>
+  <p>Fixed price of ₹25,000 for both sites, end to end. No hourly surprises, no scope creep billing. Content delays or additional revision rounds beyond what's included are the only exceptions, agreed in advance.</p>
+  <div class="market-compare">
+    <div class="mc-cell">
+      <div class="mc-type">Agency rate</div>
+      <div class="mc-price">₹40,000 – 1,20,000+</div>
+      <div class="mc-note">For equivalent scope, Delhi/Mumbai</div>
+    </div>
+    <div class="mc-cell">
+      <div class="mc-type">Freelancer (senior)</div>
+      <div class="mc-price">₹20,000 – 50,000</div>
+      <div class="mc-note">Typical market rate, 3–4 week timeline</div>
+    </div>
+    <div class="mc-cell">
+      <div class="mc-type">This quotation</div>
+      <div class="mc-price">₹25,000</div>
+      <div class="mc-note">5–7 days. Fair for NGO work at this stage.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div class="sec" style="margin-top: 2.5rem;">
+  <div class="sec-label">Payment Terms</div>
+  <ul class="terms-list">
+    <li>50% advance on project start (before Day 1 work begins)</li>
+    <li>50% on deployment of digidhaara.org (before .com work begins)</li>
+    <li>.com billed separately at delivery if done as a second phase</li>
+    <li>Payment via UPI / bank transfer. Invoice provided.</li>
+    <li>Shopify subscription (~₹1,994/month) is a recurring cost paid directly by DigiDhaara to Shopify — not part of this quotation</li>
+  </ul>
+</div>
+
+<!-- TERMS -->
+<div class="sec">
+  <div class="sec-label">Terms & Conditions</div>
+  <ul class="terms-list">
+    <li>All source files and intellectual property transfer to DigiDhaara Foundation on final payment</li>
+    <li>Requires content, photos, and brand manual before work can begin</li>
+    <li>Quotation valid for 30 days from date of issue</li>
+    <li>Additional features outside scope billed at ₹500–800/hour (agreed in advance)</li>
+    <li>DigiDhaara provides GoDaddy access for deployment, or arranges someone to upload on their end</li>
+    <li>This quotation does not include domain registration, hosting fees, or third-party software subscriptions</li>
+  </ul>
+</div>
+
+<!-- SIGNATURE -->
+<div class="sig-block">
+  <div>
+    <div class="sig-line"></div>
+    <div class="sig-label">Client Signature & Date</div>
+    <div class="sig-name">DigiDhaara Foundation</div>
+  </div>
+  <div>
+    <div class="sig-line"></div>
+    <div class="sig-label">Service Provider Signature & Date</div>
+    <div class="sig-name">Swapnil</div>
+  </div>
+</div>
+
+<div class="doc-footer">
+  Quotation QT-DD-001 · DigiDhaara Foundation · June 2026 · Valid 30 days from issue
+</div>
+
+</body>
+</html>

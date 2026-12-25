@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive Catalogue — PHONEDATA</title>
+<meta name="description" content="Fast search, filters and sort across all 16 hosted records of the PHONEDATA phone-dump archive.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080807'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e4572e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .cat-head { padding: calc(var(--bar-h) + 26px) 0 12px; }
+  .cat-head h1 {
+    margin: 8px 0 6px; font-weight: 700; text-transform: uppercase; font-stretch: condensed;
+    font-size: clamp(26px, 4vw, 44px); line-height: 1; letter-spacing: -.02em;
+  }
+  .cat-head .lede { margin: 0; max-width: 74ch; color: var(--ink-2); font-size: 14.5px; }
+  .searchbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+  .searchbar .field { position: relative; flex: 1 1 320px; max-width: 620px; }
+  .searchbar input {
+    width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 3px;
+    padding: 12px 84px 12px 14px; letter-spacing: .02em;
+  }
+  .searchbar input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+  .searchbar input::placeholder { color: var(--ink-3); }
+  .searchbar .kbd-hint {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-family: var(--mono); font-size: 10px; color: var(--ink-3); border: 1px solid var(--line-strong);
+    padding: 3px 7px; border-radius: 2px; pointer-events: none;
+  }
+  .searchbar select {
+    font-family: var(--mono); font-size: 11px; color: var(--ink); background: var(--panel-2);
+    border: 1px solid var(--line-strong); border-radius: 3px; padding: 11px 10px; cursor: pointer;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .filters .fgroup { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .filters .flabel { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-right: 2px; }
+  .filters button {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase;
+    background: transparent; border: 1px solid var(--line); color: var(--ink-3);
+    padding: 5px 9px; border-radius: 2px; cursor: pointer;
+    transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
+  }
+  .filters button:hover { color: var(--ink); }
+  .filters button[aria-pressed="true"] { color: var(--ember); border-color: var(--ember); }
+  .result-meta { margin: 16px 0 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); display: flex; gap: 16px; flex-wrap: wrap; }
+  .result-meta b { color: var(--ink-2); font-weight: 500; }
+
+  table.cat { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  table.cat th {
+    text-align: left; font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--line-strong);
+    padding: 8px 10px; white-space: nowrap; cursor: pointer;
+  }
+  table.cat th[aria-sort] { color: var(--ember); }
+  table.cat td { padding: 11px 10px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+  table.cat td .case { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--ember); white-space: nowrap; }
+  table.cat td .ttl { font-weight: 600; color: var(--ink); }
+  table.cat td .path { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--ink-3); margin-top: 3px; word-break: break-all; }
+  table.cat td.mono-cell { font-family: var(--mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+  table.cat td .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  table.cat td .acts a, table.cat td .acts button {
+    font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-2); background: none; border: 1px solid var(--line); padding: 5px 8px; border-radius: 2px;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  table.cat td .acts a:hover, table.cat td .acts button:hover { color: var(--ember); border-color: var(--ember); }
+  .empty { padding: 40px 0; color: var(--ink-3); font-family: var(--mono); font-size: 12px; letter-spacing: .06em; }
+  @media (max-width: 860px) {
+    .table-scroll { overflow-x: auto; }
+    table.cat { min-width: 760px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#catMain">Skip to the catalogue</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="roombar">
+  <a class="brand" href="../"><i aria-hidden="true"></i>PHONEDATA <span class="crumb">// CATALOGUE</span></a>
+  <nav class="env-nav" aria-label="Investigation environments">
+    <ul>
+      <li><a href="../"><span class="ex">EX-01</span>Evidence wall</a></li>
+      <li><a href="../examination/"><span class="ex">EX-02</span>Examination</a></li>
+      <li><a href="../timeline/"><span class="ex">EX-03</span>Timeline</a></li>
+      <li><a href="../cognition-v5/"><span class="ex">EX-04</span>COGNITION v5</a></li>
+      <li><a href="index.html" class="active" aria-current="page"><span class="ex">EX-05</span>Catalogue</a></li>
+    </ul>
+  </nav>
+  <div class="bar-meta"><a href="../manifest.json">manifest.json</a></div>
+</header>
+
+<main id="catMain">
+  <div class="wrap cat-head">
+    <p class="kicker">EX-05 · ARCHIVE CATALOGUE · EVERY RECORD, ONE DESK</p>
+    <h1>THE <span style="color:var(--ink-3)">CATALOGUE</span></h1>
+    <p class="lede">The fast route: search all sixteen hosted records by name, path, source or tag; filter by category, kind or transcription status; sort by any column. Nothing here is hidden behind the wall.</p>
+    <div class="searchbar">
+      <div class="field">
+        <label style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" for="q">Search the catalogue</label>
+        <input id="q" type="search" placeholder="Search: kasar, proposal, resume, PD-012, manifest…" autocomplete="off" spellcheck="false">
+        <span class="kbd-hint" aria-hidden="true">press /</span>
+      </div>
+      <label style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" for="sortSel">Sort records</label>
+      <select id="sortSel">
+        <option value="case">Case no</option>
+        <option value="title">Title A→Z</option>
+        <option value="bytes">Size (large first)</option>
+        <option value="words">Extract words</option>
+      </select>
+    </div>
+    <div class="filters" id="filters"></div>
+    <p class="result-meta" id="resultMeta" aria-live="polite"></p>
+  </div>
+
+  <div class="wrap">
+    <div class="table-scroll">
+      <table class="cat" aria-describedby="resultMeta">
+        <thead>
+          <tr>
+            <th scope="col" data-sort="case" tabindex="0">Case</th>
+            <th scope="col" data-sort="title" tabindex="0">Record</th>
+            <th scope="col">Category</th>
+            <th scope="col">Status</th>
+            <th scope="col" data-sort="bytes" tabindex="0">Size</th>
+            <th scope="col" data-sort="words" tabindex="0">Words</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="catBody"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="emptyNote" hidden>Nothing matches. The archive holds 16 records — try “kasar”, “resume”, “PD-0” or clear the filters.</p>
+  </div>
+
+  <div class="wrap">
+    <footer class="room-foot">
+      <p class="mono">EX-05 · ARCHIVE CATALOGUE · PHONEDATA</p>
+      <p>The catalogue lists exactly what this repository hosts. Deliberately excluded material — chats, backups, offer letters, third-party files, unconfirmed authorship — is listed in the <a href="https://github.com/swappy-ops/PHONEDATA#deliberately-not-uploaded" target="_blank" rel="noopener">README</a>, not here.</p>
+    </footer>
+  </div>
+</main>
+
+<script src="../assets/evidence.js"></script>
+<script src="../assets/binserve.js"></script>
+<script>
+(function () {
+  'use strict';
+  var P = window.PHONEDATA;
+  var q = document.getElementById('q');
+  var sortSel = document.getElementById('sortSel');
+  var body = document.getElementById('catBody');
+  var meta = document.getElementById('resultMeta');
+  var empty = document.getElementById('emptyNote');
+  var filtersEl = document.getElementById('filters');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function fmtBytes(b) {
+    return b >= 1024 * 1024 ? (b / 1048576).toFixed(2) + ' MB' : b >= 1024 ? Math.round(b / 1024) + ' KB' : b + ' B';
+  }
+  var SHORT = {
+    'Transcribed — machine extraction, needs review': 'Machine transcript',
+    'Transcribed — complete (plain-text source)': 'Transcribed · complete',
+    'Extracted — automatic, needs verification': 'Extracted'
+  };
+  var STATUS_CLASS = {
+    'Transcribed — complete (plain-text source)': 'st-transcribed'
+  };
+
+  var state = { q: '', cat: 'all', kind: 'all', status: 'all', sort: 'case' };
+
+  var cats = ['all'].concat(Array.from(new Set(P.RECORDS.map(function (r) { return r.category; }))));
+  var kinds = ['all', 'pdf', 'web-artefact', 'protocol', 'bundle', 'system'];
+  var statuses = ['all', 'machine', 'complete'];
+  function statusKey(r) { return r.status.indexOf('complete') === 0 ? 'complete' : 'machine'; }
+
+  filtersEl.innerHTML =
+    '<span class="fgroup"><span class="flabel">Category</span>' + cats.map(function (c) {
+      return '<button type="button" data-cat="' + esc(c) + '" aria-pressed="' + (c === 'all') + '">' + esc(c) + '</button>';
+    }).join('') + '</span>' +
+    '<span class="fgroup"><span class="flabel">Kind</span>' + kinds.map(function (c) {
+      return '<button type="button" data-kind="' + esc(c) + '" aria-pressed="' + (c === 'all') + '">' + esc(c) + '</button>';
+    }).join('') + '</span>' +
+    '<span class="fgroup"><span class="flabel">Status</span>' + statuses.map(function (c) {
+      return '<button type="button" data-status="' + esc(c) + '" aria-pressed="' + (c === 'all') + '">' +
+        (c === 'all' ? 'all' : c === 'complete' ? 'transcribed · complete' : 'machine extract') + '</button>';
+    }).join('') + '</span>';
+
+  filtersEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    ['cat', 'kind', 'status'].forEach(function (k) {
+      if (b.dataset[k] !== undefined) state[k] = b.dataset[k];
+    });
+    syncFilterPressed();
+    render();
+  });
+  function syncFilterPressed() {
+    filtersEl.querySelectorAll('button').forEach(function (b) {
+      ['cat', 'kind', 'status'].forEach(function (k) {
+        if (b.dataset[k] !== undefined) b.setAttribute('aria-pressed', String(b.dataset[k] === state[k]));
+      });
+    });
+  }
+
+  document.querySelectorAll('th[data-sort]').forEach(function (th) {
+    var go = function () {
+      state.sort = th.dataset.sort;
+      sortSel.value = state.sort;
+      render();
+    };
+    th.addEventListener('click', go);
+    th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  sortSel.addEventListener('change', function () { state.sort = sortSel.value; render(); });
+
+  var sortTimer = null;
+  q.addEventListener('input', function () {
+    clearTimeout(sortTimer);
+    sortTimer = setTimeout(function () { state.q = q.value.trim().toLowerCase(); render(); }, 120);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+      e.preventDefault(); q.focus(); q.select();
+    }
+    if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; state.q = ''; render(); }
+  });
+
+  function matches(r) {
+    if (state.cat !== 'all' && r.category !== state.cat) return false;
+    if (state.kind !== 'all' && r.kind !== state.kind) return false;
+    if (state.status !== 'all' && statusKey(r) !== state.status) return false;
+    if (!state.q) return true;
+    var hay = [r.caseNo, r.title, r.path, r.source, r.summary, r.category, r.kind, r.sha256]
+      .concat(r.tags || []).join(' ').toLowerCase();
+    return state.q.split(/\s+/).every(function (tok) { return hay.indexOf(tok) !== -1; });
+  }
+  function render() {
+    var rows = P.RECORDS.filter(matches);
+    rows.sort(function (a, b) {
+      switch (state.sort) {
+        case 'title': return a.title.localeCompare(b.title);
+        case 'bytes': return b.bytes - a.bytes;
+        case 'words': return (b.words || 0) - (a.words || 0);
+        default: return a.caseNo < b.caseNo ? -1 : 1;
+      }
+    });
+    body.innerHTML = rows.map(function (r) {
+      return '<tr>' +
+        '<td><span class="case">' + esc(r.caseNo) + '</span></td>' +
+        '<td><span class="ttl">' + esc(r.title) + '</span><span class="path">' + esc(r.path) + '</span></td>' +
+        '<td class="mono-cell">' + esc(r.category) + '<br><span style="color:var(--ink-3)">' + esc(r.kind) + '</span></td>' +
+        '<td><span class="chip ' + (STATUS_CLASS[r.status] || 'st-extracted') + '">' + esc(SHORT[r.status] || r.status) + '</span></td>' +
+        '<td class="mono-cell">' + fmtBytes(r.bytes) + '</td>' +
+        '<td class="mono-cell">' + (r.words ? r.words.toLocaleString('en') : '—') + '</td>' +
+        '<td><span class="acts">' +
+        '<a href="../examination/?doc=' + encodeURIComponent(r.id) + '">Examine</a>' +
+        '<a href="../' + esc(r.path) + '" target="_blank" rel="noopener">Original ↗</a>' +
+        '<a href="../index.html?focus=' + encodeURIComponent(r.id) + '">Wall</a>' +
+        '</span></td></tr>';
+    }).join('');
+    var words = rows.reduce(function (s, r) { return s + (r.words || 0); }, 0);
+    meta.innerHTML = '<span><b>' + rows.length + '</b> of ' + P.RECORDS.length + ' records</span>' +
+      '<span><b>' + words.toLocaleString('en') + '</b> extract words in view</span>' +
+      '<span>sort: ' + esc(sortSel.options[sortSel.selectedIndex].text) + '</span>';
+    empty.hidden = rows.length > 0;
+    try { history.replaceState(null, '', state.q ? '?q=' + encodeURIComponent(state.q) : location.pathname); } catch (e) {}
+  }
+
+  var params = new URLSearchParams(location.search);
+  var qq = params.get('q');
+  if (qq) { q.value = qq; state.q = qq.toLowerCase(); }
+  render();
+})();
+</script>
+</body>
+</html>

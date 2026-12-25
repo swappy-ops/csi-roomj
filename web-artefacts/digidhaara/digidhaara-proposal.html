@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DigiDhaara · Project Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1110;
+    --earth: #2c4a3e;
+    --marigold: #e8a020;
+    --clay: #c4603a;
+    --mist: #f0ede6;
+    --sage: #8aaa8e;
+    --white: #fafaf7;
+    --f-display: 'Fraunces', Georgia, serif;
+    --f-body: 'DM Sans', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--f-body);
+    background: var(--white);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 4rem 2rem 6rem;
+  }
+
+  /* HEADER */
+  .doc-header {
+    border-bottom: 2px solid var(--earth);
+    padding-bottom: 2.5rem;
+    margin-bottom: 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .doc-logo {
+    font-family: var(--f-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--earth);
+    letter-spacing: -0.03em;
+  }
+
+  .doc-logo span { color: var(--marigold); }
+
+  .doc-meta {
+    text-align: right;
+    font-size: 0.8rem;
+    color: var(--ink);
+    opacity: 0.5;
+    line-height: 1.8;
+  }
+
+  .doc-meta strong {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--clay);
+    opacity: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section-num {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--clay);
+    margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .section-num::after {
+    content: '';
+    display: block;
+    flex: 1;
+    height: 1px;
+    background: var(--clay);
+    opacity: 0.2;
+  }
+
+  h1 {
+    font-family: var(--f-display);
+    font-size: 2.6rem;
+    font-weight: 300;
+    color: var(--earth);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  h1 em { font-style: italic; color: var(--marigold); }
+
+  .intro-para {
+    font-size: 1.05rem;
+    color: var(--ink);
+    opacity: 0.7;
+    max-width: 60ch;
+    line-height: 1.75;
+    margin-bottom: 2rem;
+  }
+
+  h2 {
+    font-family: var(--f-display);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--earth);
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  p { margin-bottom: 0.85rem; color: var(--ink); opacity: 0.75; }
+
+  /* OVERVIEW BOX */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+    background: rgba(44,74,62,0.1);
+    border: 1.5px solid rgba(44,74,62,0.1);
+    margin-bottom: 2rem;
+  }
+
+  .ov-cell {
+    padding: 1.25rem 1.5rem;
+    background: var(--white);
+  }
+
+  .ov-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+
+  .ov-val {
+    font-size: 0.95rem;
+    color: var(--earth);
+    font-weight: 500;
+  }
+
+  /* SCOPE BLOCKS */
+  .scope-block {
+    background: var(--mist);
+    border-left: 3px solid var(--earth);
+    padding: 1.75rem 1.75rem 1.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .scope-block.com {
+    border-left-color: var(--marigold);
+  }
+
+  .scope-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--earth);
+    padding: 0.2rem 0.65rem;
+    border-radius: 2px;
+    margin-bottom: 0.75rem;
+  }
+
+  .scope-block.com .scope-tag { background: var(--marigold); color: var(--ink); }
+
+  .scope-block h3 {
+    font-family: var(--f-display);
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--earth);
+    margin-bottom: 0.75rem;
+  }
+
+  .scope-block.com h3 { color: var(--ink); }
+
+  .scope-list {
+    list-style: none;
+    margin-top: 0.75rem;
+  }
+
+  .scope-list li {
+    padding: 0.35rem 0;
+    font-size: 0.9rem;
+    color: var(--ink);
+    opacity: 0.75;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .scope-list li::before {
+    content: '✓';
+    color: var(--earth);
+    font-weight: 700;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .scope-block.com .scope-list li::before { color: var(--clay); }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    margin-top: 1.5rem;
+  }
+
+  .tl-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 1.5rem;
+    margin-bottom: 0;
+    position: relative;
+  }
+
+  .tl-row:not(:last-child) .tl-body::before {
+    content: '';
+    position: absolute;
+    left: -1.5rem;
+    top: 2rem;
+    width: 1.5px;
+    height: calc(100% + 0px);
+    background: rgba(44,74,62,0.15);
+  }
+
+  .tl-day {
+    text-align: right;
+    padding-top: 0.1rem;
+  }
+
+  .tl-day-num {
+    font-family: var(--f-display);
+    font-size: 1.2rem;
+    font-weight: 300;
+    color: var(--earth);
+    line-height: 1;
+  }
+
+  .tl-day-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-top: 0.2rem;
+  }
+
+  .tl-body {
+    border-left: 1.5px solid rgba(44,74,62,0.2);
+    padding: 0 0 2rem 1.5rem;
+    position: relative;
+  }
+
+  .tl-body::after {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 6px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--earth);
+  }
+
+  .tl-title {
+    font-weight: 600;
+    color: var(--earth);
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .tl-items {
+    list-style: none;
+  }
+
+  .tl-items li {
+    font-size: 0.875rem;
+    color: var(--ink);
+    opacity: 0.65;
+    padding: 0.2rem 0;
+    display: flex; align-items: flex-start; gap: 0.5rem;
+  }
+
+  .tl-items li::before { content: '–'; opacity: 0.4; flex-shrink: 0; }
+
+  .tl-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--mist);
+    color: var(--clay);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    margin-left: 0.4rem;
+  }
+
+  /* DELIVERABLES TABLE */
+  .del-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .del-table th {
+    text-align: left;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 600;
+    border-bottom: 1.5px solid rgba(44,74,62,0.1);
+    padding: 0.6rem 1rem 0.6rem 0;
+  }
+
+  .del-table td {
+    padding: 0.75rem 1rem 0.75rem 0;
+    border-bottom: 1px solid rgba(44,74,62,0.06);
+    vertical-align: top;
+    color: var(--ink);
+    opacity: 0.75;
+  }
+
+  .del-table td:first-child { font-weight: 500; color: var(--earth); opacity: 1; }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.55rem;
+    border-radius: 2px;
+  }
+
+  .badge-org { background: rgba(44,74,62,0.1); color: var(--earth); }
+  .badge-com { background: rgba(232,160,32,0.15); color: #a06a00; }
+  .badge-both { background: rgba(196,96,58,0.1); color: var(--clay); }
+
+  /* TECH STACK */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    background: rgba(44,74,62,0.08);
+    border: 1px solid rgba(44,74,62,0.08);
+    margin-top: 1rem;
+  }
+
+  .tech-cell {
+    background: var(--white);
+    padding: 1.25rem;
+  }
+
+  .tech-role {
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 0.4rem;
+  }
+
+  .tech-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--earth);
+    margin-bottom: 0.25rem;
+  }
+
+  .tech-why {
+    font-size: 0.78rem;
+    color: var(--ink);
+    opacity: 0.5;
+    line-height: 1.5;
+  }
+
+  /* NOTES */
+  .note-box {
+    background: rgba(232,160,32,0.08);
+    border: 1px solid rgba(232,160,32,0.25);
+    border-radius: 2px;
+    padding: 1.25rem 1.5rem;
+    font-size: 0.875rem;
+    color: var(--ink);
+    opacity: 0.8;
+    margin-top: 1.5rem;
+  }
+
+  .note-box strong { color: var(--clay); }
+
+  /* FOOTER */
+  .doc-footer {
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(44,74,62,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--ink);
+    opacity: 0.4;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media print {
+    body { padding: 2rem; }
+    .scope-block, .overview-grid { break-inside: avoid; }
+  }
+
+  @media (max-width: 600px) {
+    .overview-grid { grid-template-columns: 1fr; }
+    .doc-header { flex-direction: column; }
+    .doc-meta { text-align: left; }
+    .tl-row { grid-template-columns: 80px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="doc-logo">Digi<span>Dhaara</span></div>
+  <div class="doc-meta">
+    <strong>Project Proposal</strong>
+    Prepared by: Swapnil (Swappy)<br>
+    Date: June 2026<br>
+    Version: 1.0
+  </div>
+</div>
+
+<!-- TITLE -->
+<div class="section">
+  <h1>DigiDhaara <em>Community Cloud</em></h1>
+  <p class="intro-para">A proposal to transform digidhaara.org from a WordPress brochure into a living ecosystem — and to build digidhaara.com as the marketplace that connects the women you work with to the world.</p>
+
+  <div class="overview-grid">
+    <div class="ov-cell">
+      <div class="ov-label">Client</div>
+      <div class="ov-val">DigiDhaara Foundation</div>
+    </div>
+    <div class="ov-cell">
+      <div class="ov-label">Domains in scope</div>
+      <div class="ov-val">digidhaara.org · digidhaara.com</div>
+    </div>
+    <div class="ov-cell">
+      <div class="ov-label">Timeline</div>
+      <div class="ov-val">5–7 working days (both sites)</div>
+    </div>
+    <div class="ov-cell">
+      <div class="ov-label">Collaboration</div>
+      <div class="ov-val">Swappy (dev/design) + Goma (design review)</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<div class="section">
+  <div class="section-num">01 · The Problem</div>
+  <h2>What the current site can't do</h2>
+  <p>The existing digidhaara.org (built on WordPress) tells people what DigiDhaara does. That's not enough. The programs, participants, stories, volunteers, and research that DigiDhaara produces are all living things — they should live and breathe on the platform, not sit as static text on a template.</p>
+  <p>The .com domain exists but has no product. The women's handmade goods, once branded and ready, have nowhere to go that isn't Instagram DMs — which is not a sustainable sales channel for an organisation at scale.</p>
+</div>
+
+<!-- WHAT WE'RE BUILDING -->
+<div class="section">
+  <div class="section-num">02 · Scope of Work</div>
+  <h2>Two sites. Two jobs. One ecosystem.</h2>
+
+  <div class="scope-block">
+    <span class="scope-tag">.org</span>
+    <h3>digidhaara.org — The Community Cloud</h3>
+    <p style="font-size:0.875rem; opacity:0.7;">A complete redesign and rebuild of the main website. New architecture replaces the brochure model with a participation model — every section invites someone deeper into the ecosystem.</p>
+    <ul class="scope-list">
+      <li>Full site rebuild in HTML/CSS/JS (no WordPress dependency, hosted on your GoDaddy domain)</li>
+      <li>New IA: Explore → Programs → Impact → Stories → Community → Contribute</li>
+      <li>Interactive ecosystem node graph showing how workshops, participants, stories, and research connect</li>
+      <li>Programs section: visual cards per program with photos, session details, outcomes</li>
+      <li>Impact Cloud: clickable metrics that link to actual evidence (stories, reports, people)</li>
+      <li>Community role progression: Visitor → Member → Volunteer → Contributor → Facilitator → Steward</li>
+      <li>Stories section: structured narrative pages per story/participant (template-based, easy to add)</li>
+      <li>Existing content migrated from current WordPress site</li>
+      <li>Mobile responsive, fast-loading, accessible</li>
+      <li>Three design iterations to choose from before final build</li>
+    </ul>
+  </div>
+
+  <div class="scope-block com">
+    <span class="scope-tag">.com</span>
+    <h3>digidhaara.com — The Marketplace</h3>
+    <p style="font-size:0.875rem; opacity:0.7;">An e-commerce platform for the products made by the SHG women DigiDhaara works with. Built after the pilot branding work is complete and products are ready.</p>
+    <ul class="scope-list">
+      <li>Shopify storefront (recommended) — handles payments, billing, inventory automatically</li>
+      <li>Custom DigiDhaara theme aligned with brand manual</li>
+      <li>Each product linked to the maker — name, village, story</li>
+      <li>Instagram Shopping integration (so .com and Instagram both work together)</li>
+      <li>NGO-appropriate billing structure reviewed before launch</li>
+      <li>Handoff documentation so any team member can add products independently</li>
+    </ul>
+  </div>
+</div>
+
+<!-- NOT IN SCOPE -->
+<div class="section">
+  <div class="section-num">03 · Not in Scope (this phase)</div>
+  <h2>What this proposal does not include</h2>
+  <p>The following are future capabilities we've discussed but are deliberately excluded from v1 to keep the scope clean and the timeline real:</p>
+  <ul class="scope-list" style="margin-top:0.5rem;">
+    <li>Participant database / CMS backend (Phase 2 — Directus or Payload)</li>
+    <li>Automated certificate generation</li>
+    <li>WhatsApp chatbot / DM automation for sales</li>
+    <li>Research paper repository with search</li>
+    <li>Donor portal or recurring donations beyond a Donate button</li>
+  </ul>
+</div>
+
+<!-- TIMELINE -->
+<div class="section">
+  <div class="section-num">04 · Timeline</div>
+  <h2>5–7 working days, sequenced</h2>
+
+  <div class="timeline">
+    <div class="tl-row">
+      <div class="tl-day">
+        <div class="tl-day-num">D1</div>
+        <div class="tl-day-label">Day 1</div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-title">Kickoff + Content Handoff <span class="tl-tag">.org</span></div>
+        <ul class="tl-items">
+          <li>Receive full content doc (programs, theory of change, values, photos)</li>
+          <li>Review existing site, brand manual, and PDF materials</li>
+          <li>Align on 3 design directions to prototype</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tl-row">
+      <div class="tl-day">
+        <div class="tl-day-num">D2</div>
+        <div class="tl-day-label">Day 2</div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-title">Design Iterations <span class="tl-tag">.org</span></div>
+        <ul class="tl-items">
+          <li>3 homepage design concepts (static previews)</li>
+          <li>Shared with Goma and client for review + feedback</li>
+          <li>One direction selected for full build</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tl-row">
+      <div class="tl-day">
+        <div class="tl-day-num">D3–4</div>
+        <div class="tl-day-label">Days 3–4</div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-title">Full .org Build <span class="tl-tag">.org</span></div>
+        <ul class="tl-items">
+          <li>All pages built: Home, Programs, Impact, Stories, About, Community, Contact, Donate</li>
+          <li>Content populated from provided doc + existing site</li>
+          <li>Node graph, journey flow, and impact cloud interactive elements</li>
+          <li>Mobile responsive pass</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tl-row">
+      <div class="tl-day">
+        <div class="tl-day-num">D5</div>
+        <div class="tl-day-label">Day 5</div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-title">Review + Deploy .org <span class="tl-tag">.org</span></div>
+        <ul class="tl-items">
+          <li>Joint review session (Swappy + Goma + client)</li>
+          <li>Final revisions based on feedback</li>
+          <li>Deploy to digidhaara.org via GoDaddy</li>
+          <li>Old WordPress site archived (not deleted)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tl-row">
+      <div class="tl-day">
+        <div class="tl-day-num">D6–7</div>
+        <div class="tl-day-label">Days 6–7</div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-title">Shopify Setup + .com Build <span class="tl-tag">.com</span></div>
+        <ul class="tl-items">
+          <li>Shopify store created and configured</li>
+          <li>Custom theme built to match DigiDhaara brand</li>
+          <li>Product template: name, photo, price, maker story</li>
+          <li>Instagram Shopping linked</li>
+          <li>Billing and NGO considerations reviewed</li>
+          <li>Deploy to digidhaara.com · Handoff documentation provided</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <strong>Note:</strong> The .com phase begins after pilot branding is complete and at least 3–5 products are ready to list. Timeline above assumes this is concurrent. If products aren't ready, .com delivery slides to after branding completion — .org remains on D1–5 schedule regardless.
+  </div>
+</div>
+
+<!-- DELIVERABLES -->
+<div class="section">
+  <div class="section-num">05 · Deliverables</div>
+  <h2>What you receive</h2>
+
+  <table class="del-table">
+    <thead>
+      <tr>
+        <th>Deliverable</th>
+        <th>Domain</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>3 Design Concepts</td>
+        <td><span class="badge badge-org">.org</span></td>
+        <td>Homepage designs in 3 visual directions. You pick one.</td>
+      </tr>
+      <tr>
+        <td>Full Website Rebuild</td>
+        <td><span class="badge badge-org">.org</span></td>
+        <td>8+ pages, live on digidhaara.org. No WordPress required.</td>
+      </tr>
+      <tr>
+        <td>Interactive Ecosystem Graph</td>
+        <td><span class="badge badge-org">.org</span></td>
+        <td>Visual node diagram showing how programs, people, and impact connect.</td>
+      </tr>
+      <tr>
+        <td>Impact Cloud</td>
+        <td><span class="badge badge-org">.org</span></td>
+        <td>Clickable metrics that link to real evidence — stories, photos, reports.</td>
+      </tr>
+      <tr>
+        <td>Shopify E-Commerce Store</td>
+        <td><span class="badge badge-com">.com</span></td>
+        <td>Branded store with product templates, payment setup, Instagram integration.</td>
+      </tr>
+      <tr>
+        <td>Handoff Documentation</td>
+        <td><span class="badge badge-both">both</span></td>
+        <td>Written guide for adding stories, products, and updating content independently.</td>
+      </tr>
+      <tr>
+        <td>Source Files</td>
+        <td><span class="badge badge-both">both</span></td>
+        <td>All HTML/CSS/JS source. You own everything, no lock-in.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- TECH STACK -->
+<div class="section">
+  <div class="section-num">06 · Technical Approach</div>
+  <h2>Built to last without dependencies</h2>
+  <p>The .org site is intentionally built without WordPress or a CMS in Phase 1 — it's faster, more controllable, and easier to hand off. A CMS (Directus or Payload) can be added in Phase 2 if content volume grows.</p>
+
+  <div class="tech-grid">
+    <div class="tech-cell">
+      <div class="tech-role">.org Frontend</div>
+      <div class="tech-name">HTML / CSS / JS</div>
+      <div class="tech-why">No build tools, no framework overhead. Deploys anywhere in under a minute.</div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-role">.org Hosting</div>
+      <div class="tech-name">GoDaddy (existing)</div>
+      <div class="tech-why">You already own the domain. No new accounts needed.</div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-role">.com Platform</div>
+      <div class="tech-name">Shopify</div>
+      <div class="tech-why">Handles payments, inventory, billing, and Instagram Shopping natively.</div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-role">Phase 2 (future)</div>
+      <div class="tech-name">Directus / Payload</div>
+      <div class="tech-why">Open-source CMS for managing participants, workshops, and stories at scale.</div>
+    </div>
+  </div>
+</div>
+
+<!-- WHAT I NEED FROM YOU -->
+<div class="section">
+  <div class="section-num">07 · What I Need From You</div>
+  <h2>To start, I need:</h2>
+  <ul class="scope-list" style="margin-top:0.5rem;">
+    <li>Content document: programs, theory of change, values, team bios</li>
+    <li>All photos (workshops, participants, places) — even rough WhatsApp quality is fine</li>
+    <li>Brand manual (colors, fonts, logo files)</li>
+    <li>GoDaddy login or file access to deploy (or someone who can upload on your side)</li>
+    <li>A 30-minute kickoff call with you and Goma before Day 1</li>
+  </ul>
+</div>
+
+<div class="doc-footer">
+  <span>DigiDhaara Foundation · Project Proposal v1.0 · June 2026</span>
+  <span>Prepared by Swapnil · digidhaara.org</span>
+</div>
+
+</body>
+</html>

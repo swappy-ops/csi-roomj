@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kasar Devi Atlas — Geographic Intelligence System</title>
+<meta name="description" content="The definitive digital twin of Kasar Devi, Almora, Uttarakhand — map, directory, cultural archive, and infrastructure intelligence system."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0c10;
+  --bg2:#0f1117;
+  --bg3:#151820;
+  --panel:#1a1d26;
+  --panel2:#1f2330;
+  --border:#252a38;
+  --border2:#2e3448;
+  --text:#e8eaf0;
+  --text2:#9aa0b8;
+  --text3:#5a6180;
+  --accent:#c8a96e;
+  --accent2:#e8c87a;
+  --green:#3dcb8a;
+  --red:#e05252;
+  --blue:#5b8af5;
+  --purple:#9b7de8;
+  --orange:#e8834a;
+  --teal:#3dc8c0;
+  --yellow:#f0d060;
+
+  --zone-a:#c8a96e;
+  --zone-b:#3dcb8a;
+  --zone-c:#5b8af5;
+  --zone-d:#e05252;
+  --zone-e:#9b7de8;
+  --zone-f:#3dc8c0;
+  --zone-g:#e8834a;
+  --zone-h:#f0d060;
+
+  --cat-hotel:#c8a96e;
+  --cat-homestay:#3dcb8a;
+  --cat-cafe:#e8834a;
+  --cat-restaurant:#e05252;
+  --cat-temple:#9b7de8;
+  --cat-viewpoint:#5b8af5;
+  --cat-trail:#3dc8c0;
+  --cat-hidden:#f0d060;
+  --cat-water:#5b8af5;
+  --cat-market:#e05252;
+  --cat-forest:#3dcb8a;
+  --cat-village:#c8a96e;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;}
+
+/* ─── LAYOUT ─── */
+#app{display:grid;grid-template-columns:72px 340px 1fr;grid-template-rows:56px 1fr;height:100vh;width:100vw;}
+
+/* ─── TOP BAR ─── */
+#topbar{
+  grid-column:1/-1;grid-row:1;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:0;padding:0;z-index:100;
+}
+.tb-logo{
+  width:72px;height:56px;display:flex;align-items:center;justify-content:center;
+  border-right:1px solid var(--border);flex-shrink:0;
+}
+.tb-logo svg{width:28px;height:28px;}
+.tb-title{
+  padding:0 24px;border-right:1px solid var(--border);height:56px;
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.tb-title-main{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.05em;color:var(--text);}
+.tb-title-sub{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+.tb-search{
+  flex:1;height:56px;display:flex;align-items:center;padding:0 20px;gap:12px;
+  border-right:1px solid var(--border);
+}
+.tb-search input{
+  background:transparent;border:none;outline:none;color:var(--text);font-family:'Space Grotesk',sans-serif;
+  font-size:0.9rem;width:100%;
+}
+.tb-search input::placeholder{color:var(--text3);}
+.tb-actions{display:flex;align-items:center;gap:0;height:56px;}
+.tb-btn{
+  height:56px;padding:0 20px;display:flex;align-items:center;gap:8px;
+  border:none;background:transparent;color:var(--text2);cursor:pointer;
+  font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;
+  border-left:1px solid var(--border);transition:all 0.2s;white-space:nowrap;
+}
+.tb-btn:hover,.tb-btn.active{background:var(--panel);color:var(--accent);}
+.tb-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.tb-coords{
+  height:56px;padding:0 20px;display:flex;align-items:center;
+  font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--text3);
+  border-left:1px solid var(--border);white-space:nowrap;
+}
+
+/* ─── LEFT RAIL ─── */
+#rail{
+  grid-column:1;grid-row:2;
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px;
+  z-index:90;overflow:hidden;
+}
+.rail-btn{
+  width:44px;height:44px;border-radius:10px;border:none;
+  background:transparent;color:var(--text3);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;position:relative;
+}
+.rail-btn:hover,.rail-btn.active{background:var(--panel);color:var(--accent);}
+.rail-btn.active::before{content:'';position:absolute;left:-8px;width:3px;height:24px;background:var(--accent);border-radius:0 2px 2px 0;}
+.rail-sep{width:32px;height:1px;background:var(--border);margin:8px 0;}
+
+/* ─── SIDEBAR ─── */
+#sidebar{
+  grid-column:2;grid-row:2;
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;z-index:80;overflow:hidden;
+}
+.sb-header{
+  padding:20px 20px 16px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.sb-mode{
+  font-size:0.55rem;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--accent);font-family:'JetBrains Mono',monospace;margin-bottom:8px;
+}
+.sb-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text);}
+.sb-count{font-size:0.7rem;color:var(--text3);margin-top:4px;}
+
+/* Tabs */
+.sb-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;}
+.sb-tab{
+  flex:1;padding:10px 0;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;
+  text-align:center;cursor:pointer;color:var(--text3);border:none;background:transparent;
+  font-family:'JetBrains Mono',monospace;transition:all 0.2s;border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+}
+.sb-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* Filters */
+.sb-filters{padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;}
+.filter-chip{
+  font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;
+  padding:4px 10px;border-radius:20px;border:1px solid var(--border2);
+  cursor:pointer;color:var(--text3);background:transparent;font-family:'JetBrains Mono',monospace;
+  transition:all 0.2s;white-space:nowrap;
+}
+.filter-chip.active,.filter-chip:hover{background:var(--panel2);color:var(--text);}
+.filter-chip[data-zone="A"].active{border-color:var(--zone-a);color:var(--zone-a);}
+.filter-chip[data-zone="B"].active{border-color:var(--zone-b);color:var(--zone-b);}
+.filter-chip[data-zone="C"].active{border-color:var(--zone-c);color:var(--zone-c);}
+.filter-chip[data-zone="D"].active{border-color:var(--zone-d);color:var(--zone-d);}
+.filter-chip[data-zone="E"].active{border-color:var(--zone-e);color:var(--zone-e);}
+.filter-chip[data-zone="F"].active{border-color:var(--zone-f);color:var(--zone-f);}
+.filter-chip[data-zone="G"].active{border-color:var(--zone-g);color:var(--zone-g);}
+.filter-chip[data-zone="H"].active{border-color:var(--zone-h);color:var(--zone-h);}
+
+/* List */
+.sb-list{flex:1;overflow-y:auto;padding:8px;}
+.sb-list::-webkit-scrollbar{width:4px;}
+.sb-list::-webkit-scrollbar-track{background:transparent;}
+.sb-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* Location Card */
+.loc-card{
+  padding:14px 14px;border-radius:10px;cursor:pointer;
+  border:1px solid transparent;margin-bottom:4px;transition:all 0.2s;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.loc-card:hover{background:var(--panel);border-color:var(--border2);}
+.loc-card.active{background:var(--panel2);border-color:var(--accent);}
+.loc-marker{
+  width:36px;height:36px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+}
+.loc-info{flex:1;min-width:0;}
+.loc-name{font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.loc-cat{font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+.loc-zone{font-size:0.58rem;color:var(--text3);margin-top:4px;}
+.loc-dist{font-size:0.65rem;color:var(--text3);text-align:right;flex-shrink:0;white-space:nowrap;}
+
+/* Zone groups */
+.zone-group-header{
+  padding:10px 14px 6px;font-size:0.55rem;letter-spacing:0.25em;text-transform:uppercase;
+  font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:8px;
+}
+.zone-dot{width:8px;height:8px;border-radius:50%;}
+
+/* ─── MAP AREA ─── */
+#maparea{
+  grid-column:3;grid-row:2;
+  position:relative;overflow:hidden;background:var(--bg3);
+}
+#map-iframe{width:100%;height:100%;border:none;display:block;}
+.map-overlay{
+  position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:10;
+}
+
+/* Map controls */
+.map-controls{
+  position:absolute;top:16px;right:16px;z-index:20;
+  display:flex;flex-direction:column;gap:8px;
+}
+.map-ctrl-group{
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;
+}
+.map-ctrl-btn{
+  width:40px;height:40px;border:none;background:transparent;color:var(--text2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;border-bottom:1px solid var(--border);
+}
+.map-ctrl-btn:last-child{border-bottom:none;}
+.map-ctrl-btn:hover,.map-ctrl-btn.active{background:var(--panel2);color:var(--accent);}
+
+/* Map mode toggle */
+.map-mode-toggle{
+  position:absolute;top:16px;left:16px;z-index:20;
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  display:flex;
+}
+.mmt-btn{
+  padding:8px 16px;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;
+  font-family:'JetBrains Mono',monospace;border:none;background:transparent;
+  color:var(--text3);cursor:pointer;transition:all 0.2s;
+}
+.mmt-btn.active{background:var(--panel2);color:var(--accent);}
+
+/* Zone legend toggle */
+.zone-legend-toggle{
+  position:absolute;bottom:16px;left:16px;z-index:20;
+}
+.zlt-btn{
+  background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:8px 14px;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;
+  font-family:'JetBrains Mono',monospace;color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+}
+.zlt-btn:hover{color:var(--accent);}
+
+.zone-legend{
+  position:absolute;bottom:54px;left:16px;z-index:20;
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:16px;min-width:220px;
+  display:none;
+}
+.zone-legend.open{display:block;}
+.zl-title{font-size:0.55rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:12px;}
+.zl-item{display:flex;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer;}
+.zl-swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.zl-label{font-size:0.78rem;color:var(--text2);}
+.zl-sub{font-size:0.62rem;color:var(--text3);}
+
+/* ─── DETAIL PANEL ─── */
+#detail{
+  position:absolute;right:0;top:0;bottom:0;width:380px;
+  background:var(--bg2);border-left:1px solid var(--border);
+  transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  z-index:50;display:flex;flex-direction:column;overflow:hidden;
+}
+#detail.open{transform:translateX(0);}
+.detail-close{
+  position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;
+  background:var(--panel);border:1px solid var(--border);color:var(--text2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1;
+}
+.detail-close:hover{color:var(--text);}
+.detail-hero{height:180px;background:var(--panel);position:relative;overflow:hidden;flex-shrink:0;}
+.detail-hero-img{width:100%;height:100%;object-fit:cover;opacity:0.7;}
+.detail-hero-overlay{
+  position:absolute;bottom:0;left:0;right:0;padding:16px 20px;
+  background:linear-gradient(transparent,rgba(0,0,0,0.8));
+}
+.detail-zone-badge{
+  display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.55rem;
+  letter-spacing:0.2em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;
+  margin-bottom:8px;
+}
+.detail-name{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text);}
+.detail-body{flex:1;overflow-y:auto;padding:20px;}
+.detail-body::-webkit-scrollbar{width:4px;}
+.detail-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.detail-cat-row{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+.detail-cat-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;}
+.detail-cat-text{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;color:var(--text2);}
+.detail-desc{font-size:0.88rem;line-height:1.75;color:var(--text2);margin-bottom:20px;}
+.detail-section{margin-bottom:20px;}
+.detail-section-title{font-size:0.55rem;letter-spacing:0.25em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;color:var(--text3);margin-bottom:10px;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.detail-stat{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.detail-stat-val{font-size:0.9rem;font-weight:600;color:var(--text);font-family:'Syne',sans-serif;}
+.detail-stat-key{font-size:0.6rem;color:var(--text3);margin-top:2px;}
+.detail-nearby{margin-top:8px;}
+.detail-nearby-item{
+  display:flex;align-items:center;gap:10px;padding:8px 0;
+  border-bottom:1px solid var(--border);font-size:0.82rem;color:var(--text2);cursor:pointer;
+}
+.detail-nearby-item:last-child{border-bottom:none;}
+.detail-nearby-item:hover{color:var(--accent);}
+.detail-actions{padding:0 20px 20px;display:flex;gap:8px;flex-shrink:0;}
+.detail-action-btn{
+  flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);
+  background:var(--panel);color:var(--text2);cursor:pointer;font-size:0.7rem;
+  letter-spacing:0.08em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;
+  transition:all 0.2s;text-align:center;text-decoration:none;display:block;
+}
+.detail-action-btn:hover{background:var(--panel2);color:var(--accent);border-color:var(--accent);}
+.detail-action-btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+.detail-action-btn.primary:hover{background:var(--accent2);}
+
+/* ─── MODE PANELS ─── */
+#panel-knowledge,#panel-story,#panel-directory,#panel-water{
+  position:absolute;inset:0;background:var(--bg2);z-index:60;
+  display:none;flex-direction:column;overflow:hidden;
+}
+#panel-knowledge.active,#panel-story.active,#panel-directory.active,#panel-water.active{display:flex;}
+
+.panel-header{
+  padding:20px 24px;border-bottom:1px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;gap:16px;
+}
+.panel-back{
+  width:36px;height:36px;border-radius:8px;background:var(--panel);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.panel-back:hover{color:var(--accent);}
+.panel-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;}
+.panel-body{flex:1;overflow-y:auto;padding:24px;}
+.panel-body::-webkit-scrollbar{width:4px;}
+.panel-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* Knowledge graph */
+#kg-canvas{width:100%;height:100%;}
+
+/* Story panels */
+.story-zones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+.story-zone-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:16px;cursor:pointer;transition:all 0.2s;
+}
+.story-zone-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.sz-label{font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:8px;}
+.sz-name{font-family:'Syne',sans-serif;font-size:1rem;font-weight:600;margin-bottom:6px;}
+.sz-desc{font-size:0.78rem;color:var(--text3);line-height:1.5;}
+
+.story-detail{display:none;}
+.story-detail.active{display:block;}
+.story-back-btn{
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:20px;
+  font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;
+  color:var(--text3);cursor:pointer;
+}
+.story-back-btn:hover{color:var(--accent);}
+.story-section{margin-bottom:28px;}
+.story-section h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:600;margin-bottom:12px;color:var(--text);}
+.story-section p{font-size:0.85rem;line-height:1.8;color:var(--text2);}
+.story-facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+.story-fact{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;}
+.story-fact-val{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;}
+.story-fact-key{font-size:0.6rem;color:var(--text3);margin-top:2px;}
+
+/* Directory */
+.dir-section{margin-bottom:28px;}
+.dir-section-title{
+  font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;
+  color:var(--accent);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.dir-item{
+  display:flex;align-items:flex-start;gap:12px;padding:10px 0;
+  border-bottom:1px solid var(--border);cursor:pointer;
+}
+.dir-item:last-child{border-bottom:none;}
+.dir-item:hover .dir-item-name{color:var(--accent);}
+.dir-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.9rem;}
+.dir-item-name{font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:3px;}
+.dir-item-meta{font-size:0.7rem;color:var(--text3);}
+
+/* Water intelligence */
+.water-network{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;}
+.wn-title{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:16px;}
+.water-node{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;
+}
+.water-node-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.water-node-info{flex:1;}
+.water-node-name{font-size:0.85rem;font-weight:600;color:var(--text);}
+.water-node-status{font-size:0.65rem;font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.water-node-conf{font-size:0.6rem;padding:2px 8px;border-radius:10px;margin-left:auto;font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+.conf-high{background:rgba(61,203,138,0.15);color:var(--green);}
+.conf-med{background:rgba(240,208,96,0.15);color:var(--yellow);}
+.conf-low{background:rgba(90,97,128,0.15);color:var(--text3);}
+
+.water-alert{
+  background:rgba(224,82,82,0.1);border:1px solid rgba(224,82,82,0.3);
+  border-radius:10px;padding:14px 16px;margin-bottom:12px;
+}
+.wa-title{font-size:0.75rem;font-weight:600;color:var(--red);margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.wa-desc{font-size:0.78rem;color:var(--text2);line-height:1.6;}
+
+.water-props{margin-top:8px;}
+.wp-row{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:var(--bg2);border-radius:6px;margin-bottom:4px;font-size:0.82rem;
+}
+.wp-name{color:var(--text);flex:1;}
+.wp-source{font-size:0.65rem;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+.wp-conf{font-size:0.6rem;}
+
+/* ─── STATUS BAR ─── */
+#statusbar{
+  position:absolute;bottom:0;left:0;right:0;height:28px;
+  background:var(--bg2);border-top:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:24px;z-index:30;
+  pointer-events:none;
+}
+.sb-stat{display:flex;align-items:center;gap:6px;font-size:0.6rem;font-family:'JetBrains Mono',monospace;color:var(--text3);}
+.sb-stat-val{color:var(--text2);}
+.sb-stat-dot{width:5px;height:5px;border-radius:50%;}
+
+/* ─── LEGEND PANEL ─── */
+#legend-panel{
+  position:absolute;bottom:40px;right:16px;z-index:20;
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  width:220px;overflow:hidden;display:none;
+}
+#legend-panel.open{display:block;}
+.legend-header{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;color:var(--text3);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.legend-close-btn{cursor:pointer;color:var(--text3);font-size:1rem;line-height:1;}
+.legend-close-btn:hover{color:var(--text);}
+.legend-body{max-height:320px;overflow-y:auto;padding:8px;}
+.legend-body::-webkit-scrollbar{width:3px;}
+.legend-body::-webkit-scrollbar-thumb{background:var(--border2);}
+.legend-cat{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:all 0.15s;}
+.legend-cat:hover{background:var(--panel2);}
+.legend-cat.off{opacity:0.4;}
+.lc-icon{width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;}
+.lc-name{font-size:0.75rem;color:var(--text2);flex:1;}
+.lc-count{font-size:0.6rem;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+
+/* ─── TOOLTIPS ─── */
+.tooltip{
+  position:fixed;z-index:1000;background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:8px 12px;font-size:0.72rem;color:var(--text);
+  pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  transform:translateX(-50%) translateY(-100%);margin-top:-8px;
+  display:none;
+}
+
+/* ─── SEARCH RESULTS ─── */
+#search-results{
+  position:absolute;top:56px;left:72px;z-index:200;
+  background:var(--panel);border:1px solid var(--border);border-radius:0 0 12px 12px;
+  width:340px;max-height:320px;overflow-y:auto;display:none;
+}
+.sr-item{
+  padding:10px 16px;cursor:pointer;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:hover{background:var(--panel2);}
+.sr-icon{font-size:1rem;}
+.sr-name{font-size:0.85rem;font-weight:600;color:var(--text);}
+.sr-meta{font-size:0.65rem;color:var(--text3);}
+
+/* ─── EMBEDDED MAP FALLBACK — overridden above ─── */
+.zone-region{opacity:0.15;transition:opacity 0.3s;cursor:pointer;}
+.zone-region:hover{opacity:0.35;}
+.zone-region.highlighted{opacity:0.4;}
+.map-pin{cursor:pointer;transition:transform 0.2s;}
+.map-pin:hover{transform:scale(1.3);}
+.pin-circle{filter:drop-shadow(0 2px 8px rgba(0,0,0,0.6));}
+.pin-label{font-size:9px;fill:var(--text);font-family:'Space Grotesk',sans-serif;pointer-events:none;}
+
+/* ─── PIN PULSE ANIMATION ─── */
+@keyframes pinPulse{
+  0%{r:7;opacity:0.3}
+  50%{r:14;opacity:0.08}
+  100%{r:7;opacity:0.3}
+}
+.pin-pulse{animation:pinPulse 2.4s ease-in-out infinite;}
+
+/* ─── STORY ZONES GRID (must be display:grid by default) ─── */
+.story-zones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+
+/* ─── MAP PLACEHOLDER — sits BEHIND svg, shown only when svg hidden ─── */
+#map-placeholder{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 40% 60%,rgba(91,138,245,0.08) 0%,transparent 60%),
+             radial-gradient(ellipse at 70% 30%,rgba(61,200,192,0.06) 0%,transparent 50%),
+             var(--bg3);
+  z-index:1;
+}
+#kasar-map-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;}
+
+/* ─── ADD LOCATION MODAL ─── */
+#add-modal{
+  position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);
+}
+#add-modal.open{display:flex;}
+.add-modal-box{
+  background:var(--panel);border:1px solid var(--border2);border-radius:16px;
+  width:480px;max-width:95vw;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;
+}
+.add-modal-header{
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.add-modal-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;}
+.add-modal-close{
+  width:32px;height:32px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+}
+.add-modal-close:hover{color:var(--text);}
+.add-modal-body{padding:24px;flex:1;overflow-y:auto;}
+.add-modal-body::-webkit-scrollbar{width:4px;}
+.add-modal-body::-webkit-scrollbar-thumb{background:var(--border2);}
+.form-group{margin-bottom:16px;}
+.form-label{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;color:var(--text3);margin-bottom:6px;display:block;}
+.form-input,.form-select,.form-textarea{
+  width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:0.88rem;
+  padding:10px 12px;outline:none;transition:border-color 0.2s;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-select option{background:var(--panel);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.add-modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+.modal-btn{padding:10px 20px;border-radius:8px;border:none;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:'Space Grotesk',sans-serif;}
+.modal-btn-cancel{background:var(--panel2);color:var(--text2);}
+.modal-btn-cancel:hover{color:var(--text);}
+.modal-btn-save{background:var(--accent);color:var(--bg);}
+.modal-btn-save:hover{background:var(--accent2);}
+.form-success{background:rgba(61,203,138,0.1);border:1px solid rgba(61,203,138,0.3);border-radius:8px;padding:12px 16px;font-size:0.85rem;color:var(--green);display:none;margin-top:8px;}
+.form-success.show{display:block;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  #app{grid-template-columns:0 280px 1fr;}
+  #rail{display:none;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TOP BAR -->
+<header id="topbar">
+  <div class="tb-logo">
+    <svg viewBox="0 0 28 28" fill="none">
+      <circle cx="14" cy="14" r="13" stroke="#c8a96e" stroke-width="1.2"/>
+      <path d="M14 3 L14 25 M3 14 L25 14" stroke="#c8a96e" stroke-width="0.8" opacity="0.4"/>
+      <circle cx="14" cy="14" r="4" fill="#c8a96e" opacity="0.8"/>
+      <path d="M8 8 L20 20 M20 8 L8 20" stroke="#c8a96e" stroke-width="0.5" opacity="0.25"/>
+    </svg>
+  </div>
+  <div class="tb-title">
+    <div>
+      <div class="tb-title-main">Kasar Devi Atlas</div>
+      <div class="tb-title-sub">Geographic Intelligence System · v1.0</div>
+    </div>
+  </div>
+  <div class="tb-search">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#5a6180" stroke-width="1.5"/><path d="M11 11L14 14" stroke="#5a6180" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <input type="text" id="search-input" placeholder="Search locations, places, infrastructure…" autocomplete="off"/>
+  </div>
+  <div class="tb-actions">
+    <button class="tb-btn active" id="btn-map" onclick="setMode('map')">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M1 3L5 1L11 3L15 1V13L11 15L5 13L1 15V3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M5 1V13M11 3V15" stroke="currentColor" stroke-width="1.2"/></svg>
+      Map
+    </button>
+    <button class="tb-btn" id="btn-story" onclick="setMode('story')">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 6H11M5 9H9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Stories
+    </button>
+    <button class="tb-btn" id="btn-graph" onclick="setMode('graph')">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="4" r="2" stroke="currentColor" stroke-width="1.2"/><circle cx="3" cy="12" r="2" stroke="currentColor" stroke-width="1.2"/><circle cx="13" cy="12" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M8 6L3 10M8 6L13 10M3 12H13" stroke="currentColor" stroke-width="1.2" opacity="0.6"/></svg>
+      Graph
+    </button>
+    <button class="tb-btn" id="btn-dir" onclick="setMode('directory')">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 4H14M2 8H14M2 12H8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Directory
+    </button>
+    <button class="tb-btn" id="btn-water" onclick="setMode('water')">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2C8 2 3 7 3 10C3 12.7614 5.23858 15 8 15C10.7614 15 13 12.7614 13 10C13 7 8 2 8 2Z" stroke="currentColor" stroke-width="1.2"/></svg>
+      Water Intel
+    </button>
+    <div class="tb-coords" id="tb-coords">29.6300°N · 79.6500°E · 2116m</div>
+    <div class="tb-btn" style="cursor:default;">
+      <span class="dot"></span>
+      LIVE
+    </div>
+  </div>
+</header>
+
+<!-- SEARCH RESULTS -->
+<div id="search-results"></div>
+
+<!-- LEFT RAIL -->
+<nav id="rail">
+  <button class="rail-btn active" title="Locations" onclick="setSidebarTab('locations')">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 2C7.23858 2 5 4.23858 5 7C5 11 10 18 10 18C10 18 15 11 15 7C15 4.23858 12.7614 2 10 2Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="7" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
+  </button>
+  <button class="rail-btn" title="Zones" onclick="setSidebarTab('zones')">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 4L6 2L14 4L18 2V16L14 18L6 16L2 18V4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 2V16M14 4V18" stroke="currentColor" stroke-width="1.2" opacity="0.5"/></svg>
+  </button>
+  <button class="rail-btn" title="Categories" onclick="setSidebarTab('categories')">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+  </button>
+  <div class="rail-sep"></div>
+  <button class="rail-btn" title="Trails" onclick="filterByCategory('Trail')">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3 16C5 12 8 10 10 10C12 10 14 12 16 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="16" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
+  </button>
+  <button class="rail-btn" title="Water" onclick="setMode('water')">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 3C10 3 4 9 4 13C4 16.3137 6.68629 19 10 19C13.3137 19 16 16.3137 16 13C16 9 10 3 10 3Z" stroke="currentColor" stroke-width="1.5"/></svg>
+  </button>
+  <button class="rail-btn" title="Temples" onclick="filterByCategory('Temple')">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 2L18 8V18H2V8L10 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><rect x="8" y="12" width="4" height="6" stroke="currentColor" stroke-width="1.3"/></svg>
+  </button>
+  <div class="rail-sep"></div>
+  <button class="rail-btn" title="Add Location" onclick="openAddModal()">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 7V13M7 10H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-header">
+    <div class="sb-mode" id="sb-mode-label">Atlas Explorer</div>
+    <div class="sb-title" id="sb-title">All Locations</div>
+    <div class="sb-count" id="sb-count">Loading…</div>
+  </div>
+  <div class="sb-tabs" id="sb-tabs">
+    <button class="sb-tab active" onclick="setSidebarTab('locations')">Locations</button>
+    <button class="sb-tab" onclick="setSidebarTab('zones')">Zones</button>
+    <button class="sb-tab" onclick="setSidebarTab('categories')">Categories</button>
+  </div>
+  <div class="sb-filters" id="sb-filters">
+    <div class="filter-row" id="filter-row"></div>
+  </div>
+  <div class="sb-list" id="sb-list"></div>
+</aside>
+
+<!-- MAP AREA -->
+<main id="maparea">
+  <!-- Embedded Google Maps iframe approach -->
+  <div id="map-placeholder">
+    <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="58" stroke="#c8a96e" stroke-width="1"/>
+      <path d="M20 60 Q40 40 60 60 Q80 80 100 60" stroke="#5b8af5" stroke-width="1.5" fill="none"/>
+      <path d="M20 75 Q50 55 80 75" stroke="#3dcb8a" stroke-width="1" fill="none" opacity="0.6"/>
+      <circle cx="60" cy="45" r="6" fill="#c8a96e" opacity="0.8"/>
+      <circle cx="40" cy="65" r="4" fill="#3dcb8a" opacity="0.7"/>
+      <circle cx="80" cy="55" r="5" fill="#9b7de8" opacity="0.7"/>
+      <circle cx="70" cy="75" r="3" fill="#e8834a" opacity="0.7"/>
+    </svg>
+    <div class="mp-title">Kasar Devi Atlas</div>
+    <div class="mp-sub">Interactive geographic intelligence system for Kasar Devi, Almora. Open in Google Maps to explore the full satellite and terrain view.</div>
+    <button class="mp-open-btn" onclick="openGoogleMaps()">Open in Google Maps</button>
+  </div>
+
+  <!-- SVG Map Overlay -->
+  <svg id="kasar-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
+    <!-- Terrain base -->
+    <defs>
+      <radialGradient id="gA" cx="45%" cy="40%"><stop offset="0%" stop-color="#c8a96e" stop-opacity="0.4"/><stop offset="100%" stop-color="#c8a96e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gB" cx="55%" cy="35%"><stop offset="0%" stop-color="#3dcb8a" stop-opacity="0.3"/><stop offset="100%" stop-color="#3dcb8a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gC" cx="30%" cy="65%"><stop offset="0%" stop-color="#5b8af5" stop-opacity="0.3"/><stop offset="100%" stop-color="#5b8af5" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gD" cx="65%" cy="55%"><stop offset="0%" stop-color="#e05252" stop-opacity="0.25"/><stop offset="100%" stop-color="#e05252" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gE" cx="52%" cy="30%"><stop offset="0%" stop-color="#9b7de8" stop-opacity="0.3"/><stop offset="100%" stop-color="#9b7de8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gG" cx="40%" cy="75%"><stop offset="0%" stop-color="#e8834a" stop-opacity="0.3"/><stop offset="100%" stop-color="#e8834a" stop-opacity="0"/></radialGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="glow2"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+
+    <!-- Terrain gradient background -->
+    <rect width="1000" height="700" fill="#0f1117"/>
+
+    <!-- Ridge line (topography) -->
+    <path d="M0 400 Q100 380 200 360 Q300 340 350 320 Q400 300 450 310 Q500 320 550 300 Q600 280 650 270 Q700 260 750 280 Q800 300 850 290 Q900 280 950 270 Q1000 260 1000 260" stroke="#c8a96e" stroke-width="1.5" fill="none" opacity="0.15"/>
+    <path d="M0 450 Q150 430 300 420 Q450 410 500 390 Q600 370 700 360 Q800 350 1000 340" stroke="#3dcb8a" stroke-width="1" fill="none" opacity="0.1"/>
+
+    <!-- Road network -->
+    <g opacity="0.3">
+      <!-- Almora-Bageshwar Road (main) -->
+      <path d="M0 380 Q200 370 400 350 Q600 330 800 320 Q900 315 1000 310" stroke="#5a6180" stroke-width="3" fill="none" stroke-dasharray="none"/>
+      <!-- Kasar Devi access road -->
+      <path d="M480 350 Q490 300 500 260 Q510 240 520 220" stroke="#5a6180" stroke-width="2" fill="none"/>
+      <!-- Ridge road -->
+      <path d="M350 320 Q400 300 450 280 Q500 260 550 270 Q600 280 640 270" stroke="#5a6180" stroke-width="2" fill="none" stroke-dasharray="8 4"/>
+    </g>
+
+    <!-- Water features -->
+    <g opacity="0.25">
+      <path d="M100 600 Q200 580 300 560 Q350 550 400 540" stroke="#5b8af5" stroke-width="2.5" fill="none"/>
+      <path d="M350 540 Q360 480 380 420 Q395 380 410 350" stroke="#5b8af5" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+    </g>
+
+    <!-- Zone overlays -->
+    <!-- Zone A: C-Belt / Stars & Pines corridor -->
+    <ellipse cx="430" cy="310" rx="90" ry="60" fill="url(#gA)" class="zone-region" data-zone="A"/>
+    <!-- Zone B: Crank's Ridge -->
+    <ellipse cx="520" cy="270" rx="80" ry="55" fill="url(#gB)" class="zone-region" data-zone="B"/>
+    <!-- Zone C: Gadholi/Mat Cluster -->
+    <ellipse cx="290" cy="440" rx="110" ry="70" fill="url(#gC)" class="zone-region" data-zone="C"/>
+    <!-- Zone D: Ram Singh Mehra Belt -->
+    <ellipse cx="640" cy="340" rx="90" ry="60" fill="url(#gD)" class="zone-region" data-zone="D"/>
+    <!-- Zone E: Temple Belt -->
+    <ellipse cx="510" cy="230" rx="75" ry="50" fill="url(#gE)" class="zone-region" data-zone="E"/>
+    <!-- Zone G: Water Infrastructure -->
+    <ellipse cx="350" cy="550" rx="120" ry="60" fill="url(#gG)" class="zone-region" data-zone="G"/>
+
+    <!-- Zone labels -->
+    <text x="390" y="318" fill="#c8a96e" font-size="9" font-family="JetBrains Mono,monospace" opacity="0.5" letter-spacing="2">ZONE A</text>
+    <text x="488" y="272" fill="#3dcb8a" font-size="9" font-family="JetBrains Mono,monospace" opacity="0.5" letter-spacing="2">ZONE B</text>
+    <text x="240" y="445" fill="#5b8af5" font-size="9" font-family="JetBrains Mono,monospace" opacity="0.5" letter-spacing="2">ZONE C</text>
+    <text x="600" y="342" fill="#e05252" font-size="9" font-family="JetBrains Mono,monospace" opacity="0.5" letter-spacing="2">ZONE D</text>
+    <text x="474" y="230" fill="#9b7de8" font-size="9" font-family="JetBrains Mono,monospace" opacity="0.5" letter-spacing="2">ZONE E</text>
+    <text x="290" y="555" fill="#e8834a" font-size="9" font-family="JetBrains Mono,monospace" opacity="0.5" letter-spacing="2">ZONE G</text>
+
+    <!-- Water pipeline (Kosi to Kasar) -->
+    <path id="pipeline-kosi" d="M200 600 Q280 560 360 520 Q420 490 460 460 Q490 440 500 400 Q508 370 510 350 Q512 320 515 290 Q516 270 518 255" stroke="#5b8af5" stroke-width="2.5" fill="none" stroke-dasharray="10 5" opacity="0.6"/>
+
+    <!-- Map pins -->
+    <g id="map-pins"></g>
+
+    <!-- Compass rose -->
+    <g transform="translate(940,60)" opacity="0.5">
+      <circle cx="0" cy="0" r="22" stroke="#c8a96e" stroke-width="0.8" fill="none"/>
+      <path d="M0 -18 L0 18 M-18 0 L18 0" stroke="#c8a96e" stroke-width="0.8"/>
+      <path d="M0 -22 L3 -14 L0 -10 L-3 -14 Z" fill="#c8a96e"/>
+      <text x="0" y="-26" text-anchor="middle" fill="#c8a96e" font-size="7" font-family="JetBrains Mono,monospace">N</text>
+      <text x="26" y="4" fill="#c8a96e" font-size="7" font-family="JetBrains Mono,monospace">E</text>
+      <text x="-32" y="4" fill="#c8a96e" font-size="7" font-family="JetBrains Mono,monospace">W</text>
+      <text x="0" y="36" text-anchor="middle" fill="#c8a96e" font-size="7" font-family="JetBrains Mono,monospace">S</text>
+    </g>
+
+    <!-- Scale bar -->
+    <g transform="translate(40,650)" opacity="0.4">
+      <line x1="0" y1="0" x2="100" y2="0" stroke="#5a6180" stroke-width="1.5"/>
+      <line x1="0" y1="-4" x2="0" y2="4" stroke="#5a6180" stroke-width="1.5"/>
+      <line x1="100" y1="-4" x2="100" y2="4" stroke="#5a6180" stroke-width="1.5"/>
+      <text x="50" y="-8" text-anchor="middle" fill="#5a6180" font-size="7" font-family="JetBrains Mono,monospace">~1 km (approx)</text>
+    </g>
+
+    <!-- Elevation label -->
+    <text x="520" y="210" fill="#9b7de8" font-size="8" font-family="JetBrains Mono,monospace" opacity="0.4">2116m</text>
+    <text x="430" y="360" fill="#c8a96e" font-size="8" font-family="JetBrains Mono,monospace" opacity="0.3">~1645m</text>
+  </svg>
+
+  <!-- Map controls -->
+  <div class="map-mode-toggle">
+    <button class="mmt-btn active" onclick="setMapView('atlas')">Atlas</button>
+    <button class="mmt-btn" onclick="openGoogleMaps('satellite')">Satellite ↗</button>
+    <button class="mmt-btn" onclick="openGoogleMaps('terrain')">Terrain ↗</button>
+    <button class="mmt-btn" onclick="openGoogleEarth()">Earth ↗</button>
+  </div>
+
+  <div class="map-controls">
+    <div class="map-ctrl-group">
+      <button class="map-ctrl-btn" title="Zoom In" onclick="svgZoomIn()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M7 4V10M4 7H10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="map-ctrl-btn" title="Zoom Out" onclick="svgZoomOut()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M4 7H10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="map-ctrl-btn" title="Reset View" onclick="svgReset()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7C2 4.23858 4.23858 2 7 2C9.14 2 10.98 3.28 11.74 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M12 2V5H9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+    </div>
+    <div class="map-ctrl-group">
+      <button class="map-ctrl-btn" id="btn-legend" title="Toggle Legend" onclick="toggleLegend()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 5H10M4 7H8M4 9H9" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Zone legend toggle -->
+  <div class="zone-legend-toggle">
+    <button class="zlt-btn" onclick="toggleZoneLegend()">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.1"/></svg>
+      Zone Guide
+    </button>
+  </div>
+  <div class="zone-legend" id="zone-legend">
+    <div class="zl-title">District Zones</div>
+    <div class="zl-item" onclick="highlightZone('A')"><div class="zl-swatch" style="background:var(--zone-a)"></div><div><div class="zl-label">Zone A — C-Belt</div><div class="zl-sub">Stars & Pines corridor</div></div></div>
+    <div class="zl-item" onclick="highlightZone('B')"><div class="zl-swatch" style="background:var(--zone-b)"></div><div><div class="zl-label">Zone B — Crank's Ridge</div><div class="zl-sub">Core ridge environment</div></div></div>
+    <div class="zl-item" onclick="highlightZone('C')"><div class="zl-swatch" style="background:var(--zone-c)"></div><div><div class="zl-label">Zone C — Gadholi/Mat</div><div class="zl-sub">Village cluster</div></div></div>
+    <div class="zl-item" onclick="highlightZone('D')"><div class="zl-swatch" style="background:var(--zone-d)"></div><div><div class="zl-label">Zone D — Ram Singh Mehra</div><div class="zl-sub">Kasar Kitchen belt</div></div></div>
+    <div class="zl-item" onclick="highlightZone('E')"><div class="zl-swatch" style="background:var(--zone-e)"></div><div><div class="zl-label">Zone E — Temple Belt</div><div class="zl-sub">Kasar Devi Mandir</div></div></div>
+    <div class="zl-item" onclick="highlightZone('F')"><div class="zl-swatch" style="background:var(--zone-f)"></div><div><div class="zl-label">Zone F — Forest & Trails</div><div class="zl-sub">Hiking & hidden paths</div></div></div>
+    <div class="zl-item" onclick="highlightZone('G')"><div class="zl-swatch" style="background:var(--zone-g)"></div><div><div class="zl-label">Zone G — Water Infrastructure</div><div class="zl-sub">Pipelines & sources</div></div></div>
+    <div class="zl-item" onclick="highlightZone('H')"><div class="zl-swatch" style="background:var(--zone-h)"></div><div><div class="zl-label">Zone H — Greater Kasar</div><div class="zl-sub">Surrounding settlements</div></div></div>
+  </div>
+
+  <!-- Status bar -->
+  <div id="statusbar">
+    <div class="sb-stat"><span class="sb-stat-dot" style="background:var(--green)"></span><span>KASAR DEVI</span> <span class="sb-stat-val">29.6300°N 79.6500°E</span></div>
+    <div class="sb-stat"><span>ALT</span> <span class="sb-stat-val">2,116m</span></div>
+    <div class="sb-stat"><span>PINS</span> <span class="sb-stat-val" id="pin-count">—</span></div>
+    <div class="sb-stat"><span>ZONE</span> <span class="sb-stat-val" id="active-zone">—</span></div>
+    <div class="sb-stat"><span>DIST. ALMORA</span> <span class="sb-stat-val">~5km</span></div>
+    <div class="sb-stat"><span>STATE</span> <span class="sb-stat-val">Uttarakhand, India</span></div>
+  </div>
+
+  <!-- Detail panel -->
+  <div id="detail">
+    <button class="detail-close" onclick="closeDetail()">×</button>
+    <div class="detail-hero">
+      <div class="detail-hero-overlay">
+        <div class="detail-zone-badge" id="d-zone-badge"></div>
+        <div class="detail-name" id="d-name"></div>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-cat-row">
+        <div class="detail-cat-icon" id="d-cat-icon"></div>
+        <div class="detail-cat-text" id="d-cat"></div>
+      </div>
+      <div class="detail-desc" id="d-desc"></div>
+      <div class="detail-section">
+        <div class="detail-section-title">Location Data</div>
+        <div class="detail-grid" id="d-stats"></div>
+      </div>
+      <div class="detail-section" id="d-notes-section">
+        <div class="detail-section-title">Local Notes</div>
+        <div class="detail-desc" id="d-notes"></div>
+      </div>
+      <div class="detail-section" id="d-nearby-section">
+        <div class="detail-section-title">Nearby Places</div>
+        <div class="detail-nearby" id="d-nearby"></div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <a class="detail-action-btn primary" id="d-gmaps" href="#" target="_blank" rel="noopener">Google Maps ↗</a>
+      <a class="detail-action-btn" id="d-earth" href="#" target="_blank" rel="noopener">Earth ↗</a>
+    </div>
+  </div>
+
+  <!-- Legend panel -->
+  <div id="legend-panel">
+    <div class="legend-header">
+      Categories
+      <span class="legend-close-btn" onclick="toggleLegend()">×</span>
+    </div>
+    <div class="legend-body" id="legend-body"></div>
+  </div>
+
+  <!-- Knowledge graph panel -->
+  <div id="panel-knowledge">
+    <div class="panel-header">
+      <button class="panel-back" onclick="setMode('map')">←</button>
+      <div>
+        <div class="sb-mode">Knowledge Graph</div>
+        <div class="panel-title">Kasar Devi Relationship Network</div>
+      </div>
+    </div>
+    <div class="panel-body" style="padding:0;overflow:hidden;">
+      <canvas id="kg-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Story panel -->
+  <div id="panel-story">
+    <div class="panel-header">
+      <button class="panel-back" onclick="setMode('map')">←</button>
+      <div>
+        <div class="sb-mode">Story Mode</div>
+        <div class="panel-title">Districts & Their Stories</div>
+      </div>
+    </div>
+    <div class="panel-body" id="story-body">
+      <div id="story-zones-grid" class="story-zones"></div>
+      <div id="story-detail-container"></div>
+    </div>
+  </div>
+
+  <!-- Directory panel -->
+  <div id="panel-directory">
+    <div class="panel-header">
+      <button class="panel-back" onclick="setMode('map')">←</button>
+      <div>
+        <div class="sb-mode">Directory Mode</div>
+        <div class="panel-title">Complete Kasar Directory</div>
+      </div>
+    </div>
+    <div class="panel-body" id="dir-body"></div>
+  </div>
+
+  <!-- Water intelligence panel -->
+  <div id="panel-water">
+    <div class="panel-header">
+      <button class="panel-back" onclick="setMode('map')">←</button>
+      <div>
+        <div class="sb-mode">Water Intelligence</div>
+        <div class="panel-title">Water Infrastructure Network</div>
+      </div>
+    </div>
+    <div class="panel-body" id="water-body"></div>
+  </div>
+</main>
+
+<!-- ADD LOCATION MODAL -->
+<div id="add-modal">
+  <div class="add-modal-box">
+    <div class="add-modal-header">
+      <div class="add-modal-title">Add Location</div>
+      <button class="add-modal-close" onclick="closeAddModal()">×</button>
+    </div>
+    <div class="add-modal-body">
+      <div class="form-group">
+        <label class="form-label">Location Name *</label>
+        <input class="form-input" id="f-name" type="text" placeholder="e.g. Mohan's Spring Viewpoint"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select class="form-select" id="f-cat">
+            <option value="">Select…</option>
+            <option>Hotel</option><option>Homestay</option><option>Cafe</option>
+            <option>Restaurant</option><option>Temple</option><option>Viewpoint</option>
+            <option>Trail</option><option>Hidden Gem</option><option>Water Infrastructure</option>
+            <option>Water Source</option><option>Market</option><option>Forest Route</option>
+            <option>Village</option><option>Local Service</option><option>Historic Site</option>
+            <option>Creative Space</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Zone</label>
+          <select class="form-select" id="f-zone">
+            <option value="">Select…</option>
+            <option value="A">A — C-Belt</option>
+            <option value="B">B — Crank's Ridge</option>
+            <option value="C">C — Gadholi/Mat</option>
+            <option value="D">D — Ram Singh Mehra</option>
+            <option value="E">E — Temple Belt</option>
+            <option value="F">F — Forest & Trails</option>
+            <option value="G">G — Water Infrastructure</option>
+            <option value="H">H — Greater Kasar</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Latitude</label>
+          <input class="form-input" id="f-lat" type="text" placeholder="29.6300"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Longitude</label>
+          <input class="form-input" id="f-lng" type="text" placeholder="79.6500"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="f-desc" placeholder="What is this place? What makes it notable?"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Local Notes / Tips</label>
+        <textarea class="form-textarea" id="f-notes" placeholder="Best time to visit, who to ask, what to watch out for…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Walking Distance</label>
+          <input class="form-input" id="f-walk" type="text" placeholder="e.g. 15 min from Stars & Pines"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Driving Distance</label>
+          <input class="form-input" id="f-drive" type="text" placeholder="e.g. 5 km, 10 min"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Google Maps Link</label>
+        <input class="form-input" id="f-gmaps" type="text" placeholder="https://maps.google.com/…"/>
+      </div>
+      <div class="form-success" id="f-success">✓ Location saved to session. Export JSON to persist permanently.</div>
+    </div>
+    <div class="add-modal-footer">
+      <button class="modal-btn modal-btn-cancel" onclick="closeAddModal()">Cancel</button>
+      <button class="modal-btn modal-btn-save" onclick="saveNewLocation()">Save Location</button>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+</div>
+
+<script>
+// ─── DATABASE ───────────────────────────────────────────────────────────────
+const LOCATIONS = [
+  // ZONE A — C-BELT / Stars & Pines Corridor
+  {id:'sp',name:"Stars & Pines",cat:"Hotel",zone:"A",emoji:"🏠",
+   lat:29.632,lng:79.648,svgX:430,svgY:305,
+   desc:"A mountain house on Crank's Ridge — for seekers, writers, and wanderers. Boutique property with dorm beds, Mountain Double, and Deluxe Twin rooms. In-house chef and trail recommendations. Elevation ~1,645m.",
+   notes:"Room 3 has the best sunrise. The unmarked ridge trail starts at the gate. Owners Rajat and Raman run full digital operations with live kitchen and guest portal.",
+   walk:"0 min (base)",drive:"From Almora: 15 min",nearby:["kasar-temple","cranks-cafe","ridge-trail"],
+   gmaps:"https://maps.google.com/?q=29.632,79.648",price:"₹2,640–5,800/night",
+   facts:{rooms:"3 types",beds:"6-bed dorm + private",altitude:"~1,645m",wifi:"Yes"}},
+
+  {id:"happy-hippies",name:"Happy Hippies Hostel",cat:"Hotel",zone:"A",emoji:"🎒",
+   lat:29.631,lng:79.646,svgX:410,svgY:315,
+   desc:"Budget backpacker accommodation on the C-Belt corridor. Part of the Crank's Ridge hospitality cluster that anchors the Stars & Pines ecosystem.",
+   notes:"One of the original budget stays on the ridge. Known to the backpacker circuit. Walk-in friendly.",
+   walk:"8 min from Stars & Pines",drive:"",nearby:["sp","cranks-cafe","kasar-temple"],
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Happy+Hippies"},
+
+  {id:"cranks-cafe",name:"Crank's Ridge Café",cat:"Cafe",zone:"A",emoji:"☕",
+   lat:29.633,lng:79.649,svgX:445,svgY:300,
+   desc:"The original ridge café. Existed for decades. Order the momos, stay for the chai. The owner knows everyone who has passed through Crank's Ridge in thirty years. A living archive of ridge history.",
+   notes:"Go before 9 AM to see it quiet. The chai is the benchmark. Ask the owner about the ridge's hippie era — 1960s–1980s.",
+   walk:"5 min from Stars & Pines",drive:"",nearby:["sp","kasar-temple","ila-cafe"],
+   gmaps:"https://maps.google.com/?q=Cranks+Ridge+Cafe+Kasar+Devi"},
+
+  {id:"vibestay",name:"Vibestay Kasar Devi",cat:"Homestay",zone:"A",emoji:"🏡",
+   lat:29.630,lng:79.645,svgX:400,svgY:322,
+   desc:"Well-reviewed homestay on the Kasar Devi ridge. Listed on Airbnb and TripAdvisor. Part of the relational hospitality cluster around the C-Belt.",
+   notes:"Primary water source status unknown — pending field collection. Good access point to the ridge trail network.",
+   walk:"10 min from Stars & Pines",drive:"",nearby:["sp","happy-hippies","kasar-temple"],
+   gmaps:"https://maps.google.com/?q=Vibestay+Kasar+Devi"},
+
+  {id:"mohan-mud",name:"Mohan's Mud Houses",cat:"Homestay",zone:"A",emoji:"🏺",
+   lat:29.629,lng:79.643,svgX:385,svgY:328,
+   desc:"Distinctive mud-house accommodation on the Kasar Devi Binsar Road area. Airbnb-listed. Earthy aesthetic aligned with the ridge's organic culture.",
+   notes:"Architecture is the selling point. Environmentally minimal. Water data pending field verification.",
+   walk:"15 min",drive:"",nearby:["sp","vibestay","kmvn"],
+   gmaps:"https://maps.google.com/?q=Mohans+Mud+Houses+Kasar+Devi"},
+
+  // ZONE B — CRANK'S RIDGE
+  {id:"ridge-trail",name:"The Ridge Walk (Unmarked)",cat:"Trail",zone:"B",emoji:"🥾",
+   lat:29.635,lng:79.652,svgX:470,svgY:285,
+   desc:"A two-hour trail that starts at the Stars & Pines gate. Not marked on any map. Ends at a viewpoint that makes most people ask to extend their stay. The definitive Crank's Ridge experience.",
+   notes:"Ask at Stars & Pines desk for the route. Best in October–March. Wear good footwear. Return before dusk — no lighting.",
+   walk:"Starts at Stars & Pines gate",drive:"",nearby:["sp","kasar-temple","ridge-viewpoint"],
+   gmaps:"https://maps.google.com/?q=Cranks+Ridge+Trail+Kasar+Devi"},
+
+  {id:"ridge-viewpoint",name:"Crank's Ridge Viewpoint",cat:"Viewpoint",zone:"B",emoji:"👁",
+   lat:29.636,lng:79.654,svgX:490,svgY:278,
+   desc:"The primary viewpoint on Crank's Ridge. On clear days from October through March, the Nanda Devi range appears in full. Van Allen Belt anomaly at this location — known for unusual magnetic and spiritual properties.",
+   notes:"Best at 5:45 AM with clear October–March sky. The Van Allen radiation anomaly here attracted 1960s hippies and spiritual seekers. Still draws meditators.",
+   walk:"~45 min from Stars & Pines",drive:"",nearby:["ridge-trail","kasar-temple","sp"],
+   gmaps:"https://maps.google.com/?q=Cranks+Ridge+Viewpoint+Almora",
+   facts:{sunrise:"5:45 AM Oct–Mar",view:"Nanda Devi Range",altitude:"~2,116m",anomaly:"Van Allen Belt"}},
+
+  {id:"nanda-devi-view",name:"Nanda Devi Sunrise Terrace",cat:"Viewpoint",zone:"B",emoji:"🌄",
+   lat:29.637,lng:79.655,svgX:500,svgY:272,
+   desc:"The specific sunrise vantage point at the ridge crest. Nanda Devi (7,816m) visible on clear days. A pilgrimage in itself for photographers and hikers.",
+   notes:"Carry a torch. Leave Stars & Pines by 5:30 AM for sunrise catch. The light hits differently here — brings people back.",
+   walk:"45 min uphill",drive:"",nearby:["ridge-viewpoint","ridge-trail"],
+   gmaps:"https://maps.google.com/?q=Nanda+Devi+View+Kasar+Devi"},
+
+  {id:"van-allen",name:"Van Allen Homestay",cat:"Homestay",zone:"B",emoji:"🌀",
+   lat:29.634,lng:79.651,svgX:462,svgY:290,
+   desc:"Homestay with operational 900,000L rainwater harvesting system — the most advanced private water infrastructure on the ridge. Named after the Van Allen radiation belt anomaly at this location.",
+   notes:"RWH system generates 200–300L/day. Tanker backup at ₹1,200–1,300 per 2,000L. At full occupancy needs ~4,000L/day. Government RWH subsidies available but underutilised.",
+   walk:"10 min from Stars & Pines",drive:"",nearby:["sp","ridge-trail","cranks-cafe"],
+   gmaps:"https://maps.google.com/?q=Van+Allen+Homestay+Kasar+Devi",
+   facts:{rwh:"900,000L",daily_use:"4,000L (full occ)","tanker_cost":"₹1,200–1,300/2kL",confidence:"Medium"}},
+
+  // ZONE C — GADHOLI / MAT CLUSTER
+  {id:"gadholi-village",name:"Gadholi Village",cat:"Village",zone:"C",emoji:"🏘",
+   lat:29.620,lng:79.638,svgX:290,svgY:430,
+   desc:"Traditional Kumaoni village in the lower belt. Local homes, community institutions, and organic farmland. The Gadholi water infrastructure serves properties in this cluster and possibly the Binsar area.",
+   notes:"Gadholi residents reportedly incur costs from water infrastructure that serves wider area. Source of local agricultural knowledge and seasonal forest activity.",
+   walk:"30 min from ridge",drive:"10 min",nearby:["mat-village","kasar-temple","kosi-pipeline"],
+   gmaps:"https://maps.google.com/?q=Gadholi+Kasar+Devi+Almora"},
+
+  {id:"mat-village",name:"Mat Village",cat:"Village",zone:"C",emoji:"🏘",
+   lat:29.618,lng:79.636,svgX:270,svgY:445,
+   desc:"Small village in the Gadholi-Mat cluster. Part of the traditional settlement pattern around Kasar Devi. Connected to local water and community systems.",
+   notes:"Village panchayat here may have knowledge of spring maintenance schedules and pipeline repair history. Ask at the local chai shop.",
+   walk:"35 min from ridge",drive:"12 min",nearby:["gadholi-village","panchayat","kosi-pipeline"],
+   gmaps:"https://maps.google.com/?q=Mat+Village+Almora"},
+
+  {id:"panchayat",name:"Gram Panchayat Kasar",cat:"Local Service",zone:"C",emoji:"🏛",
+   lat:29.619,lng:79.637,svgX:280,svgY:440,
+   desc:"Local government body responsible for village-level water decisions, spring maintenance oversight, and community resource allocation.",
+   notes:"Panchayat head is the key contact for understanding local spring ownership, pipeline repair schedules, and formal water rights. Often has information unavailable from commercial property owners.",
+   walk:"",drive:"",nearby:["gadholi-village","mat-village","kosi-pipeline"],
+   gmaps:"https://maps.google.com/?q=Gram+Panchayat+Kasar+Devi"},
+
+  // ZONE D — RAM SINGH MEHRA BELT
+  {id:"kasar-kitchen",name:"Kasar Kitchen",cat:"Restaurant",zone:"D",emoji:"🍲",
+   lat:29.628,lng:79.660,svgX:600,svgY:345,
+   desc:"Local restaurant in the Ram Singh Mehra Belt. Known for Kumaoni cuisine. Part of the economic activity cluster around the main road.",
+   notes:"Ask about seasonal dishes — the rhododendron chutney is legendary. Good intelligence node for knowing who's visiting the area and what's changing.",
+   walk:"20 min from Stars & Pines",drive:"5 min",nearby:["kasar-heart","kmvn","baba-cafe"],
+   gmaps:"https://maps.google.com/?q=Kasar+Kitchen+Almora"},
+
+  {id:"kasar-heart",name:"Kasar Heart",cat:"Creative Space",zone:"D",emoji:"🎨",
+   lat:29.627,lng:79.658,svgX:580,svgY:350,
+   desc:"Creative and community space in the Ram Singh Mehra belt. Part of the local arts and culture ecosystem around Kasar Devi.",
+   notes:"Hub for local creative activity. Ask here for information about ongoing art residencies, local musicians, and community events.",
+   walk:"18 min from Stars & Pines",drive:"5 min",nearby:["kasar-kitchen","ila-cafe","baba-cafe"],
+   gmaps:"https://maps.google.com/?q=Kasar+Heart+Almora"},
+
+  {id:"the-hosteller",name:"The Hosteller Kasar Devi",cat:"Hotel",zone:"D",emoji:"🏨",
+   lat:29.629,lng:79.662,svgX:615,svgY:340,
+   desc:"~60-bed backpacker hostel on Upper Binsar Almora-Bageshwar Road. Major accommodation node. Highest water consumption in the area relative to capacity.",
+   notes:"High consumption property — approximately pipeline_north cluster dependent. Water infrastructure vulnerability: if pipeline breaks, tanker demand spikes across the corridor.",
+   walk:"25 min from Stars & Pines",drive:"7 min",nearby:["gostops","kmvn","kasar-kitchen"],
+   gmaps:"https://maps.google.com/?q=The+Hosteller+Kasar+Devi",
+   facts:{beds:"~60",type:"Backpacker hostel",booking:"Booking.com","water":"Pipeline dependent"}},
+
+  {id:"gostops",name:"goSTOPS Kasar Devi",cat:"Hotel",zone:"D",emoji:"🏩",
+   lat:29.628,lng:79.661,svgX:605,svgY:345,
+   desc:"Hostel chain property at Kasar Devi. Part of the larger Binsar road hospitality cluster. Mentioned in local travel guides.",
+   notes:"Water data pending field collection. Part of the pipeline dependency cluster with The Hosteller and KMVN.",
+   walk:"22 min",drive:"6 min",nearby:["the-hosteller","kmvn","kasar-kitchen"],
+   gmaps:"https://maps.google.com/?q=goSTOPS+Kasar+Devi"},
+
+  // ZONE E — KASAR DEVI TEMPLE BELT
+  {id:"kasar-temple",name:"Kasar Devi Temple",cat:"Temple",zone:"E",emoji:"🛕",
+   lat:29.635,lng:79.650,svgX:515,svgY:235,
+   desc:"Ancient temple dedicated to Goddess Kasar Devi at the crest of Crank's Ridge. Gives the area its name. Significant spiritual site with documented magnetic anomaly. Built into rock. Visited by Swami Vivekananda in 1890.",
+   notes:"Go before 7 AM. The silence at dawn is unlike anywhere else on the ridge. The compound at sunrise is meditative. Shoes off at entry. Ask the priest about the history.",
+   walk:"10 min from Stars & Pines",drive:"",nearby:["ridge-viewpoint","sp","kasar-kitchen"],
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Temple+Almora",
+   facts:{deity:"Kasar Devi",era:"Ancient",visited:"Swami Vivekananda 1890",anomaly:"Van Allen Belt"}},
+
+  {id:"chitai-temple",name:"Chitai Temple (Gollu Devata)",cat:"Temple",zone:"H",emoji:"🔔",
+   lat:29.610,lng:79.618,svgX:200,svgY:480,
+   desc:"Thousands of bells and handwritten wishes for Gollu Devata — the Kumaoni deity of justice. Strange, beautiful, deeply Kumaoni. Every petitioner leaves a bell or written wish. An essential hour.",
+   notes:"The sound of thousands of bells in wind is remarkable. Take a moment to read the wishes attached to the fence. The journey is part of the experience.",
+   walk:"",drive:"5 km from ridge, 15 min",nearby:["almora-bazaar","kasar-temple"],
+   gmaps:"https://maps.google.com/?q=Chitai+Temple+Almora",
+   facts:{deity:"Gollu Devata",specialty:"Justice deity",signature:"Thousands of bells"}},
+
+  {id:"bright-end-corner",name:"Bright End Corner",cat:"Viewpoint",zone:"E",emoji:"✨",
+   lat:29.638,lng:79.648,svgX:520,svgY:225,
+   desc:"Historic viewpoint above the temple area. Beloved by the artist and spiritual community that made Kasar Devi famous. Spectacular panorama of the Himalayan range.",
+   notes:"Connected to the bohemian era of the 1960s–70s. Bob Dylan, Cat Stevens, and Allen Ginsberg passed through this area in that period.",
+   walk:"20 min uphill",drive:"",nearby:["kasar-temple","ridge-viewpoint","nanda-devi-view"],
+   gmaps:"https://maps.google.com/?q=Bright+End+Corner+Almora"},
+
+  // ZONE E / SPIRITUAL SITES
+  {id:"sunyata-ashram",name:"Sunyata Site (Crank's Ridge)",cat:"Historic Site",zone:"B",emoji:"🏯",
+   lat:29.634,lng:79.650,svgX:460,svgY:292,
+   desc:"Former home of Sunyata (Alfred Richard Sorensen), Danish mystic and early resident of Crank's Ridge. His memoirs are part of the Stars & Pines reading list. Connected to the spiritual heritage of Kasar Devi.",
+   notes:"The house still stands. Ask at Stars & Pines for the reading list that includes Sunyata's memoirs and Kumaon history.",
+   walk:"Near Stars & Pines",drive:"",nearby:["sp","kasar-temple","ridge-viewpoint"],
+   gmaps:"https://maps.google.com/?q=Sunyata+Cranks+Ridge+Kasar+Devi"},
+
+  // ZONE F — FOREST & TRAILS
+  {id:"binsar-sanctuary",name:"Binsar Wildlife Sanctuary",cat:"Forest Route",zone:"F",emoji:"🌲",
+   lat:29.680,lng:79.700,svgX:780,svgY:200,
+   desc:"An hour by road. Dense oak forest, a zero-light zone, and panoramic Himalayan views from the rest house at the top. A full day worth taking. No light pollution — the Milky Way is visible.",
+   notes:"Start early. The rest house at the top has basic accommodation. Bring packed lunch. The rhododendron bloom in March-April is extraordinary.",
+   walk:"",drive:"35 km, ~1 hr",nearby:["kasar-temple","almora-bazaar"],
+   gmaps:"https://maps.google.com/?q=Binsar+Wildlife+Sanctuary+Uttarakhand",
+   facts:{distance:"35 km",drive:"~1 hour",type:"Zero-light zone",forest:"Oak forest"}},
+
+  {id:"forest-trail-north",name:"North Ridge Forest Trail",cat:"Trail",zone:"F",emoji:"🥾",
+   lat:29.640,lng:79.656,svgX:510,svgY:265,
+   desc:"Forest trail connecting the ridge to the upper pine forests. Less documented than the main ridge walk. Connects to natural spring seepage zones.",
+   notes:"The Shruth (natural spring seepage) is visible in wet season here. Best October–June. Watch for wildlife — langur monkeys common.",
+   walk:"40 min one way",drive:"",nearby:["ridge-trail","spring-shruth","ridge-viewpoint"],
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Forest+Trail"},
+
+  {id:"pine-forest",name:"Kasar Pine Forest",cat:"Forest Route",zone:"F",emoji:"🌲",
+   lat:29.637,lng:79.658,svgX:505,svgY:262,
+   desc:"The dominant forest cover around Crank's Ridge. Chir pine and oak mix. Habitat for Himalayan birds and small mammals. A photography zone.",
+   notes:"Best for birding at dawn. The deodar cedar stands near the temple are the oldest and largest. Spring wildflowers in March-May.",
+   walk:"From ridge trail",drive:"",nearby:["ridge-trail","kasar-temple","spring-shruth"],
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Pine+Forest"},
+
+  // ZONE G — WATER INFRASTRUCTURE
+  {id:"kosi-pipeline",name:"Kosi Pipeline (Jal Sansthan)",cat:"Water Infrastructure",zone:"G",emoji:"💧",
+   lat:29.610,lng:79.625,svgX:380,svgY:540,
+   desc:"Primary water supply pipeline from Kosi River, pumped uphill to Kasar Devi. Managed by Uttarakhand Jal Sansthan. Known to lose significant volume before reaching higher properties. One day's supply doesn't fill half a 50,000L tank at the temple area.",
+   notes:"Critical infrastructure failure risk. Properties at higher elevation lose water first when pump pressure drops. The pipeline serves ILA Cafe, the temple area, and the Van Allen Homestay cluster.",
+   walk:"",drive:"",nearby:["tank-temple","spring-naula","spring-shruth"],
+   gmaps:"https://maps.google.com/?q=Kosi+River+Almora",
+   facts:{source:"Kosi River",operator:"Jal Sansthan",condition:"Failing",risk:"HIGH — loses volume before reaching top"}},
+
+  {id:"tank-temple",name:"50,000L Community Tank (Temple Area)",cat:"Water Infrastructure",zone:"G",emoji:"🗳",
+   lat:29.634,lng:79.648,svgX:395,svgY:490,
+   desc:"Round 50,000L storage tank near the Kasar Devi Mandir. Three tanks built — two failed due to structural problems (incorrect concrete ratios: 1-3-5 or 1-4-6 instead of standard 1-1-2 RCC, no waterproofing).",
+   notes:"Critical vulnerability: if this tank fails, properties in the Zone E cluster lose backup storage. The two failed tanks represent a significant government infrastructure investment lost to construction quality failure.",
+   walk:"Near Kasar Temple",drive:"",nearby:["kosi-pipeline","kasar-temple","spring-naula"],
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Water+Tank",
+   facts:{capacity:"50,000L",condition:"Failing (2 of 3 tanks failed)",reason:"Bad concrete ratio + no waterproofing",agency:"Government"}},
+
+  {id:"spring-naula",name:"Naula (Traditional Spring)",cat:"Water Source",zone:"G",emoji:"🌊",
+   lat:29.622,lng:79.640,svgX:310,svgY:495,
+   desc:"Traditional Naula spring source in the Kasar Devi area. A Naula is a step-well spring structure traditional to Kumaon. Usage and current condition unclear pending field verification.",
+   notes:"Traditional Naulas are often maintained by the village panchayat. They can dry seasonally. Location needs field verification. May be shared informal water source for the Gadholi-Mat cluster.",
+   walk:"",drive:"",nearby:["spring-shruth","kosi-pipeline","gadholi-village"],
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Spring",
+   facts:{type:"Naula (step-well spring)",condition:"Unknown",confidence:"LOW",agency:"Panchayat maintained"}},
+
+  {id:"spring-shruth",name:"Shruth (Mountain Spring Seepage)",cat:"Water Source",zone:"G",emoji:"💦",
+   lat:29.638,lng:79.655,svgX:390,svgY:470,
+   desc:"Natural spring seepage from the mountain above the ridge. One of the natural water sources mentioned in field intelligence. Location and volume unverified — pending field mapping.",
+   notes:"Natural seepage flows year-round but volume decreases in dry season. Top of mountain drains within 4 hours after rain — this is the source of that water. Rainwater harvesting here is highly efficient.",
+   walk:"",drive:"",nearby:["spring-naula","kosi-pipeline","van-allen"],
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Mountain+Spring",
+   facts:{type:"Natural seepage",confidence:"LOW",seasonal:"Yes — volume drops in dry season",rwh_potential:"HIGH"}},
+
+  {id:"rwh-vanallen",name:"Van Allen RWH System",cat:"Water Infrastructure",zone:"G",emoji:"☔",
+   lat:29.634,lng:79.651,svgX:410,svgY:485,
+   desc:"Operational rainwater harvesting system at Van Allen Homestay. 900,000L capacity. Only known functioning private RWH installation on the ridge. Government subsidies available but capital barrier prevents adoption.",
+   notes:"This is the model for water resilience on the ridge. Generates 200–300L/day from rain. Full occupancy needs 4,000L/day — so tanker backup still required in peak season. The Varka condensation water tower (1.5L cost) has been proposed by Harsh Vardhan for the area.",
+   walk:"At Van Allen Homestay",drive:"",nearby:["van-allen","spring-shruth","kosi-pipeline"],
+   gmaps:"https://maps.google.com/?q=Van+Allen+Homestay+Kasar+Devi",
+   facts:{capacity:"900,000L",output:"200–300L/day",tanker_backup:"Yes (₹1,200–1,300/2kL)",gov_subsidy:"Available"}},
+
+  // ZONE H — GREATER KASAR / ALMORA
+  {id:"almora-bazaar",name:"Almora Bazaar",cat:"Market",zone:"H",emoji:"🛍",
+   lat:29.597,lng:79.612,svgX:150,svgY:520,
+   desc:"Old Kumaoni hill-town bazaar 5km from the ridge. Copper shops, wool sellers, and a sweet shop that makes bal mithai considered the best in Kumaon. The cultural centre of the region.",
+   notes:"The copper work here is what Almora has been known for for centuries. Bal mithai (the fudge-like local sweet) is made fresh in the main market lane. Budget 2–3 hours.",
+   walk:"",drive:"5 km, 15 min",nearby:["chitai-temple","jal-sansthan","almora-dm"],
+   gmaps:"https://maps.google.com/?q=Almora+Bazaar+Uttarakhand",
+   facts:{distance:"5 km",specialty:"Bal mithai + copper work",type:"Traditional hill bazaar",best_for:"Morning visit"}},
+
+  {id:"jal-sansthan",name:"Jal Sansthan Office, Almora",cat:"Local Service",zone:"H",emoji:"🏢",
+   lat:29.598,lng:79.613,svgX:160,svgY:515,
+   desc:"Uttarakhand Jal Sansthan district office. Primary water supply authority responsible for the Kosi pipeline that serves Kasar Devi. Contact for pipeline repairs, complaints, and new connections.",
+   notes:"No direct contact found for the field office. Current DM of Almora is Anshul Singh IAS. Jal Sansthan reports to the district administration. For urgent pipeline issues, contact through Gram Panchayat.",
+   walk:"",drive:"15 min from ridge",nearby:["almora-dm","almora-bazaar"],
+   gmaps:"https://maps.google.com/?q=Jal+Sansthan+Almora"},
+
+  {id:"almora-dm",name:"District Magistrate Office, Almora",cat:"Local Service",zone:"H",emoji:"🏛",
+   lat:29.596,lng:79.610,svgX:140,svgY:525,
+   desc:"Office of Anshul Singh IAS, District Magistrate, Almora (as of May 2026). DM has oversight of Jal Sansthan. The DM has reportedly committed land for 50 condensation water towers (Varka system) proposed for the Kasar area.",
+   notes:"Policy gateway for any significant water infrastructure change. The Varka condensation tower proposal (₹1.5L per unit) requires DM coordination for land allocation. Community water projects need DM approval.",
+   walk:"",drive:"15 min from ridge",nearby:["jal-sansthan","almora-bazaar"],
+   gmaps:"https://maps.google.com/?q=Almora+Collectorate",
+   facts:{dm:"Anshul Singh IAS",as_of:"May 2026",jurisdiction:"Almora district",water_role:"Jal Sansthan oversight"}},
+
+  {id:"ila-cafe",name:"ILA Cafe",cat:"Cafe",zone:"A",emoji:"☕",
+   lat:29.631,lng:79.647,svgX:420,svgY:312,
+   desc:"Conscious cafe on the Kasar Devi ridge. Known for water efficiency — uses a dishwasher at 10L/cycle (max 2–3 cycles) that solved their water usage challenge. Connected to the government Kosi pipeline. 2-year lease property.",
+   notes:"First café in Kasar to use a dishwasher as a water management tool. On a 2-year lease — reluctant to invest in rainwater harvesting. First season requiring tanker backup. Water efficiency model worth replicating.",
+   walk:"7 min from Stars & Pines",drive:"",nearby:["cranks-cafe","sp","kasar-temple"],
+   gmaps:"https://maps.google.com/?q=ILA+Cafe+Kasar+Devi",
+   facts:{water_source:"Kosi Pipeline",backup:"Tanker (first time 2025–26)",efficiency:"10L/cycle dishwasher","lease":"2 years remaining"}},
+
+  {id:"baba-cafe",name:"Baba Cafe (Baba Ji's)",cat:"Cafe",zone:"D",emoji:"🍵",
+   lat:29.627,lng:79.655,svgX:560,svgY:352,
+   desc:"Local café run by Baba — described as a key community connector who knows pipeline failures, tanker calls, and local supply status across the ridge. A living intelligence node.",
+   notes:"Talk to Baba. He knows who calls tankers, when pipelines fail, and what's actually happening with water across the ridge. Not a defensive posture — a genuine information hub. Also possibly runs Baba Homestay.",
+   walk:"20 min from Stars & Pines",drive:"5 min",nearby:["kasar-kitchen","kasar-heart","ila-cafe"],
+   gmaps:"https://maps.google.com/?q=Baba+Cafe+Kasar+Devi"},
+
+  {id:"kmvn",name:"KMVN Guest House",cat:"Hotel",zone:"D",emoji:"🏨",
+   lat:29.630,lng:79.663,svgX:620,svgY:338,
+   desc:"Government-run KMVN (Kumaon Mandal Vikas Nigam) guest house at Kasar Devi. Budget stay with government tariffs. Part of the upper Binsar road cluster.",
+   notes:"KMVN properties often have government water connections — may have different supply arrangements than private properties. Ask staff about water source for local intelligence.",
+   walk:"",drive:"8 min",nearby:["the-hosteller","gostops","kasar-kitchen"],
+   gmaps:"https://maps.google.com/?q=KMVN+Guest+House+Kasar+Devi"},
+
+  {id:"nirvana-heights",name:"Nirvana Heights",cat:"Homestay",zone:"A",emoji:"🏡",
+   lat:29.631,lng:79.648,svgX:435,svgY:310,
+   desc:"Known property on the Kasar Devi ridge. Part of the relational network of homestays in Zone A. Water data pending field collection.",
+   notes:"Relational access property. Known quantity in the local hospitality network.",
+   walk:"Near Stars & Pines",drive:"",nearby:["sp","vibestay","satya"],
+   gmaps:"https://maps.google.com/?q=Nirvana+Heights+Kasar+Devi"},
+
+  {id:"satya",name:"Satya",cat:"Homestay",zone:"A",emoji:"🏡",
+   lat:29.631,lng:79.646,svgX:412,svgY:313,
+   desc:"Known property in the Kasar Devi relational hospitality network. Water data pending field collection.",
+   notes:"Relational access — known locally. Cross-reference water source with Vibestay and Stars & Pines for cluster mapping.",
+   walk:"Near C-Belt",drive:"",nearby:["sp","vibestay","nirvana-heights"],
+   gmaps:"https://maps.google.com/?q=Satya+Kasar+Devi"},
+
+  {id:"the-kumaon",name:"The Kumaon",cat:"Hotel",zone:"H",emoji:"🏰",
+   lat:29.625,lng:79.655,svgX:545,svgY:380,
+   desc:"Premium property in the wider Kasar area (Rs 5,000+/night). Known water vulnerability: storage tank is leaking, making the property dependent on tanker water despite its premium status.",
+   notes:"Example of how premium status doesn't guarantee water security. Leaking tank → tanker dependency. Infrastructure quality failure at a high-end property.",
+   walk:"",drive:"15 min",nearby:["kasar-kitchen","ila-cafe","baba-cafe"],
+   gmaps:"https://maps.google.com/?q=The+Kumaon+Almora",
+   facts:{rate:"Rs 5,000+/night",water:"Tank leaking → tanker dependent",lesson:"Premium ≠ water secure"}},
+];
+
+// Category color map
+const CAT_COLORS = {
+  "Hotel":"#c8a96e","Homestay":"#3dcb8a","Cafe":"#e8834a","Restaurant":"#e05252",
+  "Temple":"#9b7de8","Viewpoint":"#5b8af5","Trail":"#3dc8c0","Hidden Gem":"#f0d060",
+  "Water Infrastructure":"#5b8af5","Water Source":"#3dcb8a","Market":"#e05252",
+  "Forest Route":"#3dcb8a","Village":"#c8a96e","Local Service":"#9b7de8",
+  "Historic Site":"#f0d060","Creative Space":"#e8834a"
+};
+
+const ZONE_COLORS = {A:"#c8a96e",B:"#3dcb8a",C:"#5b8af5",D:"#e05252",E:"#9b7de8",F:"#3dc8c0",G:"#e8834a",H:"#f0d060"};
+const ZONE_NAMES = {
+  A:"C-Belt / Stars & Pines Corridor",B:"Crank's Ridge Core",C:"Gadholi / Mat Cluster",
+  D:"Ram Singh Mehra Belt",E:"Temple Belt",F:"Forest & Trails Belt",
+  G:"Water Infrastructure Belt",H:"Greater Kasar Influence Zone"
+};
+
+// State
+let currentMode = 'map';
+let activeZone = null;
+let activeCategory = null;
+let selectedLoc = null;
+let activeSidebarTab = 'locations';
+let svgTransform = {x:0,y:0,scale:1};
+let legendOpen = false;
+let zoneLegendOpen = false;
+let visibleCategories = new Set(Object.keys(CAT_COLORS));
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function init(){
+  renderMapPins();
+  renderSidebar();
+  renderLegend();
+  renderStoryPanel();
+  renderDirectoryPanel();
+  renderWaterPanel();
+  setupSearch();
+  document.getElementById('pin-count').textContent = LOCATIONS.length;
+}
+
+// ─── MAP PINS ────────────────────────────────────────────────────────────────
+function renderMapPins(){
+  const g = document.getElementById('map-pins');
+  g.innerHTML = '';
+  LOCATIONS.forEach(loc => {
+    const color = CAT_COLORS[loc.cat] || '#c8a96e';
+    const g2 = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g2.setAttribute('class','map-pin');
+    g2.setAttribute('data-id',loc.id);
+    g2.setAttribute('transform',`translate(${loc.svgX},${loc.svgY})`);
+    g2.innerHTML = `
+      <circle r="9" fill="${color}" opacity="0.2" class="pin-pulse"/>
+      <circle r="5" fill="${color}" opacity="0.9" class="pin-circle" filter="url(#glow)"/>
+      <text x="8" y="4" class="pin-label" opacity="0.7">${loc.emoji}</text>`;
+    g2.addEventListener('click',()=>selectLocation(loc.id));
+    g2.addEventListener('mouseenter',(e)=>showTooltip(e,loc.name));
+    g2.addEventListener('mouseleave',hideTooltip);
+    g.appendChild(g2);
+  });
+}
+
+function showTooltip(e,text){
+  const t = document.getElementById('tooltip');
+  t.textContent = text;
+  t.style.display = 'block';
+  t.style.left = (e.clientX)+'px';
+  t.style.top = (e.clientY - 12)+'px';
+}
+function hideTooltip(){document.getElementById('tooltip').style.display='none';}
+
+// Keep tooltip following mouse on SVG
+document.getElementById('kasar-map-svg').addEventListener('mousemove',e=>{
+  const t = document.getElementById('tooltip');
+  if(t.style.display==='block'){
+    t.style.left = e.clientX+'px';
+    t.style.top = (e.clientY - 12)+'px';
+  }
+});
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────────────────
+function renderSidebar(){
+  const filtered = getFilteredLocations();
+  document.getElementById('sb-count').textContent = `${filtered.length} of ${LOCATIONS.length} locations`;
+  renderLocationList(filtered);
+  renderFilterChips();
+}
+
+function getFilteredLocations(){
+  return LOCATIONS.filter(l => {
+    if(activeZone && l.zone !== activeZone) return false;
+    if(activeCategory && l.cat !== activeCategory) return false;
+    return true;
+  });
+}
+
+function renderLocationList(locs){
+  const list = document.getElementById('sb-list');
+  if(activeSidebarTab === 'locations'){
+    const byZone = {};
+    locs.forEach(l => {if(!byZone[l.zone])byZone[l.zone]=[];byZone[l.zone].push(l);});
+    list.innerHTML = Object.keys(byZone).sort().map(zone => `
+      <div class="zone-group-header">
+        <div class="zone-dot" style="background:${ZONE_COLORS[zone]}"></div>
+        Zone ${zone} — ${ZONE_NAMES[zone]}
+      </div>
+      ${byZone[zone].map(l=>locationCard(l)).join('')}
+    `).join('');
+  } else if(activeSidebarTab === 'zones'){
+    list.innerHTML = Object.keys(ZONE_NAMES).map(z => {
+      const count = LOCATIONS.filter(l=>l.zone===z).length;
+      return `<div class="loc-card" onclick="filterByZone('${z}')">
+        <div class="loc-marker" style="background:${ZONE_COLORS[z]}22">${z}</div>
+        <div class="loc-info">
+          <div class="loc-name">Zone ${z} — ${ZONE_NAMES[z]}</div>
+          <div class="loc-cat">${count} locations</div>
+        </div>
+      </div>`;
+    }).join('');
+  } else if(activeSidebarTab === 'categories'){
+    const byCat = {};
+    LOCATIONS.forEach(l=>{if(!byCat[l.cat])byCat[l.cat]=[];byCat[l.cat].push(l);});
+    list.innerHTML = Object.keys(byCat).sort().map(cat => `
+      <div class="loc-card" onclick="filterByCategory('${cat}')">
+        <div class="loc-marker" style="background:${CAT_COLORS[cat]||'#666'}22">${getCatEmoji(cat)}</div>
+        <div class="loc-info">
+          <div class="loc-name">${cat}</div>
+          <div class="loc-cat">${byCat[cat].length} places</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  // inline onclick used — no extra handlers needed
+}
+
+function locationCard(loc){
+  const color = CAT_COLORS[loc.cat]||'#666';
+  const isActive = selectedLoc && selectedLoc.id === loc.id;
+  return `<div class="loc-card${isActive?' active':''}" onclick="selectLocation('${loc.id}')">
+    <div class="loc-marker" style="background:${color}22;color:${color};font-size:1.1rem;">${loc.emoji}</div>
+    <div class="loc-info">
+      <div class="loc-name">${loc.name}</div>
+      <div class="loc-cat">${loc.cat} · Zone ${loc.zone}</div>
+      ${loc.walk?`<div class="loc-zone">🚶 ${loc.walk}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function getCatEmoji(cat){
+  const m={'Hotel':'🏠','Homestay':'🏡','Cafe':'☕','Restaurant':'🍲','Temple':'🛕',
+   'Viewpoint':'👁','Trail':'🥾','Hidden Gem':'💎','Water Infrastructure':'💧',
+   'Water Source':'🌊','Market':'🛍','Forest Route':'🌲','Village':'🏘',
+   'Local Service':'🏛','Historic Site':'🏯','Creative Space':'🎨'};
+  return m[cat]||'📍';
+}
+
+function renderFilterChips(){
+  const fr = document.getElementById('filter-row');
+  const zones = ['A','B','C','D','E','F','G','H'];
+  fr.innerHTML = `
+    <button class="filter-chip${!activeZone&&!activeCategory?' active':''}" onclick="clearFilters()">All</button>
+    ${zones.map(z=>`<button class="filter-chip${activeZone===z?' active':''}" data-zone="${z}" onclick="filterByZone('${z}')">${z}</button>`).join('')}
+  `;
+}
+
+function setSidebarTab(tab){
+  activeSidebarTab = tab;
+  document.querySelectorAll('.sb-tab').forEach((t,i)=>{
+    const tabs = ['locations','zones','categories'];
+    t.classList.toggle('active', tabs[i]===tab);
+  });
+  renderSidebar();
+}
+
+// ─── FILTERING ───────────────────────────────────────────────────────────────
+function filterByZone(zone){
+  if(activeZone === zone){activeZone=null;}else{activeZone=zone;activeCategory=null;}
+  document.getElementById('active-zone').textContent = activeZone ? `Zone ${activeZone}` : '—';
+  renderSidebar();
+  if(activeZone) highlightZone(activeZone);
+}
+
+function filterByCategory(cat){
+  activeCategory = activeCategory===cat?null:cat;
+  activeZone = null;
+  renderSidebar();
+}
+
+function clearFilters(){
+  activeZone=null;activeCategory=null;
+  document.getElementById('active-zone').textContent='—';
+  document.querySelectorAll('.zone-region').forEach(r=>r.classList.remove('highlighted'));
+  renderSidebar();
+}
+
+function highlightZone(zone){
+  document.querySelectorAll('.zone-region').forEach(r=>{
+    r.classList.toggle('highlighted', r.dataset.zone===zone);
+  });
+}
+
+// ─── LOCATION DETAIL ─────────────────────────────────────────────────────────
+function selectLocation(locId){
+  const loc = LOCATIONS.find(l=>l.id===locId);
+  if(!loc) return;
+  selectedLoc = loc;
+
+  const color = CAT_COLORS[loc.cat]||'#c8a96e';
+  const zColor = ZONE_COLORS[loc.zone]||'#c8a96e';
+
+  document.getElementById('d-zone-badge').textContent = `Zone ${loc.zone} — ${ZONE_NAMES[loc.zone]}`;
+  document.getElementById('d-zone-badge').style.cssText += `;background:${zColor}22;color:${zColor};border:1px solid ${zColor}44`;
+  document.getElementById('d-name').textContent = loc.name;
+  document.getElementById('d-cat-icon').textContent = loc.emoji;
+  document.getElementById('d-cat-icon').style.background = color+'22';
+  document.getElementById('d-cat').textContent = loc.cat;
+
+  // Hero: rich gradient + emoji watermark
+  const hero = document.querySelector('.detail-hero');
+  hero.style.background = `
+    radial-gradient(ellipse at 25% 60%, ${color}45 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 25%, ${zColor}35 0%, transparent 55%),
+    linear-gradient(160deg, ${color}1a 0%, var(--panel) 100%)`;
+  const prev = hero.querySelector('.hero-emoji-bg');
+  if(prev) prev.remove();
+  const emojiEl = document.createElement('div');
+  emojiEl.className='hero-emoji-bg';
+  emojiEl.textContent=loc.emoji;
+  emojiEl.style.cssText='position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);font-size:4.5rem;opacity:0.15;pointer-events:none;z-index:0;';
+  hero.insertBefore(emojiEl,hero.querySelector('.detail-hero-overlay'));
+
+  document.getElementById('d-desc').textContent = loc.desc;
+
+  // Stats — omit empty walk/drive
+  const statsObj = {'Coordinates':`${loc.lat}°N, ${loc.lng}°E`,'Zone':`Zone ${loc.zone}`};
+  if(loc.walk) statsObj['Walk']=loc.walk;
+  if(loc.drive) statsObj['Drive']=loc.drive;
+  Object.assign(statsObj, loc.facts||{});
+  document.getElementById('d-stats').innerHTML = Object.entries(statsObj).slice(0,6).map(([k,v])=>
+    `<div class="detail-stat"><div class="detail-stat-val">${v}</div><div class="detail-stat-key">${k}</div></div>`
+  ).join('');
+
+  // Notes
+  if(loc.notes){
+    document.getElementById('d-notes').textContent=loc.notes;
+    document.getElementById('d-notes-section').style.display='block';
+  } else {
+    document.getElementById('d-notes-section').style.display='none';
+  }
+
+  // Nearby — fix: use nid not id to avoid shadowing outer locId param
+  if(loc.nearby && loc.nearby.length){
+    const nearby = loc.nearby.map(nid=>LOCATIONS.find(l=>l.id===nid)).filter(Boolean);
+    document.getElementById('d-nearby').innerHTML = nearby.map(n=>
+      `<div class="detail-nearby-item" onclick="selectLocation('${n.id}')">
+        <span>${n.emoji}</span>
+        <span style="flex:1">${n.name}</span>
+        <span style="font-size:0.65rem;color:var(--text3)">${n.cat}</span>
+      </div>`
+    ).join('');
+    document.getElementById('d-nearby-section').style.display='block';
+  } else {
+    document.getElementById('d-nearby-section').style.display='none';
+  }
+
+  document.getElementById('d-gmaps').href = loc.gmaps||`https://maps.google.com/?q=${loc.lat},${loc.lng}`;
+  document.getElementById('d-earth').href = `https://earth.google.com/web/@${loc.lat},${loc.lng},2116a,1000d,35y,0h,45t,0r`;
+
+  document.getElementById('detail').classList.add('open');
+
+  // Pulse the selected pin faster
+  document.querySelectorAll('.map-pin').forEach(p=>{
+    const pulse = p.querySelector('.pin-pulse');
+    if(!pulse) return;
+    if(p.getAttribute('data-id')===locId){
+      pulse.style.animationDuration='0.7s';
+      pulse.setAttribute('opacity','0.5');
+    } else {
+      pulse.style.animationDuration='2.4s';
+      pulse.setAttribute('opacity','0.2');
+    }
+  });
+
+  renderSidebar();
+}
+
+function closeDetail(){
+  document.getElementById('detail').classList.remove('open');
+  selectedLoc = null;
+  renderSidebar();
+}
+
+// ─── MODES ───────────────────────────────────────────────────────────────────
+function setMode(mode){
+  currentMode = mode;
+
+  // Reset all top-bar buttons
+  ['btn-map','btn-story','btn-graph','btn-dir','btn-water'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.classList.remove('active');
+  });
+  const btnMap = {map:'btn-map',story:'btn-story',graph:'btn-graph',directory:'btn-dir',water:'btn-water'};
+  const activeBtn = document.getElementById(btnMap[mode]);
+  if(activeBtn) activeBtn.classList.add('active');
+
+  // Hide all overlay panels
+  ['panel-knowledge','panel-story','panel-directory','panel-water'].forEach(id=>{
+    document.getElementById(id).classList.remove('active');
+  });
+
+  if(mode==='graph'){
+    document.getElementById('panel-knowledge').classList.add('active');
+    // Defer so panel is visible and has dimensions
+    requestAnimationFrame(()=>requestAnimationFrame(renderKnowledgeGraph));
+  }
+  if(mode==='story')  document.getElementById('panel-story').classList.add('active');
+  if(mode==='directory') document.getElementById('panel-directory').classList.add('active');
+  if(mode==='water')  document.getElementById('panel-water').classList.add('active');
+}
+
+// ─── KNOWLEDGE GRAPH ─────────────────────────────────────────────────────────
+function renderKnowledgeGraph(){
+  const canvas = document.getElementById('kg-canvas');
+  const panel = document.getElementById('panel-knowledge');
+  // Get actual rendered size
+  const rect = panel.getBoundingClientRect();
+  const W = rect.width || window.innerWidth - 72 - 340;
+  const H = rect.height - 80 || 500;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Node definitions with physics positions
+  const nodes = [
+    {id:'stars-pines',   label:"Stars & Pines",   color:'#c8a96e',x:W*0.42,y:H*0.42,r:22,type:'property'},
+    {id:'kasar-temple',  label:"Kasar Temple",    color:'#9b7de8',x:W*0.52,y:H*0.18,r:20,type:'temple'},
+    {id:'ila-cafe',      label:"ILA Cafe",         color:'#e8834a',x:W*0.27,y:H*0.28,r:15,type:'business'},
+    {id:'baba-cafe',     label:"Baba Cafe",        color:'#e8834a',x:W*0.62,y:H*0.52,r:14,type:'business'},
+    {id:'kosi-pipeline', label:"Kosi Pipeline",    color:'#5b8af5',x:W*0.20,y:H*0.60,r:18,type:'infra'},
+    {id:'van-allen-rwh', label:"Van Allen RWH",    color:'#3dcb8a',x:W*0.68,y:H*0.30,r:16,type:'infra'},
+    {id:'ridge-trail',   label:"Ridge Trail",      color:'#3dc8c0',x:W*0.72,y:H*0.16,r:14,type:'trail'},
+    {id:'gadholi',       label:"Gadholi Village",  color:'#5b8af5',x:W*0.18,y:H*0.44,r:14,type:'village'},
+    {id:'almora',        label:"Almora Bazaar",    color:'#f0d060',x:W*0.12,y:H*0.72,r:16,type:'town'},
+    {id:'jal-sansthan',  label:"Jal Sansthan",     color:'#5b8af5',x:W*0.32,y:H*0.76,r:13,type:'authority'},
+    {id:'cranks-cafe',   label:"Crank's Café",     color:'#e8834a',x:W*0.50,y:H*0.55,r:13,type:'business'},
+    {id:'hosteller',     label:"The Hosteller",    color:'#c8a96e',x:W*0.78,y:H*0.55,r:14,type:'property'},
+    {id:'binsar',        label:"Binsar Sanctuary", color:'#3dcb8a',x:W*0.88,y:H*0.32,r:15,type:'nature'},
+    {id:'panchayat',     label:"Panchayat",        color:'#9b7de8',x:W*0.18,y:H*0.28,r:12,type:'authority'},
+    {id:'tank-temple',   label:"50kL Tank (Temple)",color:'#e8834a',x:W*0.44,y:H*0.65,r:12,type:'infra'},
+    {id:'spring-naula',  label:"Naula Spring",     color:'#3dcb8a',x:W*0.30,y:H*0.50,r:11,type:'water'},
+  ];
+
+  const edges = [
+    ['stars-pines','kasar-temple','near','#9b7de8'],
+    ['stars-pines','ridge-trail','accesses','#3dc8c0'],
+    ['stars-pines','ila-cafe','near','#e8834a'],
+    ['stars-pines','cranks-cafe','near','#e8834a'],
+    ['kasar-temple','ridge-trail','at crest','#3dc8c0'],
+    ['kosi-pipeline','ila-cafe','feeds','#5b8af5'],
+    ['kosi-pipeline','gadholi','feeds','#5b8af5'],
+    ['kosi-pipeline','jal-sansthan','managed by','#5b8af5'],
+    ['kosi-pipeline','tank-temple','fills','#5b8af5'],
+    ['van-allen-rwh','stars-pines','near','#3dcb8a'],
+    ['gadholi','panchayat','governed by','#9b7de8'],
+    ['almora','jal-sansthan','oversight','#5b8af5'],
+    ['hosteller','kosi-pipeline','depends on','#5b8af5'],
+    ['binsar','ridge-trail','linked to','#3dc8c0'],
+    ['panchayat','kosi-pipeline','maintains','#5b8af5'],
+    ['panchayat','spring-naula','maintains','#3dcb8a'],
+    ['spring-naula','gadholi','near','#3dcb8a'],
+    ['tank-temple','kasar-temple','adjacent','#9b7de8'],
+  ];
+
+  let hoveredNode = null;
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    // Dark grid
+    ctx.strokeStyle='rgba(255,255,255,0.025)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    // Edges
+    edges.forEach(([a,b,label,col])=>{
+      const n1=nodes.find(n=>n.id===a),n2=nodes.find(n=>n.id===b);
+      if(!n1||!n2) return;
+      const isHovered = hoveredNode && (hoveredNode.id===a||hoveredNode.id===b);
+      ctx.beginPath();
+      ctx.strokeStyle= isHovered ? col+'99' : 'rgba(255,255,255,0.07)';
+      ctx.lineWidth = isHovered ? 2 : 1.2;
+      ctx.setLineDash(isHovered?[]:[4,4]);
+      ctx.moveTo(n1.x,n1.y);ctx.lineTo(n2.x,n2.y);ctx.stroke();
+      ctx.setLineDash([]);
+
+      if(isHovered){
+        const mx=(n1.x+n2.x)/2,my=(n1.y+n2.y)/2;
+        ctx.fillStyle='rgba(232,234,240,0.7)';
+        ctx.font='9px JetBrains Mono,monospace';
+        ctx.textAlign='center';
+        ctx.fillText(label,mx,my-4);
+      }
+    });
+
+    // Nodes
+    nodes.forEach(n=>{
+      const isH = hoveredNode && hoveredNode.id===n.id;
+
+      // Glow ring
+      if(isH){
+        ctx.beginPath();ctx.arc(n.x,n.y,n.r+10,0,Math.PI*2);
+        ctx.fillStyle=n.color+'18';ctx.fill();
+      }
+      // Outer ring
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r+5,0,Math.PI*2);
+      ctx.fillStyle=n.color+(isH?'25':'10');ctx.fill();
+      // Body
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle=n.color+'2a';ctx.fill();
+      ctx.strokeStyle=n.color+(isH?'ff':'aa');ctx.lineWidth= isH ? 2 : 1.5;ctx.stroke();
+      // Center dot
+      ctx.beginPath();ctx.arc(n.x,n.y,3.5,0,Math.PI*2);ctx.fillStyle=n.color;ctx.fill();
+      // Label
+      ctx.fillStyle= isH ? '#e8eaf0' : 'rgba(154,160,184,0.85)';
+      ctx.font=`${isH?'600 ':''}11px Space Grotesk,sans-serif`;
+      ctx.textAlign='center';
+      ctx.fillText(n.label,n.x,n.y+n.r+14);
+    });
+
+    // Legend
+    const types = [{t:'property',c:'#c8a96e',l:'Property'},{t:'temple',c:'#9b7de8',l:'Temple/Heritage'},
+      {t:'business',c:'#e8834a',l:'Business'},{t:'infra',c:'#5b8af5',l:'Infrastructure'},
+      {t:'trail',c:'#3dc8c0',l:'Trail/Nature'},{t:'authority',c:'#9b7de8',l:'Authority'},
+      {t:'village',c:'#5b8af5',l:'Village'},{t:'water',c:'#3dcb8a',l:'Water Source'}];
+    types.forEach((tp,i)=>{
+      const lx=16,ly=16+i*18;
+      ctx.beginPath();ctx.arc(lx,ly,4,0,Math.PI*2);ctx.fillStyle=tp.c;ctx.fill();
+      ctx.fillStyle='rgba(154,160,184,0.7)';ctx.font='9px Space Grotesk,sans-serif';ctx.textAlign='left';
+      ctx.fillText(tp.l,lx+10,ly+3);
+    });
+  }
+
+  draw();
+
+  // Interaction
+  function getHitNode(mx,my){
+    return nodes.find(n=>Math.hypot(n.x-mx,n.y-my)<n.r+8)||null;
+  }
+  canvas.onmousemove = e=>{
+    const r=canvas.getBoundingClientRect();
+    const n=getHitNode(e.clientX-r.left,e.clientY-r.top);
+    if(n!==hoveredNode){hoveredNode=n;canvas.style.cursor=n?'pointer':'default';draw();}
+  };
+  canvas.onclick = e=>{
+    const r=canvas.getBoundingClientRect();
+    const n=getHitNode(e.clientX-r.left,e.clientY-r.top);
+    if(n){
+      const loc = LOCATIONS.find(l=>l.name.toLowerCase().includes(n.label.toLowerCase().split(' ')[0].toLowerCase())||l.id.includes(n.id.replace('-rwh','').replace('-pipeline','')));
+      if(loc){setMode('map');selectLocation(loc.id);}
+    }
+  };
+  canvas.onmouseleave=()=>{hoveredNode=null;draw();};
+}
+
+// ─── STORY PANEL ─────────────────────────────────────────────────────────────
+const ZONE_STORIES = {
+  A:{
+    title:"C-Belt / Stars & Pines Corridor",
+    intro:"The C-Belt is Kasar Devi's hospitality spine — a two-kilometre stretch of ridge where the modern visitor economy concentrated after the bohemian era of the 1960s–70s.",
+    history:"The C-Belt's story begins with the hippie trail. Allen Ginsberg arrived in 1962, Cat Stevens and Bob Dylan in the 1970s. They came for Crank's Ridge's documented magnetic anomaly — the same Van Allen belt energy that the temple has channelled for centuries. The hospitality infrastructure grew to serve seekers who stayed.",
+    people:"Rajat and Raman (Stars & Pines owners), Shravin (ILA Cafe), the nameless owner of Crank's Ridge Café who has seen three generations of seekers pass through.",
+    culture:"A particular type of traveller defines this belt: writers with delayed deadlines, long-haul backpackers, meditation practitioners, photographers chasing the Nanda Devi sunrise. The culture is quiet, internal, and conversation-dense.",
+    geography:"Ridge elevation approximately 1,645–2,000m. The trail network here is the densest on Kasar. The landmark is the Crank's Ridge Café, open since before living memory.",
+    trails:"The unmarked ridge walk starts at the Stars & Pines gate. Two hours. Not on Maps. Ends somewhere worth staying another night.",
+    future:"Water security is the defining challenge. The pipeline from Kosi loses volume before reaching the belt. RWH adoption would change everything.",
+    facts:{locations:LOCATIONS.filter(l=>l.zone==='A').length+'','altitude':"1,645m avg",'status':"Active hospitality belt"}
+  },
+  B:{
+    title:"Crank's Ridge Core",
+    intro:"The geographic and spiritual heart of Kasar Devi. The ridge crest where the Van Allen anomaly is strongest, where the temple sits, and where the sunrise over Nanda Devi happens at exactly 5:45 AM on clear mornings.",
+    history:"Swami Vivekananda visited Kasar Devi Temple in 1890 and is recorded to have meditated here. The anomaly — a zone where the Van Allen radiation belt dips unusually close to the Earth's surface — creates measurable magnetic variation. This is the source of the ridge's spiritual reputation across centuries.",
+    people:"Sunyata (Alfred Sorensen), Danish mystic who lived here and wrote memoirs now on the Stars & Pines reading list. Harsh Vardhan of Van Allen Homestay, who has proposed the Varka condensation tower project.",
+    culture:"Meditators, yogis, and serious seekers. Less tourist, more pilgrim. The culture rewards stillness.",
+    geography:"Highest zone on the Kasar map. The ridge crest runs roughly east-west. The Van Allen anomaly is documented but contested by geologists.",
+    trails:"The forest trail north to the pine zone. The ridge walk connecting to Zone A. The Bright End Corner viewpoint.",
+    future:"The Varka water tower proposal (₹1.5L per unit, 50 proposed) could transform water security if DM land allocation follows through.",
+    facts:{locations:LOCATIONS.filter(l=>l.zone==='B').length+'','altitude':"~2,116m",'anomaly':"Van Allen Belt"}
+  },
+  C:{
+    title:"Gadholi / Mat Village Cluster",
+    intro:"The oldest settled zone around Kasar — traditional Kumaoni village life, agricultural patterns, and community water systems that predate the tourism economy by centuries.",
+    history:"Gadholi and Mat are typical Kumaoni pahadi villages — terraced farmland, stone construction, community Naulas (step-well springs) managed by panchayat. They exist in a complex relationship with the tourist economy above them.",
+    people:"Village panchayat head (key contact for spring and water system knowledge). Unnamed farmers who hold seasonal access to forest zones.",
+    culture:"Kumaoni agricultural culture — seasonal cycles, festival rhythms, intergenerational land knowledge. Deeply different from the transient ridge tourist culture.",
+    geography:"Lower elevation than the ridge. Connected to the Kosi pipeline infrastructure. Terraced farmland descends from the ridge toward the valley.",
+    trails:"Village pathways connecting to the ridge. Traditional forest access routes used for wood collection and grazing.",
+    future:"The water tension between village needs and tourist-economy water demand will intensify. Community water systems need formal documentation.",
+    facts:{locations:LOCATIONS.filter(l=>l.zone==='C').length+'','type':"Traditional village cluster",'governance':"Gram Panchayat"}
+  },
+  D:{
+    title:"Ram Singh Mehra Belt",
+    intro:"The commercial zone. Where the ridge meets the Almora-Bageshwar road, creating a node of restaurants, hostels, and services that serve both tourists and locals.",
+    history:"Named after a local landholder family, the Ram Singh Mehra Belt developed as the road improved access to Kasar. The Hosteller and goSTOPS represent the backpacker economy of the 2010s; Kasar Kitchen is older, local-run.",
+    people:"Baba (cafe owner, local knowledge node), staff at The Hosteller, Kasar Kitchen owners, local taxi operators.",
+    culture:"Mixed — budget backpackers, day-trippers from Almora, local workers, and the service economy that supports the ridge.",
+    geography:"Road-adjacent, lower elevation than the ridge core. Easier vehicle access. The main road provides connectivity to Almora (5km) and Bageshwar.",
+    trails:"Connects to ridge trails via the main road junction. Day-hike starting point for less experienced visitors.",
+    future:"Water demand here is highest per capita. The Hosteller and goSTOPS at 60+ beds create significant tanker dependency when pipeline fails.",
+    facts:{locations:LOCATIONS.filter(l=>l.zone==='D').length+'','anchor':"Kasar Kitchen",'hostel_beds':"60+ at The Hosteller"}
+  },
+  E:{
+    title:"Temple Belt",
+    intro:"The spiritual and historic core. The Kasar Devi Mandir has been a pilgrimage site for centuries, predating the tourism economy. The temple gives the area its name.",
+    history:"The temple is ancient. The exact founding date is lost. Swami Vivekananda's 1890 visit is documented. The Van Allen anomaly — a measurable geomagnetic phenomenon — has attracted spiritual practitioners of multiple traditions.",
+    people:"Temple priest (key keeper of the oral history of the ridge). Pilgrims who arrive outside the tourist season.",
+    culture:"Hindu pilgrimage culture, layered with the syncretic spiritual culture that arrived with the 1960s–70s seekers. Buddhist, Sufi, and Western mystical traditions have all overlapped here.",
+    geography:"Temple at crest of the ridge. The community 50,000L water tank (two of three failed) is adjacent. The Naula spring is in this zone.",
+    trails:"Temple trail from Stars & Pines — 10 minutes. The main pilgrimage path from the village road below.",
+    future:"The failed community water tanks represent both an infrastructure failure and an opportunity — rebuilding with correct RCC specifications would restore a critical community buffer.",
+    facts:{locations:LOCATIONS.filter(l=>l.zone==='E').length+'','deity':"Kasar Devi",'notable':"Vivekananda 1890"}
+  },
+  F:{
+    title:"Forest & Trails Belt",
+    intro:"The least-visited and most wild zone around Kasar — dense oak-pine forest, unmarked trails, wildlife corridors, and the natural water sources that feed the entire system.",
+    history:"Forest has covered these slopes for longer than human settlement. The Binsar Wildlife Sanctuary formalised protection of the oak forest 35km east. The ridge forest is informal but largely intact.",
+    people:"Wildlife — langur monkeys, Himalayan birds (over 200 species at Binsar), leopard (occasional). Shepherds with seasonal grazing access.",
+    culture:"No permanent culture here — transient use by trekkers, birders, photographers. The forest absorbs people and returns silence.",
+    geography:"Upper slopes above the ridge line transitioning to forest. The natural spring seepage (Shruth) originates here.",
+    trails:"North Ridge Forest Trail. Paths to Binsar. Unmarked deer tracks used by local shepherds.",
+    future:"Ecotourism potential is high. Zero-light camping near Binsar for astronomy. The forest is an under-documented resource.",
+    facts:{locations:LOCATIONS.filter(l=>l.zone==='F').length+'','forest':"Oak-Pine mix",'wildlife':"Langur, Himalayan birds"}
+  },
+  G:{
+    title:"Water Infrastructure Belt",
+    intro:"The invisible system that makes Kasar Devi liveable — and its most critical vulnerability. The Kosi pipeline, community tanks, traditional springs, and emerging rainwater systems form a fragile network.",
+    history:"The Kosi pipeline is the most recent major infrastructure addition. Traditional Naula springs predate it by centuries. The community water tanks near the temple were built recently but two of three failed due to construction quality issues.",
+    people:"Jal Sansthan engineers (rarely seen), Village panchayat head, Harsh Vardhan (RWH advocate), unknown tanker operators.",
+    culture:"Water anxiety is a seasonal constant. The 'shortage months' of May-June are known to every property owner. The culture of tanker dependency developed as a rational response to an unreliable system.",
+    geography:"The pipeline runs uphill from the Kosi valley — a natural pressure challenge. Higher properties get least water. Lower properties intercept flow.",
+    trails:"The pipeline route itself — mapped partially in field intelligence. The tanker truck routes from Almora.",
+    future:"Rainwater harvesting at scale is the only sustainable solution. Government subsidies exist. Capital is the barrier. The Varka condensation tower is unproven in Uttarakhand.",
+    facts:{locations:LOCATIONS.filter(l=>l.zone==='G').length+'','critical':"Kosi pipeline failing",'solution':"RWH + Varka towers"}
+  },
+  H:{
+    title:"Greater Kasar Influence Zone",
+    intro:"The wider context — Almora town, surrounding villages, and the governmental structures that materially affect life on the ridge.",
+    history:"Almora is one of Kumaon's oldest hill towns. Its market culture, administrative functions, and cultural identity shape the Kasar hinterland.",
+    people:"DM Anshul Singh IAS, Jal Sansthan officials, Almora bazaar traders, KMOU transport operators.",
+    culture:"Traditional Kumaoni hill-town culture. Older, slower, more institutional than the ridge. The bazaar is the economic pulse.",
+    geography:"5km from the ridge core. Accessible by road. Provides all services the ridge cannot — hospitals, government offices, supply chains.",
+    trails:"No trails — road-connected. The Almora-Bageshwar road is the main artery.",
+    future:"Administrative decisions made in Almora determine water access on the ridge. Relationship-building with the DM and Jal Sansthan is the highest-leverage community action.",
+    facts:{locations:LOCATIONS.filter(l=>l.zone==='H').length+'','distance':"5km from ridge",'key_office':"DM Almora"}
+  }
+};
+
+function renderStoryPanel(){
+  const grid = document.getElementById('story-zones-grid');
+  grid.innerHTML = Object.keys(ZONE_STORIES).map(z => {
+    const s = ZONE_STORIES[z];
+    return `<div class="story-zone-card" onclick="showStory('${z}')">
+      <div class="sz-label" style="color:${ZONE_COLORS[z]}">Zone ${z}</div>
+      <div class="sz-name">${s.title}</div>
+      <div class="sz-desc">${s.intro.substring(0,100)}…</div>
+    </div>`;
+  }).join('');
+}
+
+function showStory(zone){
+  const s = ZONE_STORIES[zone];
+  const color = ZONE_COLORS[zone];
+  const container = document.getElementById('story-detail-container');
+  document.getElementById('story-zones-grid').style.display='none';
+  container.innerHTML = `
+    <div class="story-detail active">
+      <div class="story-back-btn" onclick="hideStory()">← Back to Zones</div>
+      <div class="sz-label" style="color:${color};margin-bottom:8px;">Zone ${zone}</div>
+      <h2 style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:16px;">${s.title}</h2>
+      <div class="story-facts">
+        ${Object.entries(s.facts).map(([k,v])=>`<div class="story-fact"><div class="story-fact-val" style="color:${color}">${v}</div><div class="story-fact-key">${k}</div></div>`).join('')}
+      </div>
+      <div class="story-section" style="margin-top:20px;">
+        <h3>Overview</h3><p>${s.intro}</p>
+      </div>
+      <div class="story-section">
+        <h3>History</h3><p>${s.history}</p>
+      </div>
+      <div class="story-section">
+        <h3>People</h3><p>${s.people}</p>
+      </div>
+      <div class="story-section">
+        <h3>Culture</h3><p>${s.culture}</p>
+      </div>
+      <div class="story-section">
+        <h3>Geography</h3><p>${s.geography}</p>
+      </div>
+      <div class="story-section">
+        <h3>Trails & Movement</h3><p>${s.trails}</p>
+      </div>
+      <div class="story-section">
+        <h3>Future & Opportunities</h3><p>${s.future}</p>
+      </div>
+    </div>`;
+}
+
+function hideStory(){
+  document.getElementById('story-zones-grid').style.display='grid';
+  document.getElementById('story-detail-container').innerHTML='';
+}
+
+// ─── DIRECTORY ───────────────────────────────────────────────────────────────
+function renderDirectoryPanel(){
+  const body = document.getElementById('dir-body');
+  const sections = {
+    "Accommodation":{cats:["Hotel","Homestay"],emoji:"🏠"},
+    "Food & Drink":{cats:["Cafe","Restaurant"],emoji:"🍽"},
+    "Spiritual & Cultural":{cats:["Temple","Historic Site"],emoji:"🛕"},
+    "Nature & Adventure":{cats:["Trail","Viewpoint","Forest Route"],emoji:"🌿"},
+    "Villages & Community":{cats:["Village","Local Service"],emoji:"🏘"},
+    "Water Infrastructure":{cats:["Water Infrastructure","Water Source"],emoji:"💧"},
+    "Commerce & Services":{cats:["Market","Creative Space"],emoji:"🛍"}
+  };
+
+  body.innerHTML = Object.entries(sections).map(([title,{cats,emoji}])=>{
+    const locs = LOCATIONS.filter(l=>cats.includes(l.cat));
+    if(!locs.length) return '';
+    return `<div class="dir-section">
+      <div class="dir-section-title">${emoji} ${title} (${locs.length})</div>
+      ${locs.map(l=>`
+        <div class="dir-item" onclick="selectLocation('${l.id}');setMode('map')">
+          <div class="dir-icon" style="background:${CAT_COLORS[l.cat]||'#666'}22">${l.emoji}</div>
+          <div>
+            <div class="dir-item-name">${l.name}</div>
+            <div class="dir-item-meta">Zone ${l.zone} · ${l.cat}${l.walk?' · 🚶 '+l.walk:''}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ─── WATER PANEL ─────────────────────────────────────────────────────────────
+function renderWaterPanel(){
+  const body = document.getElementById('water-body');
+  body.innerHTML = `
+    <div class="water-alert">
+      <div class="wa-title">⚠ CRITICAL: Pipeline Failure Risk</div>
+      <div class="wa-desc">The Kosi pipeline loses significant volume before reaching upper Kasar Devi. One day's supply doesn't fill half the 50,000L community tank. Properties at higher elevation are most vulnerable. May–June are the worst months.</div>
+    </div>
+    <div class="water-alert" style="background:rgba(240,208,96,0.1);border-color:rgba(240,208,96,0.3);">
+      <div class="wa-title" style="color:var(--yellow);">⚠ HIGH: Infrastructure Quality Failure</div>
+      <div class="wa-desc">2 of 3 community water tanks near the Kasar Devi Temple failed due to incorrect concrete ratios (1-3-5/1-4-6 instead of 1-1-2 RCC) and no waterproofing. This represents both a past failure and a current vulnerability.</div>
+    </div>
+
+    <div class="water-network">
+      <div class="wn-title">Water Sources</div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(91,138,245,0.2)">🌊</div>
+        <div class="water-node-info">
+          <div class="water-node-name">Kosi Pipeline (Pumped Uphill)</div>
+          <div class="water-node-status" style="color:var(--red)">FAILING — loses volume before reaching ridge top</div>
+        </div>
+        <div class="water-node-conf conf-high">HIGH</div>
+      </div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(61,203,138,0.2)">☔</div>
+        <div class="water-node-info">
+          <div class="water-node-name">Van Allen Rainwater Harvesting (900,000L)</div>
+          <div class="water-node-status" style="color:var(--green)">OPERATIONAL — 200–300L/day yield</div>
+        </div>
+        <div class="water-node-conf conf-high">HIGH</div>
+      </div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(91,138,245,0.2)">💧</div>
+        <div class="water-node-info">
+          <div class="water-node-name">Naula (Traditional Step-Well Spring)</div>
+          <div class="water-node-status" style="color:var(--text3)">UNVERIFIED — field collection needed</div>
+        </div>
+        <div class="water-node-conf conf-low">LOW</div>
+      </div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(61,203,138,0.2)">💦</div>
+        <div class="water-node-info">
+          <div class="water-node-name">Shruth (Mountain Spring Seepage)</div>
+          <div class="water-node-status" style="color:var(--text3)">UNVERIFIED — seasonal, volume unknown</div>
+        </div>
+        <div class="water-node-conf conf-low">LOW</div>
+      </div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(224,82,82,0.2)">🚛</div>
+        <div class="water-node-info">
+          <div class="water-node-name">Tanker Supply (Unknown Operator)</div>
+          <div class="water-node-status" style="color:var(--yellow)">ACTIVE BACKUP — ₹1,200–1,300 per 2,000L</div>
+        </div>
+        <div class="water-node-conf conf-med">MED</div>
+      </div>
+    </div>
+
+    <div class="water-network">
+      <div class="wn-title">Infrastructure Assets</div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(224,82,82,0.2)">🗳</div>
+        <div class="water-node-info">
+          <div class="water-node-name">50,000L Community Tank (Temple Area)</div>
+          <div class="water-node-status" style="color:var(--red)">FAILING — 2 of 3 tanks structurally failed</div>
+        </div>
+        <div class="water-node-conf conf-high">HIGH</div>
+      </div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(61,203,138,0.2)">⚙</div>
+        <div class="water-node-info">
+          <div class="water-node-name">ILA Cafe Dishwasher System (10L/cycle)</div>
+          <div class="water-node-status" style="color:var(--green)">WORKING — Solved cafe water usage</div>
+        </div>
+        <div class="water-node-conf conf-high">HIGH</div>
+      </div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(91,138,245,0.2)">🔌</div>
+        <div class="water-node-info">
+          <div class="water-node-name">Illegal Double Pipeline Connections</div>
+          <div class="water-node-status" style="color:var(--yellow)">EXISTS — Rich properties bypass system</div>
+        </div>
+        <div class="water-node-conf conf-med">MED</div>
+      </div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(61,203,138,0.2)">🌀</div>
+        <div class="water-node-info">
+          <div class="water-node-name">Varka Condensation Tower (Proposed)</div>
+          <div class="water-node-status" style="color:var(--text3)">NOT BUILT — ₹1.5L/unit, 50 proposed, DM committed land</div>
+        </div>
+        <div class="water-node-conf conf-low">LOW</div>
+      </div>
+    </div>
+
+    <div class="water-network">
+      <div class="wn-title">Property Water Status</div>
+      <div class="water-props">
+        ${[
+          ['ILA Cafe','Kosi Pipeline','Tanker (first time)','HIGH'],
+          ['Van Allen Homestay','Rainwater Harvesting','Tanker','HIGH'],
+          ['Stars & Pines','Unknown','Unknown','PENDING'],
+          ['The Hosteller','Pipeline (assumed)','Unknown','PENDING'],
+          ['KMVN Guest House','Government connection','Unknown','PENDING'],
+          ['The Kumaon','Tank (leaking)','Tanker','MED'],
+          ['Vibestay','Unknown','Unknown','PENDING'],
+          ['goSTOPS','Pipeline (assumed)','Unknown','PENDING'],
+        ].map(([name,source,backup,conf])=>`
+          <div class="wp-row">
+            <span class="wp-name">${name}</span>
+            <span class="wp-source">${source}</span>
+            <span class="wp-conf" style="color:${conf==='HIGH'?'var(--green)':conf==='MED'?'var(--yellow)':'var(--text3)'}">${conf}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="water-network">
+      <div class="wn-title">Governance & Contacts</div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(155,125,232,0.2)">🏛</div>
+        <div class="water-node-info">
+          <div class="water-node-name">DM Almora — Anshul Singh IAS</div>
+          <div class="water-node-status" style="color:var(--text2)">Jal Sansthan oversight. Committed land for 50 Varka towers.</div>
+        </div>
+        <div class="water-node-conf conf-high">HIGH</div>
+      </div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(91,138,245,0.2)">🔧</div>
+        <div class="water-node-info">
+          <div class="water-node-name">Jal Sansthan Almora</div>
+          <div class="water-node-status" style="color:var(--text3)">Primary water authority. No direct field contact found.</div>
+        </div>
+        <div class="water-node-conf conf-med">MED</div>
+      </div>
+      <div class="water-node">
+        <div class="water-node-icon" style="background:rgba(155,125,232,0.2)">🏡</div>
+        <div class="water-node-info">
+          <div class="water-node-name">Gram Panchayat Kasar</div>
+          <div class="water-node-status" style="color:var(--text3)">Local spring maintenance. Key informant for system knowledge.</div>
+        </div>
+        <div class="water-node-conf conf-low">LOW</div>
+      </div>
+    </div>
+
+    <div class="water-network" style="background:rgba(61,203,138,0.05);border-color:rgba(61,203,138,0.2);">
+      <div class="wn-title" style="color:var(--green)">Expansion Roadmap</div>
+      <ol style="padding-left:20px;font-size:0.83rem;color:var(--text2);line-height:2;">
+        <li>Field verify all Unknown water sources across 19 properties</li>
+        <li>Map Naula and Shruth spring coordinates (GPS)</li>
+        <li>Interview Gram Panchayat head on spring maintenance schedule</li>
+        <li>Identify tanker operators serving each cluster</li>
+        <li>Document illegal double connections (structural understanding, not punitive)</li>
+        <li>Model Varka condensation tower placement at 50 proposed sites</li>
+        <li>Coordinate with Jal Sansthan on pipeline pressure data</li>
+        <li>Build dependency cluster map: which properties share sources</li>
+      </ol>
+    </div>`;
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+function setupSearch(){
+  const input = document.getElementById('search-input');
+  const results = document.getElementById('search-results');
+
+  input.addEventListener('input',()=>{
+    const q = input.value.trim().toLowerCase();
+    if(!q){results.style.display='none';return;}
+    const found = LOCATIONS.filter(l=>
+      l.name.toLowerCase().includes(q)||
+      l.cat.toLowerCase().includes(q)||
+      l.desc.toLowerCase().includes(q)||
+      ZONE_NAMES[l.zone].toLowerCase().includes(q)
+    ).slice(0,8);
+    if(!found.length){results.style.display='none';return;}
+    results.style.display='block';
+    results.innerHTML = found.map(l=>`
+      <div class="sr-item" onclick="pickSearch('${l.id}')">
+        <span class="sr-icon">${l.emoji}</span>
+        <div>
+          <div class="sr-name">${l.name}</div>
+          <div class="sr-meta">Zone ${l.zone} · ${l.cat}</div>
+        </div>
+      </div>`).join('');
+  });
+
+  document.addEventListener('click',e=>{
+    if(!results.contains(e.target)&&e.target!==input) results.style.display='none';
+  });
+}
+
+function pickSearch(id){
+  document.getElementById('search-results').style.display='none';
+  document.getElementById('search-input').value='';
+  setMode('map');
+  selectLocation(id);
+}
+
+// ─── LEGEND ──────────────────────────────────────────────────────────────────
+function renderLegend(){
+  const body = document.getElementById('legend-body');
+  const byCat = {};
+  LOCATIONS.forEach(l=>{if(!byCat[l.cat])byCat[l.cat]=0;byCat[l.cat]++;});
+  body.innerHTML = Object.entries(byCat).sort().map(([cat,count])=>`
+    <div class="legend-cat" data-cat="${cat}" onclick="filterByCategory('${cat}')">
+      <div class="lc-icon" style="background:${CAT_COLORS[cat]||'#666'}22;color:${CAT_COLORS[cat]||'#666'}">${getCatEmoji(cat)}</div>
+      <div class="lc-name">${cat}</div>
+      <div class="lc-count">${count}</div>
+    </div>`).join('');
+}
+
+function toggleLegend(){
+  legendOpen = !legendOpen;
+  document.getElementById('legend-panel').classList.toggle('open',legendOpen);
+}
+
+function toggleZoneLegend(){
+  zoneLegendOpen = !zoneLegendOpen;
+  document.getElementById('zone-legend').classList.toggle('open',zoneLegendOpen);
+}
+
+// ─── MAP CONTROLS ────────────────────────────────────────────────────────────
+let svgScale=1,svgTX=0,svgTY=0;
+function svgZoomIn(){svgScale=Math.min(3,svgScale*1.3);applySvgTransform();}
+function svgZoomOut(){svgScale=Math.max(0.5,svgScale/1.3);applySvgTransform();}
+function svgReset(){svgScale=1;svgTX=0;svgTY=0;applySvgTransform();}
+function applySvgTransform(){
+  document.getElementById('kasar-map-svg').style.transform=`translate(${svgTX}px,${svgTY}px) scale(${svgScale})`;
+  document.getElementById('kasar-map-svg').style.transformOrigin='center center';
+}
+
+// Drag
+let isDragging=false,dragStartX,dragStartY,dragStartTX,dragStartTY;
+document.getElementById('kasar-map-svg').addEventListener('mousedown',e=>{
+  isDragging=true;dragStartX=e.clientX;dragStartY=e.clientY;dragStartTX=svgTX;dragStartTY=svgTY;
+});
+document.addEventListener('mousemove',e=>{
+  if(!isDragging) return;
+  svgTX=dragStartTX+(e.clientX-dragStartX);svgTY=dragStartTY+(e.clientY-dragStartY);
+  applySvgTransform();
+});
+document.addEventListener('mouseup',()=>{isDragging=false;});
+
+document.getElementById('kasar-map-svg').addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(e.deltaY<0) svgZoomIn(); else svgZoomOut();
+},{passive:false});
+
+// ─── EXTERNAL MAPS ───────────────────────────────────────────────────────────
+function openGoogleMaps(type=''){
+  const lat=29.630,lng=79.648;
+  let url;
+  if(type==='satellite') url=`https://maps.google.com/?q=${lat},${lng}&t=k`;
+  else if(type==='terrain') url=`https://maps.google.com/?q=${lat},${lng}&t=p`;
+  else url=`https://maps.google.com/?q=Kasar+Devi+Temple+Almora+Uttarakhand&ll=${lat},${lng}&z=15`;
+  window.open(url,'_blank');
+}
+function openGoogleEarth(){
+  window.open(`https://earth.google.com/web/@29.630,79.648,2116a,3000d,35y,0h,45t,0r`,'_blank');
+}
+function setMapView(v){}
+
+// ─── ZONE REGION CLICK ───────────────────────────────────────────────────────
+document.querySelectorAll('.zone-region').forEach(r=>{
+  r.addEventListener('click',()=>{
+    const zone = r.dataset.zone;
+    filterByZone(zone);
+  });
+});
+
+// ─── ADD LOCATION MODAL ──────────────────────────────────────────────────────
+function openAddModal(){document.getElementById('add-modal').classList.add('open');}
+function closeAddModal(){
+  document.getElementById('add-modal').classList.remove('open');
+  document.getElementById('f-success').classList.remove('show');
+}
+function saveNewLocation(){
+  const name = document.getElementById('f-name').value.trim();
+  const cat  = document.getElementById('f-cat').value;
+  const zone = document.getElementById('f-zone').value;
+  if(!name||!cat||!zone){
+    document.getElementById('f-name').focus();
+    document.getElementById('f-name').style.borderColor='var(--red)';
+    setTimeout(()=>document.getElementById('f-name').style.borderColor='',1500);
+    return;
+  }
+  const newLoc = {
+    id: 'user-'+Date.now(),
+    name,cat,zone,
+    emoji: getCatEmoji(cat),
+    lat: parseFloat(document.getElementById('f-lat').value)||29.630,
+    lng: parseFloat(document.getElementById('f-lng').value)||79.648,
+    svgX: 500 + (Math.random()-0.5)*100,
+    svgY: 350 + (Math.random()-0.5)*80,
+    desc:  document.getElementById('f-desc').value,
+    notes: document.getElementById('f-notes').value,
+    walk:  document.getElementById('f-walk').value,
+    drive: document.getElementById('f-drive').value,
+    gmaps: document.getElementById('f-gmaps').value||`https://maps.google.com/?q=${document.getElementById('f-lat').value||29.630},${document.getElementById('f-lng').value||79.648}`,
+    nearby:[],facts:{}
+  };
+  LOCATIONS.push(newLoc);
+  renderMapPins();
+  renderSidebar();
+  renderLegend();
+  renderDirectoryPanel();
+  document.getElementById('pin-count').textContent = LOCATIONS.length;
+  document.getElementById('f-success').classList.add('show');
+  // Clear form
+  ['f-name','f-lat','f-lng','f-desc','f-notes','f-walk','f-drive','f-gmaps'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-cat').value='';
+  document.getElementById('f-zone').value='';
+  setTimeout(()=>{closeAddModal();setMode('map');selectLocation(newLoc.id);},1800);
+}
+
+// Close modal on backdrop click
+document.getElementById('add-modal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('add-modal')) closeAddModal();
+});
+
+// ─── RUN ─────────────────────────────────────────────────────────────────────
+init();
+
+// Live coordinates (mock from zone data)
+setInterval(()=>{
+  const t = Date.now()/1000;
+  const lat=(29.630+Math.sin(t*0.1)*0.001).toFixed(4);
+  const lng=(79.648+Math.cos(t*0.1)*0.001).toFixed(4);
+  document.getElementById('tb-coords').textContent=`${lat}°N · ${lng}°E · 2116m`;
+},5000);
+</script>
+</body>
+</html>

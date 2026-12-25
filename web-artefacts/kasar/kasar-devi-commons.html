@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasar Devi Commons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:  #F5F0E8;
+    --mist:   #E8EDE9;
+    --stone:  #C4B99A;
+    --forest: #2D4A3E;
+    --sky:    #7BA7BC;
+    --moss:   #6B7D52;
+    --clay:   #A96E4A;
+    --ink:    #1C1C1A;
+    --ink-60: rgba(28,28,26,0.6);
+    --ink-30: rgba(28,28,26,0.3);
+    --ink-10: rgba(28,28,26,0.08);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(245,240,232,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--ink-10);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: 0.08em;
+    color: var(--forest); text-decoration: none; font-weight: 500;
+  }
+  .nav-logo svg { width: 28px; height: 28px; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    font-size: 13px; font-weight: 500; color: var(--ink-60);
+    text-decoration: none; letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--forest); }
+  .nav-join {
+    font-size: 13px; font-weight: 600; color: var(--forest);
+    border: 1.5px solid var(--forest); border-radius: 32px;
+    padding: 8px 20px; text-decoration: none; letter-spacing: 0.02em;
+    transition: all 0.2s;
+  }
+  .nav-join:hover { background: var(--forest); color: var(--cream); }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 48px 80px;
+    background: var(--cream);
+    overflow: hidden;
+  }
+
+  /* SVG mountain landscape */
+  .hero-landscape {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 720px; }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.14em;
+    color: var(--moss); text-transform: uppercase; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block; width: 32px; height: 1px; background: var(--moss);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif; font-size: clamp(44px, 6vw, 80px);
+    line-height: 1.1; font-weight: 400; color: var(--ink);
+    margin-bottom: 24px; letter-spacing: -0.01em;
+  }
+  .hero h1 em { font-style: italic; color: var(--forest); }
+  .hero-sub {
+    font-size: 17px; color: var(--ink-60); max-width: 480px;
+    line-height: 1.7; margin-bottom: 40px; font-weight: 400;
+  }
+  .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--forest); color: var(--cream);
+    border: none; border-radius: 32px; padding: 14px 28px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    letter-spacing: 0.02em; text-decoration: none;
+    transition: all 0.2s; display: inline-block;
+  }
+  .btn-primary:hover { background: #1e3329; transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent; color: var(--ink);
+    border: 1.5px solid var(--ink-30); border-radius: 32px; padding: 14px 28px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    letter-spacing: 0.02em; text-decoration: none;
+    transition: all 0.2s; display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--forest); color: var(--forest); }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute; bottom: 32px; right: 48px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
+    color: var(--ink-30); text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 48px; background: var(--ink-30);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0%, 100% { transform: scaleY(1); opacity: 0.3; }
+    50% { transform: scaleY(0.4); opacity: 0.8; }
+  }
+
+  /* ─── TODAY PANEL ─── */
+  .today-panel {
+    position: fixed; right: 24px; top: 50%;
+    transform: translateY(-50%); z-index: 90;
+    background: rgba(245,240,232,0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--stone);
+    border-radius: 16px;
+    padding: 20px; width: 220px;
+    box-shadow: 0 8px 32px rgba(28,28,26,0.08);
+    transition: opacity 0.4s;
+  }
+  .today-panel.hidden { opacity: 0; pointer-events: none; }
+  .today-header {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--moss); margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--moss);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+  .today-item {
+    display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px;
+  }
+  .today-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+    background: var(--mist);
+  }
+  .today-text { font-size: 12px; line-height: 1.4; }
+  .today-label { color: var(--ink-60); font-size: 10px; font-family: 'DM Mono', monospace; }
+  .today-divider { height: 1px; background: var(--ink-10); margin: 12px 0; }
+  .today-weather {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink-60);
+  }
+
+  /* ─── CONTOUR DIVIDER ─── */
+  .contour-divider {
+    width: 100%; overflow: hidden; height: 80px;
+    display: flex; align-items: center;
+  }
+  .contour-divider svg { width: 100%; height: 100%; }
+
+  /* ─── CHAPTER LABELS ─── */
+  .chapter-label {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--stone); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chapter-label::before {
+    content: attr(data-num); color: var(--ink-30); font-size: 9px;
+  }
+
+  /* ─── SECTION: STORY ─── */
+  .section-story {
+    padding: 120px 48px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    align-items: center; max-width: 1200px; margin: 0 auto;
+  }
+  .story-text h2 {
+    font-size: clamp(28px, 3.5vw, 48px); font-weight: 600;
+    line-height: 1.2; margin-bottom: 24px; color: var(--ink);
+  }
+  .story-text p {
+    font-size: 16px; color: var(--ink-60); line-height: 1.8; margin-bottom: 16px;
+  }
+  .story-visual {
+    position: relative; border-radius: 24px; overflow: hidden;
+    background: var(--mist); aspect-ratio: 4/5;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .story-visual svg { width: 80%; height: 80%; opacity: 0.15; }
+  .story-visual-inner {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px; padding: 40px;
+  }
+  .stat-pill {
+    background: rgba(245,240,232,0.9); border: 1px solid var(--stone);
+    border-radius: 32px; padding: 10px 20px;
+    font-family: 'DM Mono', monospace; font-size: 12px; color: var(--forest);
+    letter-spacing: 0.04em;
+  }
+
+  /* ─── SECTION: LIVING TODAY ─── */
+  .section-today {
+    background: var(--forest);
+    padding: 80px 48px;
+    position: relative; overflow: hidden;
+  }
+  .section-today-inner { max-width: 1200px; margin: 0 auto; }
+  .section-today h2 {
+    font-size: clamp(24px, 3vw, 40px); font-weight: 600;
+    color: var(--cream); margin-bottom: 8px;
+  }
+  .section-today .subtitle {
+    font-size: 15px; color: rgba(245,240,232,0.6); margin-bottom: 48px;
+  }
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;
+  }
+  .field-card {
+    background: rgba(245,240,232,0.06);
+    border: 1px solid rgba(245,240,232,0.12);
+    border-radius: 16px; padding: 24px;
+    transition: all 0.25s; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .field-card:hover {
+    background: rgba(245,240,232,0.1);
+    transform: translateY(-2px);
+    border-color: rgba(245,240,232,0.2);
+  }
+  .card-type {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--sky); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-type-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--sky); }
+  .field-card h3 { font-size: 16px; font-weight: 600; color: var(--cream); margin-bottom: 8px; }
+  .field-card p { font-size: 13px; color: rgba(245,240,232,0.55); line-height: 1.6; }
+  .card-meta {
+    display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;
+  }
+  .card-tag {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.08em;
+    color: rgba(245,240,232,0.4); display: flex; align-items: center; gap: 4px;
+  }
+  .card-accent { /* colored left border */
+    position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 2px; border-radius: 2px;
+  }
+
+  /* ─── SECTION: MAP ─── */
+  .section-map {
+    padding: 120px 48px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .section-map-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 48px; flex-wrap: gap;
+  }
+  .map-container {
+    position: relative; border-radius: 24px; overflow: hidden;
+    border: 1px solid var(--stone); background: var(--mist);
+    aspect-ratio: 16/9; min-height: 480px;
+  }
+  .map-svg-area { width: 100%; height: 100%; }
+  .map-filter-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .filter-chip {
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.06em;
+    padding: 6px 14px; border-radius: 32px; border: 1px solid var(--stone);
+    background: transparent; color: var(--ink-60); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-chip:hover, .filter-chip.active {
+    background: var(--forest); color: var(--cream); border-color: var(--forest);
+  }
+
+  /* ─── SECTION: ATLAS ─── */
+  .section-atlas { padding: 120px 48px; background: var(--mist); }
+  .section-atlas-inner { max-width: 1200px; margin: 0 auto; }
+  .atlas-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+    border-radius: 20px; overflow: hidden; margin-top: 48px;
+  }
+  .atlas-cell {
+    background: var(--cream); padding: 32px;
+    border: 1px solid var(--stone);
+    transition: all 0.2s; cursor: pointer; position: relative;
+  }
+  .atlas-cell:hover { background: var(--forest); }
+  .atlas-cell:hover .atlas-cell-title { color: var(--cream); }
+  .atlas-cell:hover .atlas-cell-count { color: rgba(245,240,232,0.5); }
+  .atlas-cell:hover .atlas-cell-icon { opacity: 0.3; }
+  .atlas-cell-icon { font-size: 32px; margin-bottom: 16px; transition: opacity 0.2s; }
+  .atlas-cell-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; transition: color 0.2s; }
+  .atlas-cell-count {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--stone); transition: color 0.2s;
+  }
+
+  /* ─── SECTION: GAME ─── */
+  .section-game { padding: 120px 48px; max-width: 1200px; margin: 0 auto; }
+  .game-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .game-visual {
+    position: relative; aspect-ratio: 1; border-radius: 50%;
+    background: var(--mist); border: 1px solid var(--stone);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .game-steps { display: flex; flex-direction: column; gap: 24px; }
+  .game-step {
+    display: flex; gap: 20px; align-items: flex-start;
+    padding: 20px; border-radius: 16px;
+    border: 1px solid transparent; transition: all 0.2s; cursor: pointer;
+  }
+  .game-step:hover { border-color: var(--stone); background: var(--mist); }
+  .game-step-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1.5px solid var(--forest); display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0;
+    font-family: 'DM Mono', monospace; font-size: 12px; color: var(--forest);
+  }
+  .game-step h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .game-step p { font-size: 13px; color: var(--ink-60); line-height: 1.6; }
+
+  /* ─── SECTION: PROJECTS ─── */
+  .section-projects { padding: 80px 48px; background: var(--cream); }
+  .section-projects-inner { max-width: 1200px; margin: 0 auto; }
+  .projects-list { display: flex; flex-direction: column; gap: 2px; margin-top: 48px; }
+  .project-row {
+    display: grid; grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 24px; align-items: center;
+    padding: 24px 28px; border-radius: 12px;
+    border: 1px solid var(--stone);
+    background: var(--cream); transition: all 0.2s; cursor: pointer;
+    margin-bottom: 2px;
+  }
+  .project-row:hover { background: var(--mist); border-color: var(--forest); }
+  .project-name { font-weight: 600; font-size: 15px; }
+  .project-desc { font-size: 13px; color: var(--ink-60); margin-top: 2px; }
+  .project-status {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 32px;
+  }
+  .status-active { background: rgba(107,125,82,0.15); color: var(--moss); }
+  .status-planning { background: rgba(196,185,154,0.3); color: var(--ink-60); }
+  .project-bar {
+    height: 4px; border-radius: 4px; background: var(--mist);
+    position: relative; min-width: 80px;
+  }
+  .project-bar-fill {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    border-radius: 4px; background: var(--moss); transition: width 0.6s;
+  }
+  .project-contrib {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--stone);
+    white-space: nowrap;
+  }
+
+  /* ─── SECTION: COMMUNITY ─── */
+  .section-community { padding: 80px 48px; background: var(--mist); }
+  .section-community-inner { max-width: 1200px; margin: 0 auto; }
+  .contributor-row {
+    display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; margin-top: 48px;
+    scrollbar-width: none;
+  }
+  .contributor-row::-webkit-scrollbar { display: none; }
+  .contributor-card {
+    flex-shrink: 0; width: 200px; background: var(--cream);
+    border: 1px solid var(--stone); border-radius: 16px;
+    padding: 24px; text-align: center; transition: all 0.2s; cursor: pointer;
+  }
+  .contributor-card:hover { border-color: var(--forest); transform: translateY(-2px); }
+  .contrib-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--mist); margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; border: 2px solid var(--stone);
+  }
+  .contrib-name { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .contrib-role { font-size: 12px; color: var(--ink-60); margin-bottom: 8px; }
+  .contrib-tag {
+    font-family: 'DM Mono', monospace; font-size: 10px; color: var(--moss);
+    letter-spacing: 0.06em;
+  }
+
+  /* ─── SECTION: STORIES ─── */
+  .section-stories { padding: 120px 48px; max-width: 1200px; margin: 0 auto; }
+  .stories-grid {
+    display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-top: 48px;
+  }
+  .story-featured {
+    border-radius: 20px; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--stone); transition: all 0.25s;
+    background: var(--mist); display: flex; flex-direction: column;
+  }
+  .story-featured:hover { border-color: var(--forest); }
+  .story-img {
+    background: var(--forest); height: 280px; position: relative;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .story-img-label {
+    position: absolute; bottom: 16px; left: 16px;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: rgba(245,240,232,0.7);
+    background: rgba(28,28,26,0.4); padding: 4px 10px; border-radius: 32px;
+  }
+  .story-body { padding: 28px; flex: 1; }
+  .story-category {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--clay); margin-bottom: 12px;
+  }
+  .story-title { font-size: 20px; font-weight: 600; line-height: 1.3; margin-bottom: 12px; }
+  .story-excerpt { font-size: 14px; color: var(--ink-60); line-height: 1.7; }
+  .story-byline {
+    display: flex; align-items: center; gap: 10px; margin-top: 20px;
+    font-size: 12px; color: var(--ink-60);
+  }
+  .byline-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--stone); }
+  .stories-side { display: flex; flex-direction: column; gap: 16px; }
+  .story-mini {
+    background: var(--cream); border: 1px solid var(--stone); border-radius: 14px;
+    padding: 20px; cursor: pointer; transition: all 0.2s;
+  }
+  .story-mini:hover { border-color: var(--forest); background: var(--mist); }
+  .story-mini .story-title { font-size: 14px; }
+  .story-mini .story-excerpt { font-size: 12px; }
+
+  /* ─── SECTION: CONTRIBUTE ─── */
+  .section-contribute {
+    padding: 120px 48px;
+    background: var(--forest); position: relative; overflow: hidden;
+  }
+  .section-contribute-inner { max-width: 1200px; margin: 0 auto; }
+  .section-contribute h2 {
+    font-size: clamp(32px, 4vw, 56px); font-weight: 600;
+    color: var(--cream); margin-bottom: 16px; line-height: 1.2;
+  }
+  .section-contribute .subtitle { font-size: 17px; color: rgba(245,240,232,0.55); margin-bottom: 64px; }
+  .contribute-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+  }
+  .contribute-cell {
+    background: rgba(245,240,232,0.05); border: 1px solid rgba(245,240,232,0.08);
+    padding: 32px 24px; cursor: pointer; transition: all 0.2s;
+    border-radius: 4px;
+  }
+  .contribute-cell:hover { background: rgba(245,240,232,0.1); }
+  .contribute-icon { font-size: 28px; margin-bottom: 16px; }
+  .contribute-cell h4 { font-size: 15px; font-weight: 600; color: var(--cream); margin-bottom: 6px; }
+  .contribute-cell p { font-size: 12px; color: rgba(245,240,232,0.45); line-height: 1.6; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--ink); padding: 80px 48px 40px;
+    position: relative; overflow: hidden;
+  }
+  .footer-inner { max-width: 1200px; margin: 0 auto; }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px; margin-bottom: 64px;
+  }
+  .footer-brand { }
+  .footer-brand p { font-size: 14px; color: rgba(245,240,232,0.45); margin-top: 16px; line-height: 1.7; }
+  .footer-logo {
+    font-family: 'DM Mono', monospace; font-size: 14px; color: var(--cream);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .footer-col h5 {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: rgba(245,240,232,0.3); margin-bottom: 16px;
+  }
+  .footer-col a {
+    display: block; font-size: 14px; color: rgba(245,240,232,0.6);
+    text-decoration: none; margin-bottom: 10px; transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--cream); }
+  .footer-bottom {
+    border-top: 1px solid rgba(245,240,232,0.08);
+    padding-top: 32px; display: flex; justify-content: space-between;
+    align-items: center;
+  }
+  .footer-coords {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: rgba(245,240,232,0.25); letter-spacing: 0.08em;
+  }
+  .footer-copy { font-size: 12px; color: rgba(245,240,232,0.25); }
+  .footer-horizon {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    width: 100%; pointer-events: none; opacity: 0.06;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes birdFly {
+    0% { transform: translateX(-60px) translateY(0); opacity: 0; }
+    5% { opacity: 1; }
+    95% { opacity: 1; }
+    100% { transform: translateX(calc(100vw + 60px)) translateY(-40px); opacity: 0; }
+  }
+  .bird-svg {
+    position: fixed; top: 25%; left: 0; z-index: 50;
+    pointer-events: none;
+    animation: birdFly 18s ease-in-out 4s forwards;
+  }
+  @keyframes contourDraw {
+    from { stroke-dashoffset: 2400; }
+    to { stroke-dashoffset: 0; }
+  }
+  .contour-path {
+    stroke-dasharray: 2400;
+    stroke-dashoffset: 2400;
+    animation: contourDraw 4s ease-out 0.5s forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { opacity: 0; animation: fadeUp 0.8s ease-out forwards; }
+  .fade-up-1 { animation-delay: 0.6s; }
+  .fade-up-2 { animation-delay: 0.8s; }
+  .fade-up-3 { animation-delay: 1.0s; }
+  .fade-up-4 { animation-delay: 1.2s; }
+
+  @keyframes mistDrift {
+    0%, 100% { transform: translateX(0) translateY(0); opacity: 0.4; }
+    33% { transform: translateX(20px) translateY(-8px); opacity: 0.6; }
+    66% { transform: translateX(-10px) translateY(4px); opacity: 0.3; }
+  }
+  .mist-layer { animation: mistDrift 12s ease-in-out infinite; }
+  .mist-layer-2 { animation: mistDrift 16s ease-in-out 4s infinite; }
+
+  /* ─── SECTION HEADERS ─── */
+  .section-header { margin-bottom: 0; }
+  .section-header h2 {
+    font-size: clamp(28px, 3.5vw, 48px); font-weight: 600;
+    line-height: 1.2; color: var(--ink);
+  }
+  .section-header.light h2 { color: var(--cream); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 0 24px 64px; }
+    .section-story { grid-template-columns: 1fr; gap: 40px; padding: 80px 24px; }
+    .section-today { padding: 64px 24px; }
+    .section-map { padding: 80px 24px; }
+    .section-atlas { padding: 80px 24px; }
+    .atlas-grid { grid-template-columns: repeat(2, 1fr); }
+    .section-game { padding: 80px 24px; }
+    .game-layout { grid-template-columns: 1fr; }
+    .game-visual { display: none; }
+    .section-projects { padding: 80px 24px; }
+    .project-row { grid-template-columns: 1fr; }
+    .section-community { padding: 80px 24px; }
+    .section-stories { padding: 80px 24px; }
+    .stories-grid { grid-template-columns: 1fr; }
+    .section-contribute { padding: 80px 24px; }
+    .contribute-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .today-panel { display: none; }
+    .scroll-indicator { display: none; }
+    footer { padding: 64px 24px 32px; }
+  }
+  @media (max-width: 560px) {
+    .atlas-grid { grid-template-columns: 1fr; }
+    .contribute-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Flying bird -->
+<svg class="bird-svg" width="48" height="24" viewBox="0 0 48 24" fill="none">
+  <path d="M24 12 C18 6, 8 4, 0 8 C8 6, 16 10, 24 12 C32 10, 40 6, 48 8 C40 4, 30 6, 24 12Z" fill="#2D4A3E" opacity="0.6"/>
+</svg>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a class="nav-logo" href="#">
+    <svg viewBox="0 0 28 28" fill="none">
+      <!-- Stylized hill myna / native bird -->
+      <ellipse cx="14" cy="16" rx="7" ry="5" fill="#2D4A3E" opacity="0.15"/>
+      <path d="M8 15 C8 10, 11 7, 14 7 C17 7, 19 9, 20 12 L22 10 C20 7, 17 4, 14 4 C10 4, 6 8, 6 14 C6 18, 8 21, 12 22 L8 20 C7 18, 6 17, 6 15Z" fill="#2D4A3E"/>
+      <path d="M14 7 C17 7, 19 9, 20 12 L24 8 C22 5, 18 3, 14 4Z" fill="#7BA7BC"/>
+      <circle cx="19" cy="9" r="1.5" fill="#1C1C1A"/>
+      <path d="M6 15 C4 16, 2 17, 0 16" stroke="#2D4A3E" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Kasar Devi Commons
+  </a>
+  <div class="nav-links">
+    <a href="#">Explore</a>
+    <a href="#">Atlas</a>
+    <a href="#">Play</a>
+    <a href="#">Projects</a>
+    <a href="#">Community</a>
+    <a href="#">Stories</a>
+    <a href="#">About</a>
+  </div>
+  <a href="#" class="nav-join">Join the Commons</a>
+</nav>
+
+<!-- TODAY PANEL -->
+<div class="today-panel" id="today-panel">
+  <div class="today-header">
+    Today in the Commons
+    <div class="live-dot"></div>
+  </div>
+  <div class="today-item">
+    <div class="today-icon">🌿</div>
+    <div>
+      <div class="today-text">Trail restoration — Binsar road</div>
+      <div class="today-label">3 volunteers active</div>
+    </div>
+  </div>
+  <div class="today-item">
+    <div class="today-icon">🦜</div>
+    <div>
+      <div class="today-text">Himalayan Bulbul logged</div>
+      <div class="today-label">by Priya R. · 2h ago</div>
+    </div>
+  </div>
+  <div class="today-item">
+    <div class="today-icon">📋</div>
+    <div>
+      <div class="today-text">Waste mapping workshop</div>
+      <div class="today-label">Tomorrow · 9am · Kasar school</div>
+    </div>
+  </div>
+  <div class="today-divider"></div>
+  <div class="today-weather">
+    <span>☀️</span>
+    <span>18°C · Kasar Devi · Clear</span>
+  </div>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero" id="hero">
+  <!-- Animated SVG landscape -->
+  <svg class="hero-landscape" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+    <!-- Sky gradient -->
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E8EDE9"/>
+        <stop offset="100%" stop-color="#F5F0E8"/>
+      </linearGradient>
+      <linearGradient id="mountainGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2D4A3E" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#2D4A3E" stop-opacity="0.04"/>
+      </linearGradient>
+      <linearGradient id="mistGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#E8EDE9" stop-opacity="0"/>
+        <stop offset="30%" stop-color="#E8EDE9" stop-opacity="0.7"/>
+        <stop offset="70%" stop-color="#E8EDE9" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#E8EDE9" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#skyGrad)"/>
+    <!-- Far mountains -->
+    <path d="M0 520 L180 340 L320 420 L440 300 L560 380 L680 260 L800 350 L920 220 L1040 310 L1160 240 L1280 330 L1440 200 L1440 900 L0 900Z" fill="url(#mountainGrad)"/>
+    <!-- Near hills -->
+    <path d="M0 640 L200 520 L380 580 L520 500 L660 560 L800 480 L940 540 L1080 460 L1200 520 L1440 420 L1440 900 L0 900Z" fill="#2D4A3E" opacity="0.07"/>
+    <!-- Foreground ridge -->
+    <path d="M0 760 L300 680 L600 720 L900 660 L1200 700 L1440 640 L1440 900 L0 900Z" fill="#2D4A3E" opacity="0.05"/>
+
+    <!-- Animated topographic contour lines -->
+    <g opacity="0.18" stroke="#2D4A3E" stroke-width="1" fill="none">
+      <path class="contour-path" d="M-50 650 C200 620, 400 660, 600 630 C800 600, 1000 640, 1200 610 C1320 595, 1400 600, 1490 590"/>
+      <path class="contour-path" style="animation-delay:0.8s" d="M-50 700 C150 675, 350 710, 550 680 C750 650, 950 690, 1150 665 C1300 648, 1390 652, 1490 645"/>
+      <path class="contour-path" style="animation-delay:1.2s" d="M-50 740 C120 720, 320 750, 520 725 C720 700, 920 735, 1120 715 C1280 700, 1380 704, 1490 698"/>
+      <path class="contour-path" style="animation-delay:1.6s" d="M-50 770 C100 755, 300 778, 500 758 C700 738, 900 768, 1100 750 C1260 736, 1370 740, 1490 735"/>
+    </g>
+
+    <!-- Mist layers -->
+    <ellipse class="mist-layer" cx="600" cy="540" rx="400" ry="60" fill="url(#mistGrad)" opacity="0.5"/>
+    <ellipse class="mist-layer-2" cx="1000" cy="580" rx="350" ry="50" fill="url(#mistGrad)" opacity="0.35"/>
+
+    <!-- Pine tree silhouettes -->
+    <g fill="#2D4A3E" opacity="0.08">
+      <polygon points="1300,700 1310,740 1290,740"/>
+      <polygon points="1295,685 1310,740 1280,740"/>
+      <polygon points="1320,720 1332,760 1308,760"/>
+      <polygon points="1315,705 1332,760 1298,760"/>
+      <polygon points="80,720 92,760 68,760"/>
+      <polygon points="75,705 92,760 58,760"/>
+      <polygon points="100,730 110,760 90,760"/>
+    </g>
+  </svg>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow fade-up fade-up-1">Kasar Devi · Uttarakhand · 2100m</div>
+    <h1 class="fade-up fade-up-2">
+      A living commons<br>for <em>Kasar Devi.</em>
+    </h1>
+    <p class="hero-sub fade-up fade-up-3">
+      Not a destination to visit. A place people actively care for.<br>
+      Join researchers, artists, volunteers, and residents building something that lasts.
+    </p>
+    <div class="hero-actions fade-up fade-up-4">
+      <a href="#" class="btn-primary">Explore the Commons</a>
+      <a href="#" class="btn-ghost">How to participate →</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- CONTOUR TRANSITION -->
+<div class="contour-divider">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+    <path d="M0 40 C240 20, 480 60, 720 40 C960 20, 1200 60, 1440 40" stroke="#C4B99A" stroke-width="1" fill="none" opacity="0.5"/>
+    <path d="M0 50 C240 70, 480 30, 720 50 C960 70, 1200 30, 1440 50" stroke="#C4B99A" stroke-width="0.5" fill="none" opacity="0.3"/>
+  </svg>
+</div>
+
+<!-- ─── CHAPTER 1: THE MOUNTAIN ─── -->
+<section style="padding: 120px 48px 0; max-width: 1200px; margin: 0 auto;">
+  <div class="chapter-label" data-num="01">The Place</div>
+  <div class="section-story" style="padding: 0; grid-template-columns: 1fr 1fr; display: grid; gap: 80px; align-items: center; padding-top: 40px;">
+    <div class="story-text">
+      <h2>A ridge that has drawn seekers for centuries.</h2>
+      <p>Kasar Devi sits at 2100 metres, above the town of Almora in Kumaon. It is home to a Shiva temple that has stood for over a millennium. In the twentieth century it became a gathering point for artists, writers, and thinkers from across the world.</p>
+      <p>Today it is home to a small, permanent community — farmers, shopkeepers, artists, researchers — living alongside an increasing flow of visitors. The landscape is extraordinary and under quiet pressure.</p>
+      <p style="color: var(--forest); font-weight: 500; font-style: italic;">The Commons exists to strengthen what is already here.</p>
+    </div>
+    <div class="story-visual">
+      <!-- Illustrated map visual -->
+      <svg width="100%" height="100%" viewBox="0 0 400 480" fill="none" style="position:absolute;inset:0">
+        <!-- Topographic illustration -->
+        <circle cx="200" cy="200" r="160" stroke="#C4B99A" stroke-width="1" fill="none" opacity="0.4"/>
+        <circle cx="200" cy="200" r="130" stroke="#C4B99A" stroke-width="1" fill="none" opacity="0.35"/>
+        <circle cx="200" cy="200" r="100" stroke="#2D4A3E" stroke-width="1" fill="none" opacity="0.2"/>
+        <circle cx="200" cy="200" r="70" stroke="#2D4A3E" stroke-width="1.5" fill="none" opacity="0.25"/>
+        <circle cx="200" cy="200" r="40" stroke="#2D4A3E" stroke-width="2" fill="none" opacity="0.3"/>
+        <!-- Summit -->
+        <circle cx="200" cy="200" r="8" fill="#2D4A3E" opacity="0.4"/>
+        <!-- Paths -->
+        <path d="M200 200 L260 300 L320 340" stroke="#2D4A3E" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.35"/>
+        <path d="M200 200 L140 290 L80 320" stroke="#2D4A3E" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.35"/>
+        <path d="M200 200 L220 120 L260 80" stroke="#2D4A3E" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.35"/>
+        <!-- Location markers -->
+        <circle cx="260" cy="300" r="5" fill="#7BA7BC" opacity="0.8"/>
+        <circle cx="140" cy="290" r="5" fill="#6B7D52" opacity="0.8"/>
+        <circle cx="220" cy="120" r="5" fill="#A96E4A" opacity="0.8"/>
+        <!-- Labels -->
+        <text x="270" y="300" font-family="DM Mono" font-size="9" fill="#1C1C1A" opacity="0.5">Almora</text>
+        <text x="90" y="288" font-family="DM Mono" font-size="9" fill="#1C1C1A" opacity="0.5">Temple</text>
+        <text x="230" y="118" font-family="DM Mono" font-size="9" fill="#1C1C1A" opacity="0.5">Crank's Ridge</text>
+        <text x="175" y="196" font-family="DM Mono" font-size="10" fill="#2D4A3E" opacity="0.8" font-weight="500">Kasar Devi</text>
+        <text x="182" y="208" font-family="DM Mono" font-size="8" fill="#2D4A3E" opacity="0.4">2100m</text>
+      </svg>
+      <!-- Floating stat pills -->
+      <div style="position:absolute; top:32px; right:24px;">
+        <div class="stat-pill">29°27'N · 79°37'E</div>
+      </div>
+      <div style="position:absolute; bottom:40px; left:24px;">
+        <div class="stat-pill">Est. community · 2024</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CHAPTER 2: LIVING TODAY ─── -->
+<div class="contour-divider" style="margin-top:80px">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+    <path d="M0 60 C360 20, 720 70, 1080 30 C1260 10, 1380 50, 1440 40" stroke="#C4B99A" stroke-width="0.8" fill="none" opacity="0.4"/>
+  </svg>
+</div>
+
+<section class="section-today" id="today">
+  <div class="section-today-inner">
+    <div class="chapter-label" data-num="02" style="color:rgba(196,185,154,0.5)">Living Today</div>
+    <h2>What is happening right now.</h2>
+    <p class="subtitle">The Commons is active. Join something already in motion.</p>
+    <div class="cards-grid">
+      <!-- Cards -->
+      <div class="field-card">
+        <div class="card-accent" style="background:var(--moss)"></div>
+        <div class="card-type"><div class="card-type-dot"></div>Volunteer Opportunity</div>
+        <h3>Trail restoration — Binsar road</h3>
+        <p>Help clear monsoon debris from the 4km stretch between Kasar and Katarmal. Tools provided.</p>
+        <div class="card-meta">
+          <span class="card-tag">📍 Kasar Devi</span>
+          <span class="card-tag">⏱ 3h commitment</span>
+          <span class="card-tag">👤 3 joined</span>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="card-accent" style="background:var(--sky)"></div>
+        <div class="card-type"><div class="card-type-dot" style="background:var(--sky)"></div>Workshop</div>
+        <h3>Waste mapping with local schools</h3>
+        <p>Students and volunteers walk the village mapping waste sources. Data goes into the commons openly.</p>
+        <div class="card-meta">
+          <span class="card-tag">📅 Tomorrow · 9am</span>
+          <span class="card-tag">🏫 Kasar School</span>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="card-accent" style="background:var(--clay)"></div>
+        <div class="card-type"><div class="card-type-dot" style="background:var(--clay)"></div>Community Gathering</div>
+        <h3>Monsoon harvest festival</h3>
+        <p>Local farmers, shopkeepers, and visitors. Shared meal, music, and a short presentation on the water atlas.</p>
+        <div class="card-meta">
+          <span class="card-tag">📅 Sunday · 4pm</span>
+          <span class="card-tag">🌿 Village square</span>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="card-accent" style="background:var(--sky)"></div>
+        <div class="card-type"><div class="card-type-dot" style="background:var(--sky)"></div>Explorer Challenge</div>
+        <h3>Monsoon bird survey</h3>
+        <p>Document migrating species along the Crank's Ridge trail. Every sighting added to the Atlas automatically.</p>
+        <div class="card-meta">
+          <span class="card-tag">🦜 11 species logged</span>
+          <span class="card-tag">Ongoing</span>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="card-accent" style="background:var(--moss)"></div>
+        <div class="card-type"><div class="card-type-dot"></div>Project Update</div>
+        <h3>Water intelligence — spring monitoring</h3>
+        <p>Three new sensor nodes installed above Kasar village. Live data now flowing into the water atlas.</p>
+        <div class="card-meta">
+          <span class="card-tag">💧 3 nodes active</span>
+          <span class="card-tag">Open data</span>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="card-accent" style="background:var(--stone)"></div>
+        <div class="card-type"><div class="card-type-dot" style="background:var(--stone)"></div>Forest Walk</div>
+        <h3>Dawn walk · Crank's Ridge</h3>
+        <p>An easy 90-minute morning walk led by a local naturalist. Bring a notebook and wear quiet shoes.</p>
+        <div class="card-meta">
+          <span class="card-tag">🌅 Saturday · 5:30am</span>
+          <span class="card-tag">👤 12 spots left</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CHAPTER 3: EXPLORE MAP ─── -->
+<section class="section-map" id="explore">
+  <div class="chapter-label" data-num="03">Explore Kasar</div>
+  <div class="section-map-header">
+    <div class="section-header">
+      <h2>Every place has a story.</h2>
+    </div>
+    <a href="#" class="btn-ghost" style="white-space:nowrap">Open full map →</a>
+  </div>
+  <div class="map-filter-bar">
+    <button class="filter-chip active">All</button>
+    <button class="filter-chip">🦜 Birds</button>
+    <button class="filter-chip">🌿 Plants</button>
+    <button class="filter-chip">🛤 Trails</button>
+    <button class="filter-chip">🛕 Temples</button>
+    <button class="filter-chip">☕ Cafés</button>
+    <button class="filter-chip">🎨 Artists</button>
+    <button class="filter-chip">👁 Viewpoints</button>
+    <button class="filter-chip">📖 History</button>
+  </div>
+  <div class="map-container">
+    <svg class="map-svg-area" viewBox="0 0 1200 600" fill="none">
+      <defs>
+        <linearGradient id="mapBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#E8EDE9"/>
+          <stop offset="100%" stop-color="#F5F0E8"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="600" fill="url(#mapBg)"/>
+
+      <!-- Topographic contour lines -->
+      <g stroke="#C4B99A" stroke-width="0.8" fill="none" opacity="0.5">
+        <path d="M0 400 C200 370, 400 410, 600 380 C800 350, 1000 390, 1200 360"/>
+        <path d="M0 440 C200 415, 400 448, 600 420 C800 392, 1000 428, 1200 400"/>
+        <path d="M0 475 C200 455, 400 480, 600 458 C800 436, 1000 462, 1200 440"/>
+        <path d="M100 300 C300 270, 500 310, 700 280 C900 250, 1100 285, 1200 270"/>
+        <path d="M0 350 C200 325, 400 355, 600 330 C800 305, 1000 340, 1200 318"/>
+      </g>
+
+      <!-- Trails -->
+      <g stroke="#2D4A3E" stroke-width="2" stroke-dasharray="6 5" opacity="0.25" fill="none">
+        <path d="M150 480 C200 420, 280 380, 350 320 C420 260, 500 230, 580 200"/>
+        <path d="M350 320 C450 310, 550 320, 650 300 C750 280, 850 290, 950 260"/>
+        <path d="M580 200 C640 230, 700 260, 780 280"/>
+      </g>
+
+      <!-- Roads -->
+      <g stroke="#C4B99A" stroke-width="2.5" opacity="0.6" fill="none">
+        <path d="M0 500 C300 490, 600 480, 900 470 C1050 465, 1150 460, 1200 455"/>
+        <path d="M580 200 C590 300, 595 400, 600 480"/>
+      </g>
+
+      <!-- Forest areas -->
+      <ellipse cx="750" cy="220" rx="180" ry="100" fill="#2D4A3E" opacity="0.06"/>
+      <ellipse cx="250" cy="350" rx="120" ry="80" fill="#2D4A3E" opacity="0.05"/>
+
+      <!-- Location pins with labels -->
+      <!-- Kasar Devi Temple -->
+      <g transform="translate(580,195)" style="cursor:pointer">
+        <circle r="10" fill="#A96E4A" opacity="0.9"/>
+        <circle r="6" fill="#F5F0E8"/>
+        <circle r="3" fill="#A96E4A"/>
+        <rect x="-40" y="-36" width="80" height="22" rx="4" fill="#1C1C1A" opacity="0.75"/>
+        <text x="0" y="-21" font-family="DM Mono" font-size="9" fill="#F5F0E8" text-anchor="middle">Kasar Devi Temple</text>
+      </g>
+      <!-- Crank's Ridge -->
+      <g transform="translate(350,315)" style="cursor:pointer">
+        <circle r="8" fill="#2D4A3E" opacity="0.9"/>
+        <circle r="4" fill="#F5F0E8"/>
+        <rect x="-38" y="-32" width="76" height="20" rx="4" fill="#1C1C1A" opacity="0.75"/>
+        <text x="0" y="-19" font-family="DM Mono" font-size="9" fill="#F5F0E8" text-anchor="middle">Crank's Ridge</text>
+      </g>
+      <!-- Almora -->
+      <g transform="translate(950,255)" style="cursor:pointer">
+        <circle r="8" fill="#7BA7BC" opacity="0.9"/>
+        <circle r="4" fill="#F5F0E8"/>
+        <rect x="-28" y="-30" width="56" height="20" rx="4" fill="#1C1C1A" opacity="0.75"/>
+        <text x="0" y="-17" font-family="DM Mono" font-size="9" fill="#F5F0E8" text-anchor="middle">Almora</text>
+      </g>
+      <!-- Katarmal -->
+      <g transform="translate(780,275)" style="cursor:pointer">
+        <circle r="7" fill="#6B7D52" opacity="0.9"/>
+        <circle r="3.5" fill="#F5F0E8"/>
+        <rect x="-32" y="-30" width="64" height="20" rx="4" fill="#1C1C1A" opacity="0.75"/>
+        <text x="0" y="-17" font-family="DM Mono" font-size="9" fill="#F5F0E8" text-anchor="middle">Katarmal Sun</text>
+      </g>
+      <!-- Simtola -->
+      <g transform="translate(200,390)" style="cursor:pointer">
+        <circle r="7" fill="#6B7D52" opacity="0.9"/>
+        <circle r="3.5" fill="#F5F0E8"/>
+        <rect x="-28" y="-30" width="56" height="20" rx="4" fill="#1C1C1A" opacity="0.75"/>
+        <text x="0" y="-17" font-family="DM Mono" font-size="9" fill="#F5F0E8" text-anchor="middle">Simtola</text>
+      </g>
+
+      <!-- Scale -->
+      <g transform="translate(40,560)">
+        <line x1="0" y1="0" x2="60" y2="0" stroke="#C4B99A" stroke-width="1.5"/>
+        <line x1="0" y1="-4" x2="0" y2="4" stroke="#C4B99A" stroke-width="1.5"/>
+        <line x1="60" y1="-4" x2="60" y2="4" stroke="#C4B99A" stroke-width="1.5"/>
+        <text x="30" y="-8" font-family="DM Mono" font-size="9" fill="#C4B99A" text-anchor="middle">2 km</text>
+      </g>
+
+      <!-- Compass -->
+      <g transform="translate(1140,50)">
+        <circle r="24" stroke="#C4B99A" stroke-width="1" fill="rgba(245,240,232,0.8)"/>
+        <text x="0" y="-10" font-family="DM Mono" font-size="11" fill="#2D4A3E" text-anchor="middle" font-weight="500">N</text>
+        <path d="M0,-8 L3,6 L0,3 L-3,6 Z" fill="#2D4A3E" opacity="0.6"/>
+      </g>
+
+      <!-- Illustrated note -->
+      <g transform="translate(60,30)">
+        <rect width="180" height="60" rx="8" fill="rgba(245,240,232,0.9)" stroke="#C4B99A" stroke-width="1"/>
+        <text x="12" y="20" font-family="DM Mono" font-size="9" fill="#6B7D52">ATLAS ENTRIES</text>
+        <text x="12" y="36" font-family="Inter" font-size="13" fill="#1C1C1A" font-weight="600">48 places mapped</text>
+        <text x="12" y="50" font-family="DM Mono" font-size="9" fill="#C4B99A">Last updated: today</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ─── CHAPTER 4: ATLAS ─── -->
+<section class="section-atlas" id="atlas">
+  <div class="section-atlas-inner">
+    <div class="chapter-label" data-num="04">Knowledge Atlas</div>
+    <div class="section-header">
+      <h2>Everything worth knowing, open to everyone.</h2>
+    </div>
+    <p style="margin-top:12px; font-size:16px; color:var(--ink-60); max-width:520px; line-height:1.7">
+      The Atlas is a living knowledge base built by residents, researchers, birdwatchers, and visitors. Every entry is linked, sourced, and open.
+    </p>
+    <div class="atlas-grid">
+      <div class="atlas-cell">
+        <div class="atlas-cell-icon">🦜</div>
+        <div class="atlas-cell-title">Birds</div>
+        <div class="atlas-cell-count">124 species documented</div>
+      </div>
+      <div class="atlas-cell">
+        <div class="atlas-cell-icon">🌿</div>
+        <div class="atlas-cell-title">Plants & Trees</div>
+        <div class="atlas-cell-count">86 species logged</div>
+      </div>
+      <div class="atlas-cell">
+        <div class="atlas-cell-icon">🛤</div>
+        <div class="atlas-cell-title">Trails</div>
+        <div class="atlas-cell-count">18 routes mapped</div>
+      </div>
+      <div class="atlas-cell">
+        <div class="atlas-cell-icon">📖</div>
+        <div class="atlas-cell-title">History & Oral Records</div>
+        <div class="atlas-cell-count">34 entries · 12 audio</div>
+      </div>
+      <div class="atlas-cell">
+        <div class="atlas-cell-icon">🏛</div>
+        <div class="atlas-cell-title">Architecture</div>
+        <div class="atlas-cell-count">22 structures documented</div>
+      </div>
+      <div class="atlas-cell">
+        <div class="atlas-cell-icon">💧</div>
+        <div class="atlas-cell-title">Water Systems</div>
+        <div class="atlas-cell-count">9 springs · 3 naulas</div>
+      </div>
+    </div>
+    <div style="margin-top:24px; text-align:center;">
+      <a href="#" class="btn-primary" style="background:var(--forest)">Explore the Atlas →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CHAPTER 5: GAME / EXPLORER ─── -->
+<section class="section-game" id="play">
+  <div class="chapter-label" data-num="05">Explorer · The Game</div>
+  <div class="game-layout">
+    <div>
+      <div class="section-header" style="margin-bottom:24px">
+        <h2>Walk the ridge. Earn knowledge. Leave something behind.</h2>
+      </div>
+      <p style="font-size:16px; color:var(--ink-60); line-height:1.8; margin-bottom:40px">
+        Explorer is a real-world game that lives in the landscape. You walk trails, scan markers, document species, join cleanup drives, and unlock the layers of Kasar Devi that most visitors never discover.
+      </p>
+      <div class="game-steps">
+        <div class="game-step">
+          <div class="game-step-num">01</div>
+          <div>
+            <h4>Walk the trails</h4>
+            <p>Follow marked routes through forests, ridgelines, and villages. Each location holds a story.</p>
+          </div>
+        </div>
+        <div class="game-step">
+          <div class="game-step-num">02</div>
+          <div>
+            <h4>Scan & discover</h4>
+            <p>QR checkpoints at key locations reveal history, ecology, and community knowledge.</p>
+          </div>
+        </div>
+        <div class="game-step">
+          <div class="game-step-num">03</div>
+          <div>
+            <h4>Document & contribute</h4>
+            <p>Log birds, plants, and observations. Your data goes directly into the Atlas.</p>
+          </div>
+        </div>
+        <div class="game-step">
+          <div class="game-step-num">04</div>
+          <div>
+            <h4>Join missions</h4>
+            <p>Seasonal challenges, cleanup drives, and community events with real-world impact.</p>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:32px">
+        <a href="#" class="btn-primary">Learn how to play →</a>
+      </div>
+    </div>
+    <div class="game-visual">
+      <!-- Circular illustrated game map -->
+      <svg width="100%" height="100%" viewBox="0 0 400 400" fill="none">
+        <circle cx="200" cy="200" r="190" stroke="#C4B99A" stroke-width="1" fill="#F5F0E8"/>
+        <!-- Terrain rings -->
+        <circle cx="200" cy="200" r="160" stroke="#C4B99A" stroke-width="0.8" fill="none" opacity="0.6"/>
+        <circle cx="200" cy="200" r="130" stroke="#C4B99A" stroke-width="0.8" fill="none" opacity="0.5"/>
+        <circle cx="200" cy="200" r="100" stroke="#2D4A3E" stroke-width="0.8" fill="none" opacity="0.2"/>
+        <!-- Trail paths -->
+        <path d="M200 200 L280 140 L320 80" stroke="#2D4A3E" stroke-width="2" stroke-dasharray="5 4" opacity="0.3"/>
+        <path d="M200 200 L120 150 L80 100" stroke="#2D4A3E" stroke-width="2" stroke-dasharray="5 4" opacity="0.3"/>
+        <path d="M200 200 L160 280 L120 340" stroke="#2D4A3E" stroke-width="2" stroke-dasharray="5 4" opacity="0.3"/>
+        <path d="M200 200 L260 270 L310 330" stroke="#2D4A3E" stroke-width="2" stroke-dasharray="5 4" opacity="0.3"/>
+        <!-- Checkpoints -->
+        <circle cx="280" cy="140" r="8" fill="#7BA7BC" opacity="0.9"/>
+        <circle cx="120" cy="150" r="8" fill="#6B7D52" opacity="0.9"/>
+        <circle cx="160" cy="280" r="8" fill="#A96E4A" opacity="0.9"/>
+        <circle cx="260" cy="270" r="8" fill="#2D4A3E" opacity="0.6"/>
+        <!-- Center -->
+        <circle cx="200" cy="200" r="20" fill="#2D4A3E" opacity="0.9"/>
+        <text x="200" y="204" font-family="DM Mono" font-size="9" fill="#F5F0E8" text-anchor="middle">START</text>
+        <!-- Achievement badges -->
+        <g transform="translate(280,55)">
+          <circle r="18" fill="#F5F0E8" stroke="#C4B99A" stroke-width="1"/>
+          <text x="0" y="5" font-size="16" text-anchor="middle">🦜</text>
+        </g>
+        <g transform="translate(80,65)">
+          <circle r="18" fill="#F5F0E8" stroke="#C4B99A" stroke-width="1"/>
+          <text x="0" y="5" font-size="16" text-anchor="middle">🌿</text>
+        </g>
+        <g transform="translate(110,350)">
+          <circle r="18" fill="#F5F0E8" stroke="#C4B99A" stroke-width="1"/>
+          <text x="0" y="5" font-size="16" text-anchor="middle">🧹</text>
+        </g>
+        <g transform="translate(315,345)">
+          <circle r="18" fill="#F5F0E8" stroke="#C4B99A" stroke-width="1"/>
+          <text x="0" y="5" font-size="16" text-anchor="middle">📖</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CHAPTER 6: PROJECTS ─── -->
+<section class="section-projects" id="projects">
+  <div class="section-projects-inner">
+    <div class="chapter-label" data-num="06">Current Projects</div>
+    <div class="section-header" style="margin-bottom:0">
+      <h2>Open work, open data, open to join.</h2>
+    </div>
+    <div class="projects-list">
+      <div class="project-row">
+        <div>
+          <div class="project-name">Waste Mapping</div>
+          <div class="project-desc">Village-by-village documentation of waste sources and patterns</div>
+        </div>
+        <span class="project-status status-active">Active</span>
+        <div>
+          <div class="project-bar"><div class="project-bar-fill" style="width:62%"></div></div>
+          <div style="margin-top:4px; font-family:'DM Mono',monospace; font-size:10px; color:var(--stone)">62% of target area</div>
+        </div>
+        <div class="project-contrib">18 contributors</div>
+      </div>
+      <div class="project-row">
+        <div>
+          <div class="project-name">Bird Survey — Monsoon Season</div>
+          <div class="project-desc">Documenting migratory and resident species across the ridge</div>
+        </div>
+        <span class="project-status status-active">Active</span>
+        <div>
+          <div class="project-bar"><div class="project-bar-fill" style="width:41%"></div></div>
+          <div style="margin-top:4px; font-family:'DM Mono',monospace; font-size:10px; color:var(--stone)">124 of 300 target species</div>
+        </div>
+        <div class="project-contrib">9 observers</div>
+      </div>
+      <div class="project-row">
+        <div>
+          <div class="project-name">Water Intelligence</div>
+          <div class="project-desc">Monitoring local springs, naulas, and seasonal water sources</div>
+        </div>
+        <span class="project-status status-active">Active</span>
+        <div>
+          <div class="project-bar"><div class="project-bar-fill" style="width:28%"></div></div>
+          <div style="margin-top:4px; font-family:'DM Mono',monospace; font-size:10px; color:var(--stone)">3 of 12 sensors installed</div>
+        </div>
+        <div class="project-contrib">5 contributors</div>
+      </div>
+      <div class="project-row">
+        <div>
+          <div class="project-name">Oral History Collection</div>
+          <div class="project-desc">Recording stories, songs, and memories from longtime residents</div>
+        </div>
+        <span class="project-status status-planning">Planning</span>
+        <div>
+          <div class="project-bar"><div class="project-bar-fill" style="width:12%"></div></div>
+          <div style="margin-top:4px; font-family:'DM Mono',monospace; font-size:10px; color:var(--stone)">12 interviews planned</div>
+        </div>
+        <div class="project-contrib">Seeking volunteers</div>
+      </div>
+      <div class="project-row">
+        <div>
+          <div class="project-name">School Education Programme</div>
+          <div class="project-desc">Monthly workshops with local schools on ecology and commons</div>
+        </div>
+        <span class="project-status status-active">Active</span>
+        <div>
+          <div class="project-bar"><div class="project-bar-fill" style="width:80%"></div></div>
+          <div style="margin-top:4px; font-family:'DM Mono',monospace; font-size:10px; color:var(--stone)">4 schools · 8 workshops done</div>
+        </div>
+        <div class="project-contrib">12 educators</div>
+      </div>
+    </div>
+    <div style="margin-top:24px">
+      <a href="#" class="btn-ghost">See all projects →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CHAPTER 7: COMMUNITY ─── -->
+<section class="section-community" id="community">
+  <div class="section-community-inner">
+    <div class="chapter-label" data-num="07">Community</div>
+    <div class="section-header">
+      <h2>Everyone contributes. Everyone belongs.</h2>
+    </div>
+    <p style="margin-top:12px; font-size:16px; color:var(--ink-60); max-width:480px">
+      Residents, artists, researchers, volunteers, students — not visitors. Contributors to a living ecosystem.
+    </p>
+    <div class="contributor-row">
+      <div class="contributor-card">
+        <div class="contrib-avatar">🌿</div>
+        <div class="contrib-name">Meera Joshi</div>
+        <div class="contrib-role">Local botanist</div>
+        <div class="contrib-tag">86 plant entries</div>
+      </div>
+      <div class="contributor-card">
+        <div class="contrib-avatar">🦜</div>
+        <div class="contrib-name">Rajan Thakur</div>
+        <div class="contrib-role">Birdwatcher</div>
+        <div class="contrib-tag">312 sightings</div>
+      </div>
+      <div class="contributor-card">
+        <div class="contrib-avatar">🎨</div>
+        <div class="contrib-name">Priya Rawat</div>
+        <div class="contrib-role">Artist · Resident</div>
+        <div class="contrib-tag">3 installations</div>
+      </div>
+      <div class="contributor-card">
+        <div class="contrib-avatar">🏫</div>
+        <div class="contrib-name">Suresh Bisht</div>
+        <div class="contrib-role">School teacher</div>
+        <div class="contrib-tag">Workshop host</div>
+      </div>
+      <div class="contributor-card">
+        <div class="contrib-avatar">💧</div>
+        <div class="contrib-name">Anita Verma</div>
+        <div class="contrib-role">Water researcher</div>
+        <div class="contrib-tag">Water atlas lead</div>
+      </div>
+      <div class="contributor-card">
+        <div class="contrib-avatar">🗺</div>
+        <div class="contrib-name">Tom Wheeler</div>
+        <div class="contrib-role">Trail mapper</div>
+        <div class="contrib-tag">18 routes mapped</div>
+      </div>
+      <div class="contributor-card">
+        <div class="contrib-avatar">📷</div>
+        <div class="contrib-name">Kavya Nair</div>
+        <div class="contrib-role">Photographer</div>
+        <div class="contrib-tag">240 archive photos</div>
+      </div>
+    </div>
+    <div style="margin-top:32px">
+      <a href="#" class="btn-ghost">See the full directory →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CHAPTER 8: STORIES ─── -->
+<section class="section-stories" id="stories">
+  <div class="chapter-label" data-num="08">Field Journal</div>
+  <div class="section-header">
+    <h2>Stories from the commons.</h2>
+  </div>
+  <div class="stories-grid">
+    <div class="story-featured">
+      <div class="story-img">
+        <!-- Illustrated forest scene -->
+        <svg width="100%" height="100%" viewBox="0 0 600 280" fill="none">
+          <rect width="600" height="280" fill="#2D4A3E"/>
+          <circle cx="300" cy="320" r="240" fill="#1e3329" opacity="0.5"/>
+          <!-- Moon -->
+          <circle cx="480" cy="50" r="28" fill="#F5F0E8" opacity="0.15"/>
+          <circle cx="488" cy="44" r="24" fill="#2D4A3E"/>
+          <!-- Stars -->
+          <circle cx="100" cy="40" r="1.5" fill="#F5F0E8" opacity="0.6"/>
+          <circle cx="180" cy="25" r="1" fill="#F5F0E8" opacity="0.5"/>
+          <circle cx="60" cy="70" r="1" fill="#F5F0E8" opacity="0.4"/>
+          <circle cx="400" cy="30" r="1.5" fill="#F5F0E8" opacity="0.6"/>
+          <!-- Silhouette trees -->
+          <polygon points="60,280 78,180 96,280" fill="#1e3329"/>
+          <polygon points="50,280 78,160 106,280" fill="#1e3329"/>
+          <polygon points="490,280 510,175 530,280" fill="#1e3329"/>
+          <polygon points="480,280 510,155 540,280" fill="#1e3329"/>
+          <polygon points="200,280 220,200 240,280" fill="#243d33" opacity="0.8"/>
+          <polygon points="350,280 372,195 394,280" fill="#243d33" opacity="0.8"/>
+          <!-- Ground mist -->
+          <ellipse cx="300" cy="280" rx="350" ry="40" fill="#F5F0E8" opacity="0.04"/>
+        </svg>
+        <div class="story-img-label">Field Essay · 8 min read</div>
+      </div>
+      <div class="story-body">
+        <div class="story-category">Ecology</div>
+        <div class="story-title">What the Himalayan Bulbul knows about monsoon</div>
+        <div class="story-excerpt">Every July, before the clouds arrive, the bulbuls change their songs. This is what three birdwatchers learned spending a season listening to the ridge above Kasar Devi.</div>
+        <div class="story-byline">
+          <span>Rajan Thakur</span>
+          <div class="byline-dot"></div>
+          <span>July 2024</span>
+          <div class="byline-dot"></div>
+          <span>8 min read</span>
+        </div>
+      </div>
+    </div>
+    <div class="stories-side">
+      <div class="story-mini">
+        <div class="story-category">History</div>
+        <div class="story-title">Who came to Crank's Ridge and what they were looking for</div>
+        <div class="story-byline" style="margin-top:12px; font-size:11px; color:var(--ink-60)">
+          <span>Priya Rawat</span><div class="byline-dot"></div><span>5 min</span>
+        </div>
+      </div>
+      <div class="story-mini">
+        <div class="story-category">Community</div>
+        <div class="story-title">The naula that nobody noticed was disappearing</div>
+        <div class="story-byline" style="margin-top:12px; font-size:11px; color:var(--ink-60)">
+          <span>Anita Verma</span><div class="byline-dot"></div><span>12 min</span>
+        </div>
+      </div>
+      <div class="story-mini">
+        <div class="story-category">Trail Log</div>
+        <div class="story-title">Walking from Kasar to Katarmal before the road was widened</div>
+        <div class="story-byline" style="margin-top:12px; font-size:11px; color:var(--ink-60)">
+          <span>Tom Wheeler</span><div class="byline-dot"></div><span>6 min</span>
+        </div>
+      </div>
+      <div class="story-mini">
+        <div class="story-category">Oral History</div>
+        <div class="story-title">My grandfather remembered when the oak forest reached the village</div>
+        <div class="story-byline" style="margin-top:12px; font-size:11px; color:var(--ink-60)">
+          <span>Suresh Bisht</span><div class="byline-dot"></div><span>4 min</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:32px">
+    <a href="#" class="btn-ghost">Read all stories →</a>
+  </div>
+</section>
+
+<!-- ─── CHAPTER 9: CONTRIBUTE ─── -->
+<section class="section-contribute" id="contribute">
+  <!-- Background contour -->
+  <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.07" viewBox="0 0 1440 500" preserveAspectRatio="none">
+    <path d="M0 300 C360 260, 720 340, 1080 280 C1260 248, 1380 290, 1440 270" stroke="#F5F0E8" stroke-width="1.5" fill="none"/>
+    <path d="M0 350 C360 310, 720 390, 1080 330 C1260 298, 1380 340, 1440 320" stroke="#F5F0E8" stroke-width="1" fill="none"/>
+    <path d="M0 400 C360 370, 720 430, 1080 390 C1260 368, 1380 400, 1440 380" stroke="#F5F0E8" stroke-width="0.8" fill="none"/>
+  </svg>
+  <div class="section-contribute-inner" style="position:relative">
+    <div class="chapter-label" data-num="09" style="color:rgba(196,185,154,0.4)">Participate</div>
+    <h2>Every contribution matters.</h2>
+    <p class="subtitle">Whether you have an afternoon or a year. Whether you come with skills or simply curiosity.</p>
+    <div class="contribute-grid">
+      <div class="contribute-cell">
+        <div class="contribute-icon">🧹</div>
+        <h4>Clean a trail</h4>
+        <p>Join scheduled cleanups or go independently. Log your contribution to the commons.</p>
+      </div>
+      <div class="contribute-cell">
+        <div class="contribute-icon">🦜</div>
+        <h4>Document wildlife</h4>
+        <p>Birds, plants, insects. Add sightings that become permanent knowledge in the Atlas.</p>
+      </div>
+      <div class="contribute-cell">
+        <div class="contribute-icon">📚</div>
+        <h4>Teach a workshop</h4>
+        <p>Share a skill with local students or visitors. Craft, photography, ecology, coding — anything useful.</p>
+      </div>
+      <div class="contribute-cell">
+        <div class="contribute-icon">🗺</div>
+        <h4>Map the landscape</h4>
+        <p>Walk trails with GPS. Document paths, hazards, viewpoints. Improve what others will find.</p>
+      </div>
+      <div class="contribute-cell">
+        <div class="contribute-icon">💻</div>
+        <h4>Build the platform</h4>
+        <p>Design, develop, data work. The Commons is open source and always needs good builders.</p>
+      </div>
+      <div class="contribute-cell">
+        <div class="contribute-icon">🎙</div>
+        <h4>Record oral histories</h4>
+        <p>Sit with longtime residents. Record memories, songs, and stories before they disappear.</p>
+      </div>
+      <div class="contribute-cell">
+        <div class="contribute-icon">🌱</div>
+        <h4>Volunteer</h4>
+        <p>Join a project already in progress. Waste mapping, school programmes, forest restoration.</p>
+      </div>
+      <div class="contribute-cell">
+        <div class="contribute-icon">❤️</div>
+        <h4>Support the commons</h4>
+        <p>Financial contributions keep the infrastructure open and free for everyone.</p>
+      </div>
+    </div>
+    <div style="margin-top:48px; display:flex; gap:16px; flex-wrap:wrap">
+      <a href="#" class="btn-primary" style="background:var(--cream); color:var(--forest)">Join the Commons</a>
+      <a href="#" class="btn-ghost" style="border-color:rgba(245,240,232,0.3); color:var(--cream)">Explore volunteer roles →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <!-- Vanishing horizon contour -->
+  <svg class="footer-horizon" viewBox="0 0 1440 200" preserveAspectRatio="none">
+    <path d="M0 100 C240 70, 480 130, 720 100 C960 70, 1200 130, 1440 100 L1440 200 L0 200Z" fill="#F5F0E8"/>
+  </svg>
+  <div class="footer-inner" style="position:relative">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+            <path d="M8 15 C8 10, 11 7, 14 7 C17 7, 19 9, 20 12 L22 10 C20 7, 17 4, 14 4 C10 4, 6 8, 6 14 C6 18, 8 21, 12 22 L8 20Z" fill="#F5F0E8" opacity="0.7"/>
+            <path d="M14 7 C17 7, 19 9, 20 12 L24 8 C22 5, 18 3, 14 4Z" fill="#7BA7BC" opacity="0.6"/>
+          </svg>
+          Kasar Devi Commons
+        </div>
+        <p>An open community initiative caring for Kasar Devi, Crank's Ridge, and the surrounding villages near Almora, Uttarakhand.</p>
+        <div style="margin-top:20px; font-family:'DM Mono',monospace; font-size:10px; color:rgba(245,240,232,0.25); letter-spacing:0.1em">
+          29°27'N · 79°37'E · 2100m
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Explore</h5>
+        <a href="#">Interactive Map</a>
+        <a href="#">Knowledge Atlas</a>
+        <a href="#">Explorer Game</a>
+        <a href="#">Trail Guide</a>
+        <a href="#">Bird Records</a>
+      </div>
+      <div class="footer-col">
+        <h5>Participate</h5>
+        <a href="#">Current Projects</a>
+        <a href="#">Volunteer</a>
+        <a href="#">Host a Workshop</a>
+        <a href="#">Support the Commons</a>
+        <a href="#">Community Directory</a>
+      </div>
+      <div class="footer-col">
+        <h5>Learn</h5>
+        <a href="#">Field Journal</a>
+        <a href="#">Oral Histories</a>
+        <a href="#">Research</a>
+        <a href="#">About the Commons</a>
+        <a href="#">Open Data</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-coords">Kasar Devi Commons · Open source · Community maintained</div>
+      <div class="footer-copy">Leave it better than you found it.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Nav scroll behavior
+  const nav = document.getElementById('main-nav');
+  const todayPanel = document.getElementById('today-panel');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 80) {
+      nav.classList.add('scrolled');
+      todayPanel.classList.remove('hidden');
+    } else {
+      nav.classList.remove('scrolled');
+      todayPanel.classList.add('hidden');
+    }
+  });
+  todayPanel.classList.add('hidden');
+
+  // Filter chip toggle
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+
+  // Intersection observer for fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.atlas-cell, .field-card, .project-row, .contributor-card, .story-mini, .contribute-cell, .game-step').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

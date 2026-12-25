@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kasar Commons — Community Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink: #1a1612;
+  --ink2: #2a2420;
+  --ink3: #3a332e;
+  --clay: #c4813a;
+  --clay2: #e09848;
+  --clay-dim: rgba(196,129,58,0.12);
+  --pine: #2d4a2d;
+  --pine2: #3a5c3a;
+  --slate: #6b7280;
+  --slate2: #4a5568;
+  --paper: #f5f0e8;
+  --paper2: #ede5d8;
+  --mist: #d4c9b8;
+  --copper: #9b6b3a;
+  --signal: #e8c060;
+  --signal-dim: rgba(232,192,96,0.15);
+  --water: #4a9aba;
+  --water-dim: rgba(74,154,186,0.15);
+  --green: #4a8a4a;
+  --green-dim: rgba(74,138,74,0.15);
+  --red: #c0453a;
+  --red-dim: rgba(192,69,58,0.15);
+  --border: rgba(255,255,255,0.06);
+  --border-light: rgba(0,0,0,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font-family: 'Inter', sans-serif; }
+
+/* ── LAYOUT ── */
+#app { display: grid; grid-template-columns: 64px 1fr; grid-template-rows: 52px 1fr; height: 100vh; }
+
+/* ── TOP BAR ── */
+#topbar {
+  grid-column: 1 / -1; grid-row: 1;
+  background: var(--ink2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0;
+  z-index: 100;
+}
+.tb-logo {
+  width: 64px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  border-right: 1px solid var(--border); flex-shrink: 0;
+  cursor: pointer;
+}
+.tb-logo svg { width: 26px; height: 26px; }
+.tb-brand {
+  padding: 0 20px; height: 52px;
+  display: flex; flex-direction: column; justify-content: center;
+  border-right: 1px solid var(--border);
+}
+.tb-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--paper); letter-spacing: 0.02em; }
+.tb-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; color: var(--slate); letter-spacing: 0.2em; text-transform: uppercase; margin-top: 1px; }
+.tb-module {
+  padding: 0 20px; height: 52px; display: flex; align-items: center; gap: 10px;
+  flex: 1;
+}
+.tb-module-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--mist); font-style: italic; }
+.tb-live {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 24px;
+  padding: 0 20px; border-left: 1px solid var(--border);
+}
+.tb-stat { display: flex; flex-direction: column; align-items: flex-end; }
+.tb-stat-val { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 500; color: var(--clay); }
+.tb-stat-key { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--slate); }
+.tb-pulse { display: flex; align-items: center; gap: 6px; padding-left: 20px; border-left: 1px solid var(--border); }
+.pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.pulse-label { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--slate); }
+
+/* ── LEFT RAIL ── */
+#rail {
+  grid-column: 1; grid-row: 2;
+  background: var(--ink2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 0; gap: 2px; z-index: 90; overflow: hidden;
+}
+.rail-btn {
+  width: 44px; height: 44px; border-radius: 10px; border: none;
+  background: transparent; color: var(--slate); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; position: relative; flex-shrink: 0;
+}
+.rail-btn:hover { background: var(--ink3); color: var(--mist); }
+.rail-btn.active { background: var(--clay-dim); color: var(--clay); }
+.rail-btn.active::before {
+  content: ''; position: absolute; left: -10px;
+  width: 3px; height: 20px; background: var(--clay); border-radius: 0 2px 2px 0;
+}
+.rail-sep { width: 28px; height: 1px; background: var(--border); margin: 4px 0; }
+.rail-tooltip {
+  position: absolute; left: 56px; background: var(--ink3); color: var(--paper);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 5px 10px; border-radius: 6px;
+  white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s;
+  border: 1px solid var(--border); z-index: 200;
+}
+.rail-btn:hover .rail-tooltip { opacity: 1; }
+
+/* ── CONTENT AREA ── */
+#content { grid-column: 2; grid-row: 2; position: relative; overflow: hidden; }
+.view { position: absolute; inset: 0; display: none; }
+.view.active { display: flex; }
+
+/* ────────────────────────────────────────────
+   ATLAS VIEW
+───────────────────────────────────────────── */
+#view-atlas { flex-direction: row; }
+#atlas-sidebar {
+  width: 320px; flex-shrink: 0; background: var(--ink2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.as-head {
+  padding: 18px 18px 14px; border-bottom: 1px solid var(--border);
+}
+.as-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--clay); margin-bottom: 6px; }
+.as-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 600; color: var(--paper); }
+.as-count { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--slate); margin-top: 4px; }
+.as-search {
+  margin: 12px 14px; display: flex; align-items: center; gap: 8px;
+  background: var(--ink3); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 12px;
+}
+.as-search input {
+  background: transparent; border: none; outline: none; color: var(--paper);
+  font-family: 'Inter', sans-serif; font-size: 0.82rem; width: 100%;
+}
+.as-search input::placeholder { color: var(--slate); }
+.as-filters {
+  padding: 0 14px 12px; border-bottom: 1px solid var(--border);
+  display: flex; gap: 5px; flex-wrap: wrap;
+}
+.as-chip {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 20px;
+  border: 1px solid var(--border); cursor: pointer; color: var(--slate);
+  background: transparent; transition: all 0.15s; white-space: nowrap;
+}
+.as-chip.active, .as-chip:hover { background: var(--clay-dim); color: var(--clay); border-color: var(--clay); }
+.as-list { flex: 1; overflow-y: auto; padding: 8px; }
+.as-list::-webkit-scrollbar { width: 3px; }
+.as-list::-webkit-scrollbar-thumb { background: var(--ink3); border-radius: 2px; }
+.loc-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid transparent; margin-bottom: 3px; transition: all 0.15s;
+}
+.loc-row:hover { background: var(--ink3); border-color: var(--border); }
+.loc-row.active { background: var(--clay-dim); border-color: rgba(196,129,58,0.3); }
+.loc-emoji { width: 32px; height: 32px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+.loc-info { flex: 1; min-width: 0; }
+.loc-name { font-size: 0.83rem; font-weight: 500; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loc-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); margin-top: 3px; }
+.zone-label {
+  padding: 10px 12px 5px; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--slate); display: flex; align-items: center; gap: 6px;
+}
+.zone-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* Map */
+#atlas-map {
+  flex: 1; position: relative; overflow: hidden;
+  background: radial-gradient(ellipse at 60% 40%, #2d3a1a 0%, #1a1612 70%);
+}
+#atlas-svg { width: 100%; height: 100%; }
+.map-pin { cursor: pointer; transition: opacity 0.2s; }
+.map-pin:hover { opacity: 1 !important; }
+.pin-pulse { animation: pinPulse 3s infinite; }
+@keyframes pinPulse { 0%,100%{opacity:0.15} 50%{opacity:0.35} }
+.pin-label { font-family: 'JetBrains Mono', monospace; font-size: 8px; fill: rgba(255,255,255,0.5); pointer-events: none; }
+.map-grid-line { stroke: rgba(255,255,255,0.04); stroke-width: 1; }
+.map-terrain { fill: rgba(45,74,45,0.08); stroke: rgba(45,74,45,0.15); stroke-width: 0.5; }
+
+/* Detail panel */
+#atlas-detail {
+  width: 300px; flex-shrink: 0; background: var(--ink2); border-left: 1px solid var(--border);
+  display: none; flex-direction: column; overflow: hidden;
+}
+#atlas-detail.open { display: flex; }
+.ad-hero {
+  height: 140px; background: var(--ink3); position: relative; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 3rem;
+  overflow: hidden;
+}
+.ad-hero::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, var(--ink2));
+}
+.ad-head {
+  padding: 16px 16px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+}
+.ad-close {
+  width: 28px; height: 28px; border-radius: 6px; background: var(--ink3);
+  border: none; color: var(--slate); cursor: pointer; display: flex;
+  align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;
+  transition: color 0.15s;
+}
+.ad-close:hover { color: var(--paper); }
+.ad-cat { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--clay); margin-bottom: 4px; }
+.ad-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--paper); line-height: 1.3; }
+.ad-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+.ad-body::-webkit-scrollbar { width: 3px; }
+.ad-body::-webkit-scrollbar-thumb { background: var(--ink3); }
+.ad-desc { font-size: 0.8rem; line-height: 1.7; color: var(--mist); margin-bottom: 14px; }
+.ad-section { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--slate); margin-bottom: 8px; margin-top: 14px; }
+.ad-note {
+  background: var(--signal-dim); border: 1px solid rgba(232,192,96,0.2);
+  border-radius: 8px; padding: 10px 12px; font-size: 0.75rem; color: var(--mist);
+  line-height: 1.6; margin-bottom: 12px;
+}
+.ad-note::before { content: '◆ '; color: var(--signal); font-size: 0.6rem; }
+.ad-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.ad-fact { background: var(--ink3); border-radius: 6px; padding: 8px 10px; }
+.ad-fact-val { font-size: 0.78rem; font-weight: 500; color: var(--paper); }
+.ad-fact-key { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); margin-top: 2px; }
+.ad-action {
+  margin: 14px 16px; display: flex; gap: 8px;
+}
+.ad-btn {
+  flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; color: var(--slate); cursor: pointer;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+  letter-spacing: 0.08em; text-transform: uppercase; transition: all 0.2s;
+}
+.ad-btn:hover { background: var(--ink3); color: var(--paper); }
+.ad-btn.primary { background: var(--clay); border-color: var(--clay); color: var(--ink); font-weight: 500; }
+.ad-btn.primary:hover { background: var(--clay2); }
+
+/* Tooltip */
+#map-tooltip {
+  position: fixed; background: var(--ink3); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 10px; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; color: var(--paper); pointer-events: none;
+  display: none; z-index: 500; white-space: nowrap;
+}
+
+/* ────────────────────────────────────────────
+   MISSIONS VIEW
+───────────────────────────────────────────── */
+#view-missions { flex-direction: column; overflow: hidden; }
+.missions-top {
+  background: var(--ink2); border-bottom: 1px solid var(--border);
+  padding: 18px 28px; display: flex; align-items: flex-start; justify-content: space-between;
+  flex-shrink: 0;
+}
+.missions-title-block { }
+.missions-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--clay); margin-bottom: 6px; }
+.missions-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 600; color: var(--paper); }
+.missions-sub { font-size: 0.8rem; color: var(--slate); margin-top: 4px; max-width: 500px; line-height: 1.5; }
+.missions-stats {
+  display: flex; gap: 20px; align-items: center;
+}
+.ms-stat { text-align: right; }
+.ms-stat-val { font-family: 'JetBrains Mono', monospace; font-size: 1.4rem; font-weight: 500; color: var(--clay); }
+.ms-stat-key { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--slate); margin-top: 1px; }
+.ms-sep { width: 1px; height: 40px; background: var(--border); }
+
+.missions-body {
+  flex: 1; overflow-y: auto; padding: 24px 28px;
+}
+.missions-body::-webkit-scrollbar { width: 4px; }
+.missions-body::-webkit-scrollbar-thumb { background: var(--ink3); }
+
+/* Day structure */
+.day-block { margin-bottom: 32px; }
+.day-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+}
+.day-num {
+  width: 44px; height: 44px; border-radius: 10px; border: 2px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 600;
+  flex-shrink: 0;
+}
+.day-info { }
+.day-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--paper); }
+.day-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--slate); margin-top: 2px; }
+.day-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+
+/* Mission cards */
+.mission-card {
+  background: var(--ink2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+}
+.mission-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: currentColor; border-radius: 2px 0 0 2px;
+}
+.mission-card:hover { transform: translateY(-1px); border-color: rgba(196,129,58,0.3); }
+.mc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+.mc-icon { font-size: 1.4rem; }
+.mc-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 3px 8px; border-radius: 20px;
+  background: currentColor; color: var(--ink); font-weight: 500;
+}
+.mc-title { font-size: 0.85rem; font-weight: 600; color: var(--paper); margin-bottom: 5px; }
+.mc-desc { font-size: 0.73rem; color: var(--slate); line-height: 1.5; margin-bottom: 10px; }
+.mc-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate);
+}
+.mc-status { display: flex; align-items: center; gap: 5px; }
+.mc-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+/* ────────────────────────────────────────────
+   INTELLIGENCE VIEW
+───────────────────────────────────────────── */
+#view-intel { flex-direction: row; overflow: hidden; }
+#intel-sidebar {
+  width: 280px; flex-shrink: 0; background: var(--ink2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.intel-head { padding: 18px 18px 14px; border-bottom: 1px solid var(--border); }
+.intel-domains { flex: 1; overflow-y: auto; padding: 8px; }
+.intel-domain {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s; margin-bottom: 3px;
+  border: 1px solid transparent;
+}
+.intel-domain:hover { background: var(--ink3); }
+.intel-domain.active { background: var(--water-dim); border-color: rgba(74,154,186,0.2); }
+.id-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.id-info { flex: 1; }
+.id-name { font-size: 0.82rem; font-weight: 500; color: var(--paper); }
+.id-status { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 3px; }
+#intel-main { flex: 1; overflow-y: auto; padding: 24px 28px; }
+#intel-main::-webkit-scrollbar { width: 4px; }
+#intel-main::-webkit-scrollbar-thumb { background: var(--ink3); }
+
+/* Water graph */
+.intel-section { margin-bottom: 28px; }
+.is-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.is-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--paper); }
+.is-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--slate); }
+.graph-node {
+  background: var(--ink2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; position: relative; transition: border-color 0.2s;
+}
+.graph-node:hover { border-color: rgba(196,129,58,0.3); }
+.gn-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.gn-icon { font-size: 1.2rem; }
+.gn-name { font-size: 0.85rem; font-weight: 500; color: var(--paper); }
+.gn-conf {
+  margin-left: auto; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 10px;
+}
+.conf-high { background: var(--green-dim); color: var(--green); }
+.conf-med { background: var(--signal-dim); color: var(--signal); }
+.conf-low { background: var(--red-dim); color: var(--red); }
+.gn-desc { font-size: 0.75rem; color: var(--slate); line-height: 1.5; margin-bottom: 10px; }
+.gn-deps { display: flex; flex-wrap: wrap; gap: 5px; }
+.gn-dep {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+  padding: 3px 9px; border-radius: 20px; border: 1px solid var(--border);
+  color: var(--slate); background: var(--ink3);
+}
+.graph-connector {
+  width: 2px; height: 20px; background: var(--border); margin: 0 auto 0 20px;
+}
+.graph-connector.water { background: rgba(74,154,186,0.4); }
+.graph-connector.risk { background: rgba(192,69,58,0.4); }
+.risk-banner {
+  background: var(--red-dim); border: 1px solid rgba(192,69,58,0.3);
+  border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px; font-size: 0.75rem; color: var(--mist); line-height: 1.5;
+}
+.risk-icon { font-size: 1rem; flex-shrink: 0; }
+
+/* Investigation framework */
+.inv-frame {
+  background: var(--ink2); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; margin-bottom: 10px;
+}
+.inv-head {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.85rem; font-weight: 500; color: var(--paper);
+}
+.inv-body { padding: 12px 16px; }
+.inv-q {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px;
+  font-size: 0.75rem; color: var(--mist); line-height: 1.5;
+}
+.inv-q::before { content: '→'; color: var(--clay); flex-shrink: 0; margin-top: 1px; font-size: 0.7rem; }
+.inv-q:last-child { margin-bottom: 0; }
+
+/* ────────────────────────────────────────────
+   COMMUNITY VIEW
+───────────────────────────────────────────── */
+#view-community { flex-direction: column; overflow: hidden; }
+.community-body { flex: 1; overflow-y: auto; padding: 24px 28px; }
+.community-body::-webkit-scrollbar { width: 4px; }
+.community-body::-webkit-scrollbar-thumb { background: var(--ink3); }
+.community-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.entity-card {
+  background: var(--ink2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px; cursor: pointer; transition: all 0.2s;
+}
+.entity-card:hover { transform: translateY(-1px); border-color: rgba(196,129,58,0.3); }
+.ec-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ec-avatar {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
+}
+.ec-id-block { flex: 1; min-width: 0; }
+.ec-name { font-size: 0.85rem; font-weight: 600; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ec-role { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); margin-top: 2px; }
+.ec-id {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+  padding: 2px 8px; border-radius: 10px; background: var(--ink3); color: var(--slate);
+  border: 1px solid var(--border); white-space: nowrap;
+}
+.ec-desc { font-size: 0.75rem; color: var(--slate); line-height: 1.5; margin-bottom: 10px; }
+.ec-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.ec-tag {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 3px 8px; border-radius: 20px;
+  border: 1px solid var(--border); color: var(--slate);
+}
+.ec-tag.clay { border-color: rgba(196,129,58,0.3); color: var(--clay); background: var(--clay-dim); }
+.ec-tag.water { border-color: rgba(74,154,186,0.3); color: var(--water); background: var(--water-dim); }
+.ec-tag.pine { border-color: rgba(74,138,74,0.3); color: var(--green); background: var(--green-dim); }
+
+.section-header {
+  display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px;
+}
+.section-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--paper); }
+.section-count { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--slate); }
+
+/* ────────────────────────────────────────────
+   OPERATIONS VIEW
+───────────────────────────────────────────── */
+#view-ops { flex-direction: column; overflow: hidden; }
+.ops-body { flex: 1; overflow-y: auto; padding: 24px 28px; }
+.ops-body::-webkit-scrollbar { width: 4px; }
+.ops-body::-webkit-scrollbar-thumb { background: var(--ink3); }
+.ops-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.ops-card {
+  background: var(--ink2); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+.oc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.oc-icon { font-size: 1.1rem; }
+.oc-title { font-size: 0.85rem; font-weight: 500; color: var(--paper); }
+.oc-badge {
+  margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.5rem;
+  padding: 2px 8px; border-radius: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.badge-open { background: var(--red-dim); color: var(--red); }
+.badge-active { background: var(--green-dim); color: var(--green); }
+.badge-pending { background: var(--signal-dim); color: var(--signal); }
+.issue-row {
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px 0;
+  border-bottom: 1px solid var(--border); font-size: 0.75rem;
+}
+.issue-row:last-child { border-bottom: none; }
+.issue-sev { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.issue-text { color: var(--mist); line-height: 1.5; flex: 1; }
+.issue-zone { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); flex-shrink: 0; }
+.ops-governance {
+  background: var(--ink2); border: 1px solid var(--border); border-radius: 10px; padding: 20px;
+  margin-bottom: 12px;
+}
+.gov-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.gov-row:last-child { border-bottom: none; }
+.gov-label { font-size: 0.78rem; color: var(--mist); }
+.gov-val { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--clay); }
+
+/* ────────────────────────────────────────────
+   SHARED HEADER COMPONENT
+───────────────────────────────────────────── */
+.view-header {
+  background: var(--ink2); border-bottom: 1px solid var(--border);
+  padding: 18px 28px; flex-shrink: 0; display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 20px;
+}
+.vh-left { }
+.vh-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--clay); margin-bottom: 6px; }
+.vh-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 600; color: var(--paper); }
+.vh-sub { font-size: 0.78rem; color: var(--slate); margin-top: 4px; max-width: 480px; line-height: 1.5; }
+.vh-right { display: flex; gap: 8px; flex-shrink: 0; margin-top: 4px; }
+.vh-btn {
+  padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; color: var(--slate); cursor: pointer;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+  letter-spacing: 0.08em; text-transform: uppercase; transition: all 0.2s;
+}
+.vh-btn:hover { background: var(--ink3); color: var(--paper); }
+.vh-btn.primary { background: var(--clay); border-color: var(--clay); color: var(--ink); font-weight: 500; }
+.vh-btn.primary:hover { background: var(--clay2); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="tb-logo" onclick="setView('atlas')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:#c4813a">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 2a14 14 0 0 1 0 20M2 12h20M4.5 6h15M4.5 18h15"/>
+    </svg>
+  </div>
+  <div class="tb-brand">
+    <div class="tb-name">Kasar Commons</div>
+    <div class="tb-sub">Community Intelligence · Kasar Devi, Almora</div>
+  </div>
+  <div class="tb-module">
+    <div class="tb-module-name" id="module-name">Atlas</div>
+  </div>
+  <div class="tb-live">
+    <div class="tb-stat">
+      <div class="tb-stat-val">34</div>
+      <div class="tb-stat-key">Locations</div>
+    </div>
+    <div class="ms-sep"></div>
+    <div class="tb-stat">
+      <div class="tb-stat-val">8</div>
+      <div class="tb-stat-key">Zones</div>
+    </div>
+    <div class="ms-sep"></div>
+    <div class="tb-stat">
+      <div class="tb-stat-val">7</div>
+      <div class="tb-stat-key">Active Issues</div>
+    </div>
+    <div class="ms-sep"></div>
+    <div class="tb-stat">
+      <div class="tb-stat-val" id="day-counter">4</div>
+      <div class="tb-stat-key">Event Days</div>
+    </div>
+  </div>
+  <div class="tb-pulse">
+    <div class="pulse-dot"></div>
+    <div class="pulse-label">Live</div>
+  </div>
+</div>
+
+<!-- RAIL -->
+<div id="rail">
+  <button class="rail-btn active" id="rail-atlas" onclick="setView('atlas')">
+    <span class="rail-tooltip">Atlas</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/><path d="M9 4v13M15 7v13"/></svg>
+  </button>
+  <button class="rail-btn" id="rail-missions" onclick="setView('missions')">
+    <span class="rail-tooltip">Missions</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+  </button>
+  <button class="rail-btn" id="rail-intel" onclick="setView('intel')">
+    <span class="rail-tooltip">Intelligence</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8l2.8-2.8M17 7l2.8-2.8"/></svg>
+  </button>
+  <button class="rail-btn" id="rail-community" onclick="setView('community')">
+    <span class="rail-tooltip">Community</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+  </button>
+  <div class="rail-sep"></div>
+  <button class="rail-btn" id="rail-ops" onclick="setView('ops')">
+    <span class="rail-tooltip">Operations</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+  </button>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- ── ATLAS ── -->
+  <div class="view active" id="view-atlas">
+    <div id="atlas-sidebar">
+      <div class="as-head">
+        <div class="as-eyebrow">Geographic Layer</div>
+        <div class="as-title">Kasar Devi Atlas</div>
+        <div class="as-count" id="as-count">34 locations across 8 zones</div>
+      </div>
+      <div class="as-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="atlas-search" placeholder="Search locations…" oninput="atlasFilter()"/>
+      </div>
+      <div class="as-filters" id="as-filters">
+        <button class="as-chip active" data-filter="all" onclick="setAtlasFilter(this,'all')">All</button>
+        <button class="as-chip" data-filter="Hotel" onclick="setAtlasFilter(this,'Hotel')">Stay</button>
+        <button class="as-chip" data-filter="Cafe" onclick="setAtlasFilter(this,'Cafe')">Café</button>
+        <button class="as-chip" data-filter="Temple" onclick="setAtlasFilter(this,'Temple')">Temple</button>
+        <button class="as-chip" data-filter="Trail" onclick="setAtlasFilter(this,'Trail')">Trail</button>
+        <button class="as-chip" data-filter="Water Infrastructure" onclick="setAtlasFilter(this,'Water Infrastructure')">Water</button>
+        <button class="as-chip" data-filter="Village" onclick="setAtlasFilter(this,'Village')">Village</button>
+      </div>
+      <div class="as-list" id="as-list"></div>
+    </div>
+    <div id="atlas-map">
+      <svg id="atlas-svg" viewBox="0 0 900 650" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <filter id="pin-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <radialGradient id="bg-grad" cx="60%" cy="40%">
+            <stop offset="0%" stop-color="#2d3a1a" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#1a1612" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Background -->
+        <rect width="900" height="650" fill="url(#bg-grad)"/>
+        <!-- Grid -->
+        <g opacity="0.04">
+          <line x1="0" y1="100" x2="900" y2="100" stroke="white"/><line x1="0" y1="200" x2="900" y2="200" stroke="white"/>
+          <line x1="0" y1="300" x2="900" y2="300" stroke="white"/><line x1="0" y1="400" x2="900" y2="400" stroke="white"/>
+          <line x1="0" y1="500" x2="900" y2="500" stroke="white"/>
+          <line x1="100" y1="0" x2="100" y2="650" stroke="white"/><line x1="200" y1="0" x2="200" y2="650" stroke="white"/>
+          <line x1="300" y1="0" x2="300" y2="650" stroke="white"/><line x1="400" y1="0" x2="400" y2="650" stroke="white"/>
+          <line x1="500" y1="0" x2="500" y2="650" stroke="white"/><line x1="600" y1="0" x2="600" y2="650" stroke="white"/>
+          <line x1="700" y1="0" x2="700" y2="650" stroke="white"/><line x1="800" y1="0" x2="800" y2="650" stroke="white"/>
+        </g>
+        <!-- Ridge line -->
+        <path d="M 100 400 Q 200 350 350 320 Q 450 300 520 240 Q 600 200 700 190 Q 780 185 870 195"
+          fill="none" stroke="rgba(45,74,45,0.4)" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <!-- Ridge zone label -->
+        <text x="380" y="170" font-family="JetBrains Mono,monospace" font-size="9" fill="rgba(196,129,58,0.5)" letter-spacing="3">CRANK'S RIDGE</text>
+        <text x="300" y="465" font-family="JetBrains Mono,monospace" font-size="8" fill="rgba(255,255,255,0.2)" letter-spacing="2">GADHOLI · MAT</text>
+        <text x="130" y="540" font-family="JetBrains Mono,monospace" font-size="8" fill="rgba(255,255,255,0.15)" letter-spacing="2">ALMORA</text>
+        <text x="580" y="200" font-family="JetBrains Mono,monospace" font-size="8" fill="rgba(255,255,255,0.15)" letter-spacing="2">BINSAR</text>
+        <!-- Coord labels -->
+        <text x="10" y="645" font-family="JetBrains Mono,monospace" font-size="7" fill="rgba(255,255,255,0.2)">79°36'E</text>
+        <text x="850" y="645" font-family="JetBrains Mono,monospace" font-size="7" fill="rgba(255,255,255,0.2)">79°42'E</text>
+        <text x="8" y="20" font-family="JetBrains Mono,monospace" font-size="7" fill="rgba(255,255,255,0.2)">29°38'N</text>
+        <text x="8" y="638" font-family="JetBrains Mono,monospace" font-size="7" fill="rgba(255,255,255,0.2)">29°35'N</text>
+        <!-- Pins group -->
+        <g id="map-pins"></g>
+      </svg>
+      <!-- Map controls -->
+      <div style="position:absolute;top:16px;right:16px;display:flex;flex-direction:column;gap:6px;">
+        <div style="background:var(--ink2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--slate);">
+          <div style="color:var(--clay);font-size:0.65rem;margin-bottom:6px;">Zones</div>
+          <div id="zone-legend"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Detail panel -->
+    <div id="atlas-detail">
+      <div class="ad-hero" id="ad-hero">🌄</div>
+      <div class="ad-head">
+        <div>
+          <div class="ad-cat" id="ad-cat">Category</div>
+          <div class="ad-name" id="ad-name">Location Name</div>
+        </div>
+        <button class="ad-close" onclick="closeDetail()">✕</button>
+      </div>
+      <div class="ad-body" id="ad-body"></div>
+      <div class="ad-action">
+        <button class="ad-btn" id="ad-gmaps" onclick="openGmaps()">↗ Maps</button>
+        <button class="ad-btn primary">Add Mission</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MISSIONS ── -->
+  <div class="view" id="view-missions">
+    <div class="missions-top">
+      <div class="missions-title-block">
+        <div class="missions-eyebrow">Kasar Commons Week</div>
+        <div class="missions-title">Map Kasar — Inaugural Event</div>
+        <div class="missions-sub">Four days. Every completed mission improves the Atlas. The whole community becomes aware of itself.</div>
+      </div>
+      <div class="missions-stats">
+        <div class="ms-stat">
+          <div class="ms-stat-val" id="ms-open">24</div>
+          <div class="ms-stat-key">Quests Open</div>
+        </div>
+        <div class="ms-sep"></div>
+        <div class="ms-stat">
+          <div class="ms-stat-val">0</div>
+          <div class="ms-stat-key">Completed</div>
+        </div>
+        <div class="ms-sep"></div>
+        <div class="ms-stat">
+          <div class="ms-stat-val">0</div>
+          <div class="ms-stat-key">Explorers</div>
+        </div>
+        <div class="ms-sep"></div>
+        <div class="ms-stat">
+          <div class="ms-stat-val">0</div>
+          <div class="ms-stat-key">Atlas Entries</div>
+        </div>
+      </div>
+    </div>
+    <div class="missions-body" id="missions-body"></div>
+  </div>
+
+  <!-- ── INTELLIGENCE ── -->
+  <div class="view" id="view-intel">
+    <div id="intel-sidebar">
+      <div class="intel-head">
+        <div class="as-eyebrow">Analysis Engine</div>
+        <div class="as-title" style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600;color:var(--paper);">Intelligence</div>
+        <div class="as-count">Infrastructure · Dependencies · Risks</div>
+      </div>
+      <div class="intel-domains" id="intel-domains"></div>
+    </div>
+    <div id="intel-main"></div>
+  </div>
+
+  <!-- ── COMMUNITY ── -->
+  <div class="view" id="view-community">
+    <div class="view-header">
+      <div class="vh-left">
+        <div class="vh-eyebrow">Network Layer</div>
+        <div class="vh-title">Community Registry</div>
+        <div class="vh-sub">Residents, businesses, volunteers, and projects — the people who build and maintain Kasar Commons.</div>
+      </div>
+      <div class="vh-right">
+        <button class="vh-btn">Explorer ID</button>
+        <button class="vh-btn primary">+ Register</button>
+      </div>
+    </div>
+    <div class="community-body" id="community-body"></div>
+  </div>
+
+  <!-- ── OPERATIONS ── -->
+  <div class="view" id="view-ops">
+    <div class="view-header">
+      <div class="vh-left">
+        <div class="vh-eyebrow">Governance Layer</div>
+        <div class="vh-title">Operations Centre</div>
+        <div class="vh-sub">Open issues, verification queue, governance decisions, and infrastructure reports.</div>
+      </div>
+      <div class="vh-right">
+        <button class="vh-btn">Export Report</button>
+        <button class="vh-btn primary">+ Report Issue</button>
+      </div>
+    </div>
+    <div class="ops-body" id="ops-body"></div>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /app -->
+<div id="map-tooltip"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA — LOCATIONS (from Atlas)
+// ══════════════════════════════════════════
+const LOCATIONS = [
+  {id:'sp',name:"Stars & Pines",cat:"Hotel",zone:"A",emoji:"🏠",svgX:430,svgY:305,
+   desc:"Mountain house on Crank's Ridge for seekers, writers, wanderers. Boutique property with dorm beds and private rooms. In-house chef. Elevation ~1,645m.",
+   notes:"Room 3 has the best sunrise. The unmarked ridge trail starts at the gate. Owners Rajat and Raman run full digital operations.",
+   gmaps:"https://maps.google.com/?q=29.632,79.648",
+   facts:{rooms:"3 types",altitude:"~1,645m",wifi:"Yes",price:"₹2,640–5,800/night"}},
+  {id:"happy-hippies",name:"Happy Hippies Hostel",cat:"Hotel",zone:"A",emoji:"🎒",svgX:410,svgY:315,
+   desc:"Budget backpacker accommodation on the C-Belt corridor. Walk-in friendly. One of the original budget stays on the ridge.",
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Happy+Hippies"},
+  {id:"cranks-cafe",name:"Crank's Ridge Café",cat:"Cafe",zone:"A",emoji:"☕",svgX:445,svgY:300,
+   desc:"The original ridge café. Order the momos, stay for the chai. The owner knows everyone who has passed through Crank's Ridge in thirty years. A living archive.",
+   notes:"Go before 9 AM to see it quiet. Ask the owner about the ridge's hippie era — 1960s–1980s.",
+   gmaps:"https://maps.google.com/?q=Cranks+Ridge+Cafe+Kasar+Devi"},
+  {id:"vibestay",name:"Vibestay Kasar Devi",cat:"Homestay",zone:"A",emoji:"🏡",svgX:400,svgY:322,
+   desc:"Well-reviewed homestay on the ridge. Listed on Airbnb and TripAdvisor.",
+   notes:"Primary water source unknown — pending field verification.",
+   gmaps:"https://maps.google.com/?q=Vibestay+Kasar+Devi"},
+  {id:"ridge-trail",name:"The Ridge Walk (Unmarked)",cat:"Trail",zone:"B",emoji:"🥾",svgX:470,svgY:285,
+   desc:"Two-hour trail starting at the Stars & Pines gate. Not marked on any map. Ends at a viewpoint that makes most people extend their stay.",
+   notes:"Ask at Stars & Pines desk for the route. Best October–March. Return before dusk.",
+   gmaps:"https://maps.google.com/?q=Cranks+Ridge+Trail+Kasar+Devi"},
+  {id:"ridge-viewpoint",name:"Crank's Ridge Viewpoint",cat:"Viewpoint",zone:"B",emoji:"👁",svgX:490,svgY:278,
+   desc:"Primary viewpoint. On clear October–March days, the Nanda Devi range appears in full. Van Allen Belt magnetic anomaly at this location.",
+   notes:"Best at 5:45 AM with clear sky. The anomaly here attracted 1960s spiritual seekers.",
+   gmaps:"https://maps.google.com/?q=Cranks+Ridge+Viewpoint+Almora",
+   facts:{sunrise:"5:45 AM Oct–Mar",view:"Nanda Devi Range",altitude:"~2,116m",anomaly:"Van Allen Belt"}},
+  {id:"van-allen",name:"Van Allen Homestay",cat:"Homestay",zone:"B",emoji:"🌀",svgX:462,svgY:290,
+   desc:"Homestay with operational 900,000L rainwater harvesting system — the most advanced private water infrastructure on the ridge.",
+   notes:"RWH generates 200–300L/day. Full occupancy needs ~4,000L/day. Tanker backup ₹1,200–1,300/2kL.",
+   gmaps:"https://maps.google.com/?q=Van+Allen+Homestay+Kasar+Devi",
+   facts:{rwh:"900,000L",output:"200–300L/day",tanker:"₹1,200–1,300/2kL",gov_subsidy:"Available"}},
+  {id:"gadholi-village",name:"Gadholi Village",cat:"Village",zone:"C",emoji:"🏘",svgX:290,svgY:430,
+   desc:"Traditional Kumaoni village in the lower belt. Local homes, community institutions, organic farmland. Gadholi water infrastructure serves wider area.",
+   notes:"Gadholi residents reportedly incur costs for infrastructure serving other areas.",
+   gmaps:"https://maps.google.com/?q=Gadholi+Kasar+Devi+Almora"},
+  {id:"mat-village",name:"Mat Village",cat:"Village",zone:"C",emoji:"🏘",svgX:270,svgY:445,
+   desc:"Small village in the Gadholi-Mat cluster. Connected to local water and community systems.",
+   notes:"Village panchayat may have spring maintenance records and pipeline repair history.",
+   gmaps:"https://maps.google.com/?q=Mat+Village+Almora"},
+  {id:"panchayat",name:"Gram Panchayat Kasar",cat:"Local Service",zone:"C",emoji:"🏛",svgX:280,svgY:440,
+   desc:"Local government body for village-level water decisions, spring maintenance, and community resource allocation.",
+   notes:"Panchayat head is the key contact for spring ownership, pipeline repair schedules, and water rights.",
+   gmaps:"https://maps.google.com/?q=Gram+Panchayat+Kasar+Devi"},
+  {id:"kasar-kitchen",name:"Kasar Kitchen",cat:"Restaurant",zone:"D",emoji:"🍲",svgX:600,svgY:345,
+   desc:"Local restaurant in the Ram Singh Mehra Belt. Known for Kumaoni cuisine.",
+   notes:"Ask about seasonal dishes — the rhododendron chutney is legendary.",
+   gmaps:"https://maps.google.com/?q=Kasar+Kitchen+Almora"},
+  {id:"kasar-heart",name:"Kasar Heart",cat:"Creative Space",zone:"D",emoji:"🎨",svgX:580,svgY:350,
+   desc:"Creative and community space in the Ram Singh Mehra belt. Hub for art residencies, local musicians, and community events.",
+   gmaps:"https://maps.google.com/?q=Kasar+Heart+Almora"},
+  {id:"kasar-temple",name:"Kasar Devi Temple",cat:"Temple",zone:"E",emoji:"🛕",svgX:515,svgY:235,
+   desc:"Ancient temple dedicated to Goddess Kasar Devi at the crest of Crank's Ridge. Documented magnetic anomaly. Visited by Swami Vivekananda in 1890.",
+   notes:"Go before 7 AM. The silence at dawn is unlike anywhere else on the ridge. Shoes off at entry.",
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Temple+Almora",
+   facts:{deity:"Kasar Devi",era:"Ancient",visited:"Swami Vivekananda 1890",anomaly:"Van Allen Belt"}},
+  {id:"bright-end-corner",name:"Bright End Corner",cat:"Viewpoint",zone:"E",emoji:"✨",svgX:520,svgY:225,
+   desc:"Historic viewpoint above the temple. Beloved by artists and spiritual community. Bob Dylan, Cat Stevens, Allen Ginsberg passed through in the 1960s–70s.",
+   gmaps:"https://maps.google.com/?q=Bright+End+Corner+Almora"},
+  {id:"chitai-temple",name:"Chitai Temple (Gollu Devata)",cat:"Temple",zone:"H",emoji:"🔔",svgX:200,svgY:480,
+   desc:"Thousands of bells and handwritten wishes for Gollu Devata — the Kumaoni deity of justice. An essential hour.",
+   notes:"The sound of thousands of bells in wind is remarkable. Read the wishes attached to the fence.",
+   gmaps:"https://maps.google.com/?q=Chitai+Temple+Almora",
+   facts:{deity:"Gollu Devata",specialty:"Justice deity",signature:"Thousands of bells"}},
+  {id:"binsar-sanctuary",name:"Binsar Wildlife Sanctuary",cat:"Forest Route",zone:"F",emoji:"🌲",svgX:780,svgY:200,
+   desc:"Dense oak forest, zero-light zone, panoramic Himalayan views. No light pollution — the Milky Way is visible. A full day worth taking.",
+   notes:"The rhododendron bloom in March-April is extraordinary.",
+   gmaps:"https://maps.google.com/?q=Binsar+Wildlife+Sanctuary+Uttarakhand",
+   facts:{distance:"35 km",drive:"~1 hour",type:"Zero-light zone",forest:"Oak forest"}},
+  {id:"kosi-pipeline",name:"Kosi Pipeline (Jal Sansthan)",cat:"Water Infrastructure",zone:"G",emoji:"💧",svgX:380,svgY:540,
+   desc:"Primary water supply from Kosi River, pumped uphill to Kasar Devi. Loses significant volume before reaching higher properties.",
+   notes:"CRITICAL: Properties at higher elevation lose water first when pump pressure drops.",
+   gmaps:"https://maps.google.com/?q=Kosi+River+Almora",
+   facts:{source:"Kosi River",operator:"Jal Sansthan",risk:"HIGH — volume loss en route"}},
+  {id:"tank-temple",name:"50,000L Community Tank",cat:"Water Infrastructure",zone:"G",emoji:"🗳",svgX:395,svgY:490,
+   desc:"Storage tank near Kasar Devi Mandir. Three tanks built — two failed due to bad concrete ratios (1-3-5 instead of standard 1-1-2 RCC) and no waterproofing.",
+   notes:"If this tank fails, Zone E properties lose backup storage entirely.",
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Water+Tank",
+   facts:{capacity:"50,000L",condition:"Failing (2 of 3 failed)",reason:"Bad concrete + no waterproofing"}},
+  {id:"spring-naula",name:"Naula (Traditional Spring)",cat:"Water Source",zone:"G",emoji:"🌊",svgX:310,svgY:495,
+   desc:"Traditional Naula step-well spring in the Kasar Devi area. A Naula is a traditional Kumaoni spring structure. Current condition unclear.",
+   notes:"May be shared informal water source for Gadholi-Mat cluster. Needs field verification.",
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Spring",
+   facts:{type:"Naula (step-well)",condition:"Unknown",confidence:"LOW"}},
+  {id:"spring-shruth",name:"Shruth (Mountain Spring Seepage)",cat:"Water Source",zone:"G",emoji:"💦",svgX:390,svgY:470,
+   desc:"Natural spring seepage from the mountain above the ridge. Location and volume unverified — pending field mapping.",
+   notes:"Top of mountain drains within 4 hours after rain — this seepage is the source. RWH highly efficient here.",
+   gmaps:"https://maps.google.com/?q=Kasar+Devi+Mountain+Spring",
+   facts:{type:"Natural seepage",confidence:"LOW",rwh_potential:"HIGH"}},
+  {id:"ila-cafe",name:"ILA Cafe",cat:"Cafe",zone:"A",emoji:"☕",svgX:420,svgY:312,
+   desc:"Conscious café on the ridge. First in Kasar to use a dishwasher (10L/cycle) as a water management tool. On Kosi pipeline, 2-year lease.",
+   notes:"First season requiring tanker backup. Water efficiency model worth replicating.",
+   gmaps:"https://maps.google.com/?q=ILA+Cafe+Kasar+Devi",
+   facts:{water:"Kosi Pipeline",backup:"Tanker (first time)",efficiency:"10L/cycle dishwasher"}},
+  {id:"baba-cafe",name:"Baba Cafe",cat:"Cafe",zone:"D",emoji:"🍵",svgX:560,svgY:352,
+   desc:"Local café run by Baba — key community connector who knows pipeline failures, tanker calls, and supply status across the ridge. A living intelligence node.",
+   notes:"Talk to Baba. He knows who calls tankers, when pipelines fail, what's actually happening.",
+   gmaps:"https://maps.google.com/?q=Baba+Cafe+Kasar+Devi"},
+  {id:"almora-bazaar",name:"Almora Bazaar",cat:"Market",zone:"H",emoji:"🛍",svgX:150,svgY:520,
+   desc:"Old Kumaoni hill-town bazaar 5km from the ridge. Copper shops, wool sellers, and bal mithai considered the best in Kumaon.",
+   notes:"Bal mithai made fresh in the main market lane. Budget 2–3 hours.",
+   gmaps:"https://maps.google.com/?q=Almora+Bazaar+Uttarakhand",
+   facts:{distance:"5 km",specialty:"Bal mithai + copper work"}},
+  {id:"almora-dm",name:"District Magistrate Office",cat:"Local Service",zone:"H",emoji:"🏛",svgX:140,svgY:525,
+   desc:"Office of Anshul Singh IAS, DM Almora. Has committed land for 50 Varka condensation towers proposed for the Kasar area.",
+   notes:"Policy gateway for significant water infrastructure. Varka proposal (₹1.5L/unit) requires DM coordination.",
+   gmaps:"https://maps.google.com/?q=Almora+Collectorate",
+   facts:{dm:"Anshul Singh IAS",as_of:"May 2026",water_role:"Jal Sansthan oversight"}},
+  {id:"the-hosteller",name:"The Hosteller Kasar Devi",cat:"Hotel",zone:"D",emoji:"🏨",svgX:615,svgY:340,
+   desc:"~60-bed backpacker hostel on Upper Binsar Road. Highest water consumption relative to capacity in the area.",
+   gmaps:"https://maps.google.com/?q=The+Hosteller+Kasar+Devi",
+   facts:{beds:"~60",booking:"Booking.com",water:"Pipeline dependent"}},
+  {id:"the-kumaon",name:"The Kumaon",cat:"Hotel",zone:"H",emoji:"🏰",svgX:545,svgY:380,
+   desc:"Premium property (₹5,000+/night). Storage tank is leaking, making it tanker-dependent despite premium status.",
+   notes:"Example: premium status doesn't guarantee water security.",
+   gmaps:"https://maps.google.com/?q=The+Kumaon+Almora",
+   facts:{rate:"₹5,000+/night",water:"Tank leaking → tanker dependent",lesson:"Premium ≠ water secure"}},
+];
+
+const CAT_COLORS = {
+  "Hotel":"#c4813a","Homestay":"#4a8a4a","Cafe":"#e09848","Restaurant":"#c0453a",
+  "Temple":"#9b6b3a","Viewpoint":"#4a9aba","Trail":"#3dc8c0","Water Infrastructure":"#4a9aba",
+  "Water Source":"#4a8a4a","Market":"#c0453a","Forest Route":"#4a8a4a","Village":"#c4813a",
+  "Local Service":"#9b6b3a","Historic Site":"#e8c060","Creative Space":"#e09848"
+};
+const ZONE_COLORS = {A:"#c4813a",B:"#4a8a4a",C:"#4a9aba",D:"#c0453a",E:"#9b6b3a",F:"#3dc8c0",G:"#e8c060",H:"#a06050"};
+const ZONE_NAMES = {
+  A:"C-Belt / Stars & Pines",B:"Crank's Ridge Core",C:"Gadholi / Mat Cluster",
+  D:"Ram Singh Mehra Belt",E:"Temple Belt",F:"Forest & Trails",
+  G:"Water Infrastructure",H:"Greater Kasar"
+};
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let currentView = 'atlas';
+let atlasFilter = 'all';
+let atlasSearch = '';
+let selectedLocId = null;
+let selectedGmaps = '';
+let intelDomain = 'water';
+
+// ══════════════════════════════════════════
+//  VIEW SWITCHING
+// ══════════════════════════════════════════
+const MODULE_NAMES = {atlas:'Atlas',missions:'Missions — Kasar Commons Week',intel:'Intelligence',community:'Community Registry',ops:'Operations Centre'};
+function setView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.rail-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('rail-'+v).classList.add('active');
+  document.getElementById('module-name').textContent = MODULE_NAMES[v];
+  currentView = v;
+}
+
+// ══════════════════════════════════════════
+//  ATLAS
+// ══════════════════════════════════════════
+function getFilteredLocs() {
+  return LOCATIONS.filter(l => {
+    if(atlasFilter !== 'all' && l.cat !== atlasFilter) return false;
+    if(atlasSearch) {
+      const q = atlasSearch.toLowerCase();
+      if(!l.name.toLowerCase().includes(q) && !l.cat.toLowerCase().includes(q) && !l.zone.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderAtlasList() {
+  const locs = getFilteredLocs();
+  const list = document.getElementById('as-list');
+  document.getElementById('as-count').textContent = `${locs.length} of ${LOCATIONS.length} locations`;
+  const byZone = {};
+  locs.forEach(l => { if(!byZone[l.zone]) byZone[l.zone]=[]; byZone[l.zone].push(l); });
+  list.innerHTML = Object.keys(byZone).sort().map(z => `
+    <div class="zone-label">
+      <div class="zone-dot" style="background:${ZONE_COLORS[z]}"></div>
+      Zone ${z} — ${ZONE_NAMES[z]}
+    </div>
+    ${byZone[z].map(l => `
+      <div class="loc-row${l.id===selectedLocId?' active':''}" onclick="selectLoc('${l.id}')">
+        <div class="loc-emoji" style="background:${CAT_COLORS[l.cat]}22">${l.emoji}</div>
+        <div class="loc-info">
+          <div class="loc-name">${l.name}</div>
+          <div class="loc-meta">${l.cat} · Zone ${l.zone}</div>
+        </div>
+      </div>`).join('')}
+  `).join('');
+}
+
+function renderMapPins() {
+  const g = document.getElementById('map-pins');
+  g.innerHTML = '';
+  LOCATIONS.forEach(l => {
+    const color = CAT_COLORS[l.cat] || '#c4813a';
+    const isSelected = l.id === selectedLocId;
+    const g2 = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g2.setAttribute('class','map-pin');
+    g2.setAttribute('data-id',l.id);
+    g2.setAttribute('transform',`translate(${l.svgX},${l.svgY})`);
+    g2.innerHTML = `
+      <circle r="${isSelected?14:8}" fill="${color}" opacity="${isSelected?0.25:0.15}" class="pin-pulse"/>
+      <circle r="${isSelected?6:4}" fill="${color}" opacity="${isSelected?1:0.85}" filter="url(#pin-glow)"/>
+      <text x="7" y="4" class="pin-label">${l.emoji}</text>`;
+    g2.addEventListener('click', ()=>selectLoc(l.id));
+    g2.addEventListener('mouseenter', e => {
+      const t = document.getElementById('map-tooltip');
+      t.textContent = l.name; t.style.display = 'block';
+      t.style.left = e.clientX+'px'; t.style.top = (e.clientY-28)+'px';
+    });
+    g2.addEventListener('mouseleave', ()=>{ document.getElementById('map-tooltip').style.display='none'; });
+    g.appendChild(g2);
+  });
+}
+
+function renderZoneLegend() {
+  const el = document.getElementById('zone-legend');
+  el.innerHTML = Object.entries(ZONE_NAMES).map(([z,n]) => `
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+      <div style="width:6px;height:6px;border-radius:50%;background:${ZONE_COLORS[z]};flex-shrink:0;"></div>
+      <span style="font-size:0.5rem;color:rgba(255,255,255,0.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;">${z} — ${n}</span>
+    </div>`).join('');
+}
+
+function selectLoc(id) {
+  selectedLocId = id;
+  const loc = LOCATIONS.find(l => l.id===id);
+  if(!loc) return;
+  selectedGmaps = loc.gmaps || '';
+  renderMapPins();
+  renderAtlasList();
+  const detail = document.getElementById('atlas-detail');
+  detail.classList.add('open');
+  document.getElementById('ad-hero').textContent = loc.emoji;
+  document.getElementById('ad-cat').textContent = `${loc.cat} · Zone ${loc.zone}`;
+  document.getElementById('ad-name').textContent = loc.name;
+  let html = `<div class="ad-desc">${loc.desc}</div>`;
+  if(loc.notes) html += `<div class="ad-section">Field Notes</div><div class="ad-note">${loc.notes}</div>`;
+  if(loc.facts) {
+    html += `<div class="ad-section">Data</div><div class="ad-facts">`;
+    Object.entries(loc.facts).forEach(([k,v]) => {
+      html += `<div class="ad-fact"><div class="ad-fact-val">${v}</div><div class="ad-fact-key">${k.replace(/_/g,' ')}</div></div>`;
+    });
+    html += `</div>`;
+  }
+  document.getElementById('ad-body').innerHTML = html;
+}
+
+function closeDetail() {
+  document.getElementById('atlas-detail').classList.remove('open');
+  selectedLocId = null;
+  renderMapPins();
+  renderAtlasList();
+}
+
+function openGmaps() { if(selectedGmaps) window.open(selectedGmaps,'_blank'); }
+
+function setAtlasFilter(btn, val) {
+  document.querySelectorAll('.as-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  atlasFilter = val;
+  renderAtlasList();
+}
+
+function atlasFilter_fn() {
+  atlasSearch = document.getElementById('atlas-search').value;
+  renderAtlasList();
+}
+document.getElementById('atlas-search').addEventListener('input', atlasFilter_fn);
+
+// ══════════════════════════════════════════
+//  MISSIONS
+// ══════════════════════════════════════════
+const MISSIONS = {
+  day1: {
+    label:"Day 1", name:"Observe", tag:"Map Hotspots · Assign Zones · Register Participants", color:"#4a9aba",
+    cards:[
+      {icon:"🗺",badge:"Field",title:"Map 3 Unrecorded Places",desc:"Walk your zone. Find and photograph places not yet on the Atlas — a spring, a shortcut, a waste hotspot.",type:"Mapping",status:"open"},
+      {icon:"🗑",badge:"Survey",title:"Photograph Waste Hotspots",desc:"Document the 3 worst waste accumulation points in your zone. Precise location. Current condition.",type:"Cleanup",status:"open"},
+      {icon:"📋",badge:"Register",title:"Onboard 5 Volunteers",desc:"Bring five people into the system. Each receives an Explorer ID and a mission card.",type:"Community",status:"open"},
+      {icon:"💧",badge:"Water",title:"Locate a Water Asset",desc:"Find a spring, tank, pipeline access point, or tanker stand. Photograph and GPS it.",type:"Water",status:"open"},
+      {icon:"📸",badge:"Archive",title:"Document a Historical Site",desc:"Photograph a heritage element — old wall, temple detail, ancient path, agricultural terrace.",type:"History",status:"open"},
+    ]
+  },
+  day2: {
+    label:"Day 2", name:"Act", tag:"Cleanup · Segregation · School & Business Participation", color:"#c4813a",
+    cards:[
+      {icon:"♻",badge:"Cleanup",title:"Zone Cleanup — Assigned Area",desc:"Your zone captain leads collection. Segregate plastic, glass, organic. Everything goes to the edge.",type:"Cleanup",status:"open"},
+      {icon:"🎒",badge:"Schools",title:"Youth Mission — Schools Network",desc:"Children photograph their neighbourhood for the Atlas. Each school team submits a zone report.",type:"Community",status:"open"},
+      {icon:"🏪",badge:"Business",title:"Verify a Business",desc:"Confirm name, category, water source, operating status, contact. Add to the Community Registry.",type:"Mapping",status:"open"},
+      {icon:"🌊",badge:"Water",title:"Interview a Water Stakeholder",desc:"Where does your water come from? What happens when it fails? Who else depends on it?",type:"Water",status:"open"},
+      {icon:"🎨",badge:"Transform",title:"Paint a Dustbin",desc:"With your zone team, paint and label the waste collection points in your area.",type:"Cleanup",status:"open"},
+    ]
+  },
+  day3: {
+    label:"Day 3", name:"Transform", tag:"Continue Cleanup · Art from Waste · Build Installations", color:"#4a8a4a",
+    cards:[
+      {icon:"🏗",badge:"Install",title:"Place Children's Messages in the Forest",desc:"Printed on reclaimed wood. Dina Bani Ground. Sunset Point. Where people throw garbage — place messages from kids who live here.",type:"Community",status:"open"},
+      {icon:"🗂",badge:"Sort",title:"Sort and Document Collected Materials",desc:"Weigh and record everything from Days 1–2. What's usable? What's art material? What needs disposal?",type:"Cleanup",status:"open"},
+      {icon:"📖",badge:"Story",title:"Record a Local Story",desc:"Interview a long-time resident. Record a story about the place — old or recent. Add to the Story Atlas.",type:"History",status:"open"},
+      {icon:"💡",badge:"Mapping",title:"Interview a Resident",desc:"How long have you lived here? What has changed? What do you want to preserve?",type:"Community",status:"open"},
+      {icon:"🔍",badge:"Verify",title:"Verify an Atlas Entry",desc:"Take an existing entry. Go there. Confirm it still exists and the data is accurate. Mark verified.",type:"Mapping",status:"open"},
+    ]
+  },
+  day4: {
+    label:"Day 4", name:"Gratitude", tag:"Recognition · Children's Exhibition · Waste-to-Art · Storytelling · Community Meal", color:"#9b6b3a",
+    cards:[
+      {icon:"🏆",badge:"Recognition",title:"Zone Captain Report",desc:"Each zone captain presents: what was mapped, what was cleaned, what changed. Public record.",type:"Community",status:"open"},
+      {icon:"🎭",badge:"Exhibition",title:"Children's Waste-Art Show",desc:"Mementos made from collected waste, displayed and gifted. The material completes its loop.",type:"Community",status:"open"},
+      {icon:"📊",badge:"Atlas",title:"Live Dashboard Update",desc:"All collected data goes live. Businesses verified. Water assets mapped. Stories published.",type:"Mapping",status:"open"},
+      {icon:"🌱",badge:"Commit",title:"Future Commitments Board",desc:"Each participant writes one thing they will continue doing after the event ends.",type:"Community",status:"open"},
+    ]
+  }
+};
+
+function renderMissions() {
+  const body = document.getElementById('missions-body');
+  let count = 0;
+  body.innerHTML = Object.values(MISSIONS).map(day => {
+    count += day.cards.length;
+    return `<div class="day-block">
+      <div class="day-header">
+        <div class="day-num" style="color:${day.color};border-color:${day.color}22;">${day.label}</div>
+        <div class="day-info">
+          <div class="day-name">${day.name}</div>
+          <div class="day-tag">${day.tag}</div>
+        </div>
+      </div>
+      <div class="day-cards">
+        ${day.cards.map(c => `
+          <div class="mission-card" style="color:${day.color}">
+            <div class="mc-top">
+              <div class="mc-icon">${c.icon}</div>
+              <div class="mc-badge" style="opacity:0.85">${c.badge}</div>
+            </div>
+            <div class="mc-title">${c.title}</div>
+            <div class="mc-desc">${c.desc}</div>
+            <div class="mc-meta">
+              <div class="mc-status">
+                <div class="mc-dot" style="background:${day.color};opacity:0.7"></div>
+                ${c.type}
+              </div>
+              <span>${c.status === 'open' ? 'Available' : 'Completed'}</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('ms-open').textContent = count;
+}
+
+// ══════════════════════════════════════════
+//  INTELLIGENCE
+// ══════════════════════════════════════════
+const INTEL_DOMAINS = [
+  {id:'water',name:'Water',icon:'💧',status:'7 nodes mapped',color:'#4a9aba'},
+  {id:'waste',name:'Waste',icon:'♻',status:'3 hotspots identified',color:'#c4813a'},
+  {id:'trails',name:'Trails',icon:'🥾',status:'Pending field data',color:'#4a8a4a'},
+  {id:'heritage',name:'Heritage',icon:'🏯',status:'4 sites documented',color:'#9b6b3a'},
+  {id:'stakeholders',name:'Stakeholders',icon:'👥',status:'12 mapped',color:'#e8c060'},
+];
+
+const WATER_GRAPH = [
+  {icon:'🌧',name:'Rainwater / Mountain Seepage',conf:'LOW',color:'#4a9aba',
+   desc:'Natural recharge from monsoon and mountain seepage (Shruth). Volume unverified. Disappears from mountaintop within 4 hours of rain.',
+   deps:['Shruth Spring','Van Allen RWH','Seasonal']},
+  {type:'connector',style:'water'},
+  {icon:'🌊',name:'Kosi River Pipeline (Jal Sansthan)',conf:'HIGH',color:'#4a9aba',
+   desc:'Primary engineered supply. Pumped uphill from Kosi. Loses significant volume in transit. Higher-elevation properties lose water first when pressure drops.',
+   deps:['ILA Cafe','Temple Tank','The Hosteller','Van Allen (partial)'],
+   risk:'HIGH: pressure-dependent, single point of failure for 80% of ridge properties'},
+  {type:'connector',style:'risk'},
+  {icon:'🗳',name:'50,000L Community Tank (Temple Area)',conf:'HIGH',color:'#e8c060',
+   desc:'Three tanks built by government. Two have already failed — bad concrete ratios (1-3-5 instead of standard 1-1-2 RCC) and no waterproofing applied.',
+   deps:['Zone E properties','Temple operations'],
+   risk:'CRITICAL: 2 of 3 tanks already failed. If third fails, Zone E has no buffer storage.'},
+  {type:'connector',style:'risk'},
+  {icon:'🚛',name:'Tanker Backup (₹1,200–1,300/2kL)',conf:'HIGH',color:'#c0453a',
+   desc:'Last resort for all properties. First time ILA Cafe required tanker in 2025–26 season. Van Allen always needs tanker at peak occupancy. The Kumaon: leaking tank makes this the primary source.',
+   deps:['Van Allen','ILA Cafe','The Kumaon','Peak season all properties']},
+];
+
+const INVESTIGATION_FRAMES = [
+  {icon:'☕',name:'Café or Business',questions:['Where do customers come from?','What happens if business drops by 50%?','Who else depends on this business?','What inputs does it depend on?']},
+  {icon:'🥾',name:'Trail or Path',questions:['Where does it connect from and to?','What happens if blocked or overgrown?','Who uses it — locals, visitors, both?','Who maintains it currently?']},
+  {icon:'💧',name:'Water Asset',questions:['Where does it come from?','What happens if it fails or dries?','Who depends on it — and do they know each other?','What is the failure recovery path?']},
+  {icon:'🏘',name:'Village or Community',questions:['What services does it provide to the wider area?','What does it depend on from outside?','What would change if 20% of residents left?','Who are the connectors people go to first?']},
+];
+
+function renderIntelDomains() {
+  document.getElementById('intel-domains').innerHTML = INTEL_DOMAINS.map(d => `
+    <div class="intel-domain${d.id===intelDomain?' active':''}" onclick="setIntelDomain('${d.id}')">
+      <div class="id-icon" style="background:${d.color}22">${d.icon}</div>
+      <div class="id-info">
+        <div class="id-name">${d.name}</div>
+        <div class="id-status" style="color:${d.color}">${d.status}</div>
+      </div>
+    </div>`).join('');
+}
+
+function setIntelDomain(id) {
+  intelDomain = id;
+  renderIntelDomains();
+  renderIntelMain();
+}
+
+function renderIntelMain() {
+  const main = document.getElementById('intel-main');
+  if(intelDomain === 'water') {
+    main.innerHTML = `
+      <div class="intel-section">
+        <div class="is-header"><div class="is-title">Water Intelligence — Kasar Devi</div><div class="is-sub">Dependency Graph</div></div>
+        ${WATER_GRAPH.map(node => {
+          if(node.type === 'connector') return `<div class="graph-connector ${node.style}"></div>`;
+          return `<div class="graph-node">
+            ${node.risk ? `<div class="risk-banner"><div class="risk-icon">⚠</div>${node.risk}</div>` : ''}
+            <div class="gn-top">
+              <div class="gn-icon">${node.icon}</div>
+              <div class="gn-name">${node.name}</div>
+              <div class="gn-conf conf-${node.conf==='HIGH'?'high':node.conf==='LOW'?'low':'med'}">${node.conf}</div>
+            </div>
+            <div class="gn-desc">${node.desc}</div>
+            <div class="gn-deps">${node.deps.map(d=>`<span class="gn-dep">${d}</span>`).join('')}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="intel-section">
+        <div class="is-header"><div class="is-title">Universal Investigation Framework</div><div class="is-sub">Atlas Methodology</div></div>
+        <div style="font-size:0.75rem;color:var(--slate);line-height:1.7;margin-bottom:14px;">Every entity in Kasar Commons is investigated with the same three questions: <em style="color:var(--mist)">Where does it come from? What happens if it fails? Who else depends on it?</em> This makes everything graphable.</div>
+        ${INVESTIGATION_FRAMES.map(f => `
+          <div class="inv-frame">
+            <div class="inv-head">${f.icon} ${f.name}</div>
+            <div class="inv-body">
+              ${f.questions.map(q=>`<div class="inv-q">${q}</div>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>`;
+  } else {
+    main.innerHTML = `<div style="padding:40px;text-align:center;color:var(--slate);">
+      <div style="font-size:2rem;margin-bottom:12px;">${INTEL_DOMAINS.find(d=>d.id===intelDomain)?.icon}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1rem;color:var(--mist);margin-bottom:8px;">${INTEL_DOMAINS.find(d=>d.id===intelDomain)?.name} Intelligence</div>
+      <div style="font-size:0.75rem;line-height:1.6;">Field data collection in progress. This domain will populate as missions are completed during Kasar Commons Week.</div>
+    </div>`;
+  }
+}
+
+// ══════════════════════════════════════════
+//  COMMUNITY
+// ══════════════════════════════════════════
+const COMMUNITY = {
+  nodes: [
+    {id:'SB-001',name:'Studio Bugyal',role:'Stewardship Node',avatar:'🏛',
+     desc:'Verification, design, open source repo, data stewardship, and quest creation. Mission Control for Kasar Commons.',
+     tags:['clay','pine','water'],tagLabels:['Verification','Design','Data']},
+    {id:'SP-002',name:'Stars & Pines',role:'Explorer Hub',avatar:'🏠',
+     desc:'Explorer onboarding, visitor participation, artifact hosting, and community discovery. Primary public-facing node.',
+     tags:['clay','pine'],tagLabels:['Onboarding','Missions']},
+    {id:'KH-003',name:'Kasar Heart',role:'Creative Space',avatar:'🎨',
+     desc:'Art residencies, community events, cultural programming. Story collection and local creative network.',
+     tags:['clay'],tagLabels:['Culture']},
+    {id:'PC-004',name:'Gram Panchayat Kasar',role:'Governance Node',avatar:'🏛',
+     desc:'Village-level governance. Key contact for spring ownership, pipeline repairs, formal water rights, and land decisions.',
+     tags:['water'],tagLabels:['Governance']},
+    {id:'JS-005',name:'Jal Sansthan, Almora',role:'Infrastructure Agency',avatar:'💧',
+     desc:'Primary water supply authority. Manages Kosi pipeline. Contact for repairs, complaints, and new connections.',
+     tags:['water'],tagLabels:['Water']},
+    {id:'DM-006',name:'DM Office, Almora',role:'Policy Gateway',avatar:'🏢',
+     desc:'Anshul Singh IAS. Committed land for 50 Varka condensation towers. All major infrastructure decisions go through here.',
+     tags:['water','pine'],tagLabels:['Policy','Infrastructure']},
+    {id:'KIT-007',name:'Kasar Kitchen',role:'Community Node',avatar:'🍲',
+     desc:'Food service, community gathering, local intelligence. Rest stop and information point in the Ram Singh Mehra belt.',
+     tags:['clay'],tagLabels:['Hospitality']},
+    {id:'VAN-008',name:'Van Allen Homestay',role:'Water Pioneer',avatar:'🌀',
+     desc:'Only operational private RWH (900,000L) on the ridge. Model for water resilience. Proof that the system works.',
+     tags:['water','pine'],tagLabels:['RWH Model','Pioneer']},
+  ],
+  schools: [
+    {id:'SCH-001',name:'Ram Sikh School',role:'Youth Network',avatar:'🏫',
+     desc:'Secondary school. Key node for youth participation in cleanup and documentation missions.',
+     tags:['pine'],tagLabels:['Youth']},
+    {id:'SCH-002',name:'Reena Pandey School',role:'Youth Network',avatar:'🏫',
+     desc:'Middle school. Art and story collection focus during Kasar Commons Week.',
+     tags:['pine'],tagLabels:['Youth']},
+  ]
+};
+
+function renderCommunity() {
+  document.getElementById('community-body').innerHTML = `
+    <div style="margin-bottom:24px;">
+      <div class="section-header">
+        <div class="section-title">Organizations & Nodes</div>
+        <div class="section-count">${COMMUNITY.nodes.length} registered</div>
+      </div>
+      <div class="community-grid">
+        ${COMMUNITY.nodes.map(e => `
+          <div class="entity-card">
+            <div class="ec-top">
+              <div class="ec-avatar" style="background:var(--ink3)">${e.avatar}</div>
+              <div class="ec-id-block">
+                <div class="ec-name">${e.name}</div>
+                <div class="ec-role">${e.role}</div>
+              </div>
+              <div class="ec-id">${e.id}</div>
+            </div>
+            <div class="ec-desc">${e.desc}</div>
+            <div class="ec-tags">
+              ${e.tags.map((t,i) => `<span class="ec-tag ${t}">${e.tagLabels[i]}</span>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="section-header">
+        <div class="section-title">Youth Network — Schools</div>
+        <div class="section-count">${COMMUNITY.schools.length} schools</div>
+      </div>
+      <div class="community-grid">
+        ${COMMUNITY.schools.map(e => `
+          <div class="entity-card">
+            <div class="ec-top">
+              <div class="ec-avatar" style="background:var(--ink3)">${e.avatar}</div>
+              <div class="ec-id-block">
+                <div class="ec-name">${e.name}</div>
+                <div class="ec-role">${e.role}</div>
+              </div>
+              <div class="ec-id">${e.id}</div>
+            </div>
+            <div class="ec-desc">${e.desc}</div>
+            <div class="ec-tags"><span class="ec-tag pine">${e.tagLabels[0]}</span></div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div style="margin-top:24px;background:var(--ink2);border:1px solid var(--border);border-radius:10px;padding:20px;">
+      <div class="section-title" style="margin-bottom:4px;">Identity Schema</div>
+      <div style="font-size:0.75rem;color:var(--slate);line-height:1.6;margin-bottom:14px;">The token system from Stars & Pines operations becomes a lightweight community identity layer.</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;">
+        ${[['Explorer ID','Visitors & participants in events'],['Custodian ID','Zone captains & data verifiers'],['Resident ID','Long-term community members'],['Business ID','Registered enterprises & nodes']].map(([t,d]) => `
+          <div style="background:var(--ink3);border:1px solid var(--border);border-radius:8px;padding:12px;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--clay);margin-bottom:4px;">${t}</div>
+            <div style="font-size:0.7rem;color:var(--slate);line-height:1.4;">${d}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════
+//  OPERATIONS
+// ══════════════════════════════════════════
+const ISSUES = [
+  {sev:'red',text:'50,000L community tank (Temple Area) — 2 of 3 tanks failed, structural failure risk on third',zone:'Zone G'},
+  {sev:'red',text:'Kosi Pipeline pressure insufficient to fill tank in single day at peak season',zone:'Zone G'},
+  {sev:'orange',text:'The Kumaon premium property — storage tank leaking, full tanker dependency',zone:'Zone H'},
+  {sev:'orange',text:'Gadholi village incurring infrastructure costs for systems serving wider area — unresolved',zone:'Zone C'},
+  {sev:'orange',text:'ILA Cafe required tanker water for first time 2025–26 season — pipeline reliability declining',zone:'Zone A'},
+  {sev:'yellow',text:'Shruth spring (mountain seepage) — location and volume unverified, pending field mapping',zone:'Zone G'},
+  {sev:'yellow',text:'Naula traditional spring — condition unknown, seasonal drying risk unassessed',zone:'Zone G'},
+];
+
+function renderOps() {
+  document.getElementById('ops-body').innerHTML = `
+    <div class="ops-grid">
+      <div class="ops-card">
+        <div class="oc-head">
+          <div class="oc-icon">⚠</div>
+          <div class="oc-title">Open Issues</div>
+          <div class="oc-badge badge-open">${ISSUES.length} open</div>
+        </div>
+        ${ISSUES.map(i => `
+          <div class="issue-row">
+            <div class="issue-sev" style="background:${i.sev==='red'?'#c0453a':i.sev==='orange'?'#e09848':'#e8c060'}"></div>
+            <div class="issue-text">${i.text}</div>
+            <div class="issue-zone">${i.zone}</div>
+          </div>`).join('')}
+      </div>
+      <div class="ops-card">
+        <div class="oc-head">
+          <div class="oc-icon">✓</div>
+          <div class="oc-title">Verification Queue</div>
+          <div class="oc-badge badge-pending">Pending</div>
+        </div>
+        ${['Shruth spring location','Naula traditional spring','Gadholi-Binsar pipeline routing','Mat Village water source','Vibestay water supply type','KMVN government water connection'].map(item => `
+          <div class="issue-row">
+            <div class="issue-sev" style="background:var(--slate)"></div>
+            <div class="issue-text">${item}</div>
+            <div class="issue-zone" style="color:var(--signal)">Unverified</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="ops-governance">
+      <div class="section-title" style="margin-bottom:14px;">Governance Overview</div>
+      ${[
+        ['Platform','Kasar Commons — Open Source Digital Twin'],
+        ['Steward','Studio Bugyal'],
+        ['Explorer Hub','Stars & Pines'],
+        ['Data Model','Atlas · Missions · Intelligence · Community · Operations'],
+        ['Identity','Explorer / Custodian / Resident / Business IDs'],
+        ['Event','Kasar Commons Week — 4 Days, 24 Missions'],
+        ['Long-term','Community-owned infrastructure atlas'],
+        ['Next step','v2 unified schema connecting all five layers'],
+      ].map(([k,v]) => `<div class="gov-row"><span class="gov-label">${k}</span><span class="gov-val">${v}</span></div>`).join('')}
+    </div>
+    <div style="background:var(--ink2);border:1px solid rgba(196,129,58,0.2);border-radius:10px;padding:20px;margin-bottom:24px;">
+      <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;color:var(--paper);margin-bottom:8px;">The Long-Term Vision</div>
+      <div style="font-size:0.78rem;color:var(--mist);line-height:1.8;">
+        Open-source digital twin of Kasar Devi, owned by the community.<br>
+        Not a tourism website. Not an NGO portal. Not a game.<br>
+        <span style="color:var(--clay)">The game is simply the mechanism that convinces people to build the digital twin for you.</span>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+function init() {
+  renderAtlasList();
+  renderMapPins();
+  renderZoneLegend();
+  renderMissions();
+  renderIntelDomains();
+  renderIntelMain();
+  renderCommunity();
+  renderOps();
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWAPNIL — The Architecture of a Mind</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+  --void: #050508;
+  --deep: #07070d;
+  --ember: #c8410a;
+  --flame: #e85d1a;
+  --ash: #8a8a9a;
+  --smoke: #3a3a4a;
+  --smoke-lt: #4a4a5e;
+  --ghost: #d4cfc8;
+  --light: #f0ebe3;
+  --reactor: #0d1f16;
+  --reactor-glow: #2d6b45;
+  --gold: #c4a85a;
+  --cold: #1a2a3a;
+  --ice: #6eb3d4;
+  --ice-dim: rgba(110,179,212,0.15);
+  --neural: rgba(200,65,10,0.08);
+  --signal: rgba(200,65,10,0.6);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ember) var(--void);
+}
+
+body {
+  background: var(--void);
+  color: var(--ghost);
+  font-family: 'Libre Baskerville', serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ───────────────────────────── */
+#cursor-outer {
+  position: fixed; top:0; left:0; z-index:99999;
+  pointer-events:none;
+  width:32px; height:32px;
+  border:1px solid rgba(200,65,10,0.6);
+  border-radius:50%;
+  transform: translate(-50%,-50%);
+  transition: width 0.2s, height 0.2s, border-color 0.2s, opacity 0.2s;
+}
+#cursor-inner {
+  position: fixed; top:0; left:0; z-index:99999;
+  pointer-events:none;
+  width:4px; height:4px;
+  background: var(--ember);
+  border-radius:50%;
+  transform: translate(-50%,-50%);
+}
+#cursor-line-h, #cursor-line-v {
+  position: fixed; pointer-events:none; z-index:99998;
+}
+#cursor-line-h {
+  top:50%; left:0; width:100%; height:1px;
+  background: linear-gradient(to right, transparent 0%, rgba(200,65,10,0.04) 40%, rgba(200,65,10,0.12) 50%, rgba(200,65,10,0.04) 60%, transparent 100%);
+  transform: translateY(-50%);
+}
+#cursor-line-v {
+  left:50%; top:0; height:100%; width:1px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(200,65,10,0.04) 40%, rgba(200,65,10,0.12) 50%, rgba(200,65,10,0.04) 60%, transparent 100%);
+  transform: translateX(-50%);
+}
+
+/* ─── NOISE OVERLAY ─────────────────────────────── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9990; opacity:0.45; mix-blend-mode: overlay;
+}
+
+/* ─── SCAN LINE PASS ────────────────────────────── */
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.018) 3px, rgba(0,0,0,0.018) 4px);
+  pointer-events:none; z-index:9989;
+}
+
+/* ─── READING BAR ───────────────────────────────── */
+.reading-bar {
+  position:fixed; top:32px; left:0; height:2px; width:0%;
+  background: linear-gradient(90deg, var(--ember), #e8a030, var(--ember));
+  z-index:901; box-shadow: 0 0 12px rgba(200,65,10,0.8), 0 0 40px rgba(200,65,10,0.2);
+  transition: width 0.05s linear;
+}
+
+/* ─── TICKER ─────────────────────────────────────── */
+.ticker-wrap {
+  position:fixed; top:0; left:0; width:100%; z-index:900;
+  background: rgba(5,5,8,0.96);
+  border-bottom:1px solid rgba(58,58,74,0.8);
+  overflow:hidden; height:32px; display:flex; align-items:center;
+  backdrop-filter: blur(12px);
+}
+.ticker-wrap::before {
+  content:'SYS·ACTIVE';
+  font-family:'Space Mono',monospace; font-size:7px; letter-spacing:4px;
+  color: var(--ember); padding:0 16px; white-space:nowrap; flex-shrink:0;
+  border-right:1px solid var(--smoke); opacity:0.9;
+  animation: status-blink 3s ease-in-out infinite;
+}
+@keyframes status-blink {
+  0%,100%{opacity:0.9} 50%{opacity:0.4}
+}
+.ticker { display:flex; white-space:nowrap; animation: ticker 50s linear infinite; }
+.ticker span {
+  font-family:'Space Mono',monospace; font-size:9px; color:var(--ember);
+  letter-spacing:2.5px; padding:0 32px; text-transform:uppercase;
+}
+.ticker span.dim { color:var(--smoke); padding:0 12px; }
+.ticker span.cold { color:var(--ice); opacity:0.7; }
+@keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ─── SYSTEM CLOCK WIDGET ───────────────────────── */
+.sys-hud {
+  position:fixed; top:44px; right:28px; z-index:850;
+  font-family:'Space Mono',monospace;
+  text-align:right; pointer-events:none;
+  display:flex; flex-direction:column; align-items:flex-end; gap:3px;
+}
+.sys-hud-time {
+  font-size:20px; letter-spacing:3px; color:var(--ember);
+  text-shadow: 0 0 20px rgba(200,65,10,0.5);
+  line-height:1;
+}
+.sys-hud-date { font-size:7px; letter-spacing:3px; color:var(--smoke-lt); text-transform:uppercase; }
+.sys-hud-status { font-size:7px; letter-spacing:2px; color:rgba(110,179,212,0.5); }
+.sys-hud-bars {
+  display:flex; gap:2px; align-items:flex-end; height:10px; margin-top:3px;
+}
+.sys-hud-bar {
+  width:3px; background:var(--ember); border-radius:1px;
+  animation: hud-bar-anim var(--d,0.4s) ease-in-out infinite alternate;
+  opacity:0.5;
+}
+@keyframes hud-bar-anim { from{height:var(--h0,2px)} to{height:var(--h1,10px)} }
+
+/* ─── GLOBAL SECTION ────────────────────────────── */
+section { padding:100px 8vw; position:relative; }
+
+.section-label {
+  font-family:'Space Mono',monospace; font-size:9px; color:var(--ember);
+  letter-spacing:5px; text-transform:uppercase; margin-bottom:60px;
+  display:flex; align-items:center; gap:16px;
+}
+.section-label::before {
+  content:''; width:8px; height:8px;
+  border:1px solid var(--ember); border-radius:50%;
+  flex-shrink:0; opacity:0.6;
+}
+.section-label::after {
+  content:''; flex:1; height:1px;
+  background: linear-gradient(to right, rgba(58,58,74,0.8), transparent);
+}
+
+h2.section-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(40px,7vw,100px);
+  line-height:0.9; color:var(--light); margin-bottom:40px;
+  letter-spacing:1px;
+}
+
+/* ─── DIVIDER ────────────────────────────────────── */
+.divider {
+  position:relative; width:100%; height:1px;
+  background: linear-gradient(to right, transparent, var(--smoke), transparent);
+  overflow:visible;
+}
+.divider::before {
+  content:''; position:absolute; left:50%; top:-4px;
+  transform:translateX(-50%);
+  width:8px; height:8px; background:var(--void);
+  border:1px solid var(--ember); border-radius:50%;
+  box-shadow: 0 0 10px rgba(200,65,10,0.4);
+}
+.divider::after {
+  content:''; position:absolute; left:0; top:0; height:1px; width:0%;
+  background: linear-gradient(90deg, transparent, rgba(200,65,10,0.6), transparent);
+  animation: divider-scan 6s ease-in-out infinite;
+}
+@keyframes divider-scan {
+  0%{left:0;width:0%} 50%{left:0;width:100%} 100%{left:100%;width:0%}
+}
+
+/* ─── HERO ───────────────────────────────────────── */
+#hero {
+  min-height:100vh; display:flex; flex-direction:column;
+  justify-content:center; align-items:flex-start;
+  padding:80px 8vw 60px; position:relative; overflow:hidden;
+}
+
+/* Primary ember grid */
+.hero-grid {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(200,65,10,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,65,10,0.04) 1px, transparent 1px);
+  background-size:80px 80px;
+  animation: grid-drift 20s linear infinite;
+}
+/* Secondary cold micro-grid */
+.hero-grid::after {
+  content:''; position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(110,179,212,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110,179,212,0.015) 1px, transparent 1px);
+  background-size:16px 16px;
+  animation: grid-drift 6s linear infinite reverse;
+}
+@keyframes grid-drift { 0%{background-position:0 0} 100%{background-position:80px 80px} }
+
+/* Radial depth corona */
+.hero-corona {
+  position:absolute; top:50%; left:38%; transform:translate(-50%,-50%);
+  width:140vmax; height:140vmax; pointer-events:none;
+  background: radial-gradient(ellipse at center,
+    rgba(200,65,10,0.03) 0%, rgba(200,65,10,0.015) 30%, transparent 65%);
+  animation: corona-breathe 7s ease-in-out infinite;
+}
+@keyframes corona-breathe { 0%,100%{opacity:0.7;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)} }
+
+/* Cold-lab corner brackets */
+#hero::before {
+  content:''; position:absolute; top:76px; left:6vw;
+  width:56px; height:56px;
+  border-top:1px solid rgba(200,65,10,0.4);
+  border-left:1px solid rgba(200,65,10,0.4);
+}
+#hero::after {
+  content:''; position:absolute; bottom:56px; right:6vw;
+  width:40px; height:40px;
+  border-bottom:1px solid rgba(110,179,212,0.3);
+  border-right:1px solid rgba(110,179,212,0.3);
+}
+
+/* Canvas waveform strip */
+.hero-waveform-strip {
+  position:absolute; bottom:0; left:0; right:0; height:120px;
+  pointer-events:none; opacity:0.25;
+}
+
+/* Telemetry sidebar */
+.hero-telem {
+  position:absolute; right:8vw; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:14px; opacity:0;
+  animation: telem-appear 2s 0.5s ease forwards;
+}
+@keyframes telem-appear { to{opacity:0.4} }
+.telem-row {
+  display:flex; align-items:center; gap:10px;
+  font-family:'Space Mono',monospace; font-size:7px;
+  color:var(--ash); letter-spacing:2px;
+}
+.telem-label { width:88px; text-align:right; text-transform:uppercase; }
+.telem-track {
+  width:72px; height:2px; background:var(--smoke); position:relative; overflow:hidden;
+}
+.telem-fill {
+  position:absolute; left:0; top:0; height:100%;
+  background: linear-gradient(90deg, var(--ember), var(--flame));
+  animation: telem-live 2s ease-in-out infinite alternate;
+}
+@keyframes telem-live { 0%{opacity:0.6} 100%{opacity:1} }
+.telem-val { width:32px; color:var(--ember); font-size:8px; }
+
+.hero-number {
+  font-family:'Space Mono',monospace; font-size:10px; color:var(--ember);
+  letter-spacing:4px; text-transform:uppercase; margin-bottom:32px;
+  position:relative; display:flex; align-items:center; gap:16px;
+}
+.hero-number::before { content:'—'; }
+.hero-number-dot {
+  display:inline-block; width:6px; height:6px; background:var(--ember);
+  border-radius:50%; box-shadow:0 0 10px rgba(200,65,10,0.8);
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+@keyframes dot-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(0.6)} }
+
+h1.hero-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(64px,13vw,200px);
+  line-height:0.88; letter-spacing:-2px; color:var(--light);
+  position:relative; margin-bottom:0;
+}
+h1.hero-title .fire {
+  color:var(--ember); display:inline-block;
+  animation: ember-pulse 3s ease-in-out infinite;
+  position:relative;
+}
+/* Glitch layer on .fire */
+h1.hero-title .fire::before {
+  content:attr(data-g);
+  position:absolute; left:0; top:0;
+  color:var(--ice); opacity:0;
+  clip-path: inset(0 0 100% 0);
+  animation: glitch-hi 9s ease-in-out infinite;
+}
+h1.hero-title .fire::after {
+  content:attr(data-g);
+  position:absolute; left:3px; top:0;
+  color:var(--ember); opacity:0;
+  clip-path: inset(0 0 100% 0);
+  animation: glitch-lo 9s 0.04s ease-in-out infinite;
+}
+@keyframes glitch-hi {
+  0%,88%,100%{opacity:0;clip-path:inset(0 0 100% 0)}
+  89%{opacity:0.7;clip-path:inset(15% 0 60% 0);transform:translateX(-4px)}
+  90%{opacity:0;clip-path:inset(0 0 100% 0)}
+  91%{opacity:0.5;clip-path:inset(70% 0 10% 0);transform:translateX(2px)}
+  92%{opacity:0;clip-path:inset(0 0 100% 0)}
+}
+@keyframes glitch-lo {
+  0%,88%,100%{opacity:0;clip-path:inset(0 0 100% 0)}
+  89%{opacity:0.5;clip-path:inset(55% 0 25% 0);transform:translateX(5px)}
+  90%{opacity:0;clip-path:inset(0 0 100% 0)}
+  91%{opacity:0.3;clip-path:inset(5% 0 80% 0);transform:translateX(-3px)}
+  92%{opacity:0;clip-path:inset(0 0 100% 0)}
+}
+@keyframes ember-pulse {
+  0%,100%{text-shadow:0 0 20px rgba(200,65,10,0.4)}
+  50%{text-shadow:0 0 60px rgba(232,93,26,0.7), 0 0 120px rgba(200,65,10,0.3)}
+}
+
+.hero-sub {
+  font-family:'Libre Baskerville',serif; font-style:italic;
+  font-size: clamp(13px,1.8vw,19px); color:var(--ash);
+  max-width:560px; margin-top:32px; line-height:1.9;
+  position:relative; padding-left:20px;
+  border-left:1px solid rgba(200,65,10,0.25);
+}
+
+.hero-coords {
+  font-family:'Space Mono',monospace; font-size:9px; color:var(--smoke-lt);
+  letter-spacing:3px; margin-top:44px; position:relative;
+  display:flex; flex-wrap:wrap; gap:6px 24px;
+}
+.hero-coords span { color:rgba(110,179,212,0.5); font-size:8px; }
+
+.scroll-indicator {
+  position:absolute; bottom:40px; left:8vw;
+  display:flex; align-items:center; gap:12px;
+  font-family:'Space Mono',monospace; font-size:9px;
+  color:var(--smoke-lt); letter-spacing:3px; text-transform:uppercase;
+}
+.scroll-line {
+  width:48px; height:1px;
+  background: linear-gradient(90deg, var(--ember), rgba(110,179,212,0.5));
+  animation: scroll-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(200,65,10,0.4);
+}
+@keyframes scroll-pulse {
+  0%,100%{width:48px;opacity:0.4} 50%{width:88px;opacity:1}
+}
+
+/* ─── MARQUEE ────────────────────────────────────── */
+.marquee-wrap {
+  overflow:hidden; background:var(--ember); padding:14px 0; position:relative;
+}
+.marquee-wrap::before {
+  content:''; position:absolute; inset:0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(0,0,0,0.08) 79px, rgba(0,0,0,0.08) 80px);
+}
+.marquee-inner { display:flex; white-space:nowrap; animation: marquee 28s linear infinite; }
+.marquee-inner span {
+  font-family:'Bebas Neue',sans-serif; font-size:22px;
+  color:var(--void); letter-spacing:4px; padding:0 36px; text-transform:uppercase; opacity:0.88;
+}
+@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ─── CORE ────────────────────────────────────────── */
+#core { background:var(--deep); }
+
+.core-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:2px; margin-top:60px;
+}
+
+.core-cell {
+  background:var(--void); padding:48px 40px;
+  position:relative; overflow:hidden; transition:background 0.5s;
+}
+.core-cell::before {
+  content:attr(data-n);
+  position:absolute; top:16px; right:20px;
+  font-family:'Bebas Neue',sans-serif; font-size:80px;
+  color:rgba(200,65,10,0.05); line-height:1;
+  transition: color 0.4s, transform 0.6s;
+}
+/* Animated border-scan */
+.core-cell::after {
+  content:''; position:absolute;
+  bottom:0; left:0; height:1px; width:0%;
+  background: linear-gradient(90deg, transparent, var(--ember), rgba(110,179,212,0.4), transparent);
+  transition: width 0.6s ease;
+}
+.core-cell:hover { background:rgba(200,65,10,0.03); }
+.core-cell:hover::after { width:100%; }
+.core-cell:hover::before { color:rgba(200,65,10,0.09); transform:translateY(-4px); }
+
+/* Mini spectral heatmap top-right */
+.cell-heatmap {
+  position:absolute; top:0; right:0; width:64px; height:64px;
+  display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr);
+  gap:1px; opacity:0.15; transition:opacity 0.4s; pointer-events:none;
+}
+.core-cell:hover .cell-heatmap { opacity:0.4; }
+.hm { border-radius:1px; }
+
+/* Signal strength micro-bar */
+.cell-signal-bar {
+  position:absolute; bottom:0; right:0; width:3px;
+  background: linear-gradient(to top, var(--ember), transparent);
+  animation: cell-signal 2s ease-in-out infinite alternate;
+}
+@keyframes cell-signal { 0%{height:20px;opacity:0.3} 100%{height:40px;opacity:0.7} }
+
+.core-cell-label {
+  font-family:'Space Mono',monospace; font-size:8px; color:var(--ember);
+  letter-spacing:4px; text-transform:uppercase; margin-bottom:20px; opacity:0.8;
+}
+.core-cell h3 {
+  font-family:'Bebas Neue',sans-serif; font-size:30px;
+  color:var(--light); line-height:1; margin-bottom:20px; letter-spacing:1px;
+}
+.core-cell p { font-size:13.5px; line-height:1.95; color:var(--ash); }
+.core-cell p em { color:var(--ghost); }
+
+/* ─── TIMELINE ───────────────────────────────────── */
+#timeline { background:var(--void); }
+
+.timeline-track { position:relative; margin-top:60px; }
+/* Main spine with animated flow particle */
+.timeline-track::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:1px;
+  background: linear-gradient(to bottom, var(--ember) 0%, rgba(110,179,212,0.4) 50%, var(--smoke) 80%, transparent 100%);
+}
+.timeline-flow-particle {
+  position:absolute; left:-2px; top:0;
+  width:5px; height:60px; border-radius:3px;
+  background: linear-gradient(to bottom, transparent, var(--ember), transparent);
+  animation: flow-particle 4s ease-in-out infinite;
+  pointer-events:none; z-index:2;
+}
+@keyframes flow-particle {
+  0%{top:0;opacity:0} 5%{opacity:0.8} 90%{opacity:0.8} 100%{top:calc(100% - 60px);opacity:0}
+}
+
+.timeline-event {
+  padding:0 0 80px 60px; position:relative;
+  opacity:0; transform:translateX(-20px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.timeline-event.visible { opacity:1; transform:translateX(0); }
+
+/* Node dot */
+.timeline-event::before {
+  content:''; position:absolute; left:-4px; top:8px;
+  width:9px; height:9px;
+  background:var(--void); border:1px solid var(--ember); border-radius:50%;
+  box-shadow: 0 0 16px rgba(200,65,10,0.5), inset 0 0 4px rgba(200,65,10,0.2);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.timeline-event:hover::before {
+  background:var(--ember);
+  box-shadow: 0 0 28px rgba(200,65,10,0.9);
+}
+/* Node horizontal lead-in */
+.timeline-event::after {
+  content:''; position:absolute; left:5px; top:12px;
+  width:36px; height:1px;
+  background: linear-gradient(90deg, rgba(200,65,10,0.4), transparent);
+}
+
+.timeline-date {
+  font-family:'Space Mono',monospace; font-size:9px; color:var(--ember);
+  letter-spacing:3px; margin-bottom:12px; text-transform:uppercase; opacity:0.75;
+}
+.timeline-event h3 {
+  font-family:'Bebas Neue',sans-serif; font-size:36px;
+  color:var(--light); margin-bottom:8px; letter-spacing:1px;
+}
+.timeline-discovery {
+  font-style:italic; color:var(--gold); font-size:14.5px; margin-bottom:16px;
+  padding-left:16px; border-left:2px solid rgba(196,168,90,0.3);
+}
+.timeline-event p { font-size:13.5px; line-height:1.95; color:var(--ash); max-width:620px; }
+.timeline-event p em { color:var(--ghost); }
+
+/* ─── POEMS ──────────────────────────────────────── */
+#poems { background:var(--deep); }
+
+.poems-container {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:2px; margin-top:60px;
+}
+.poem-card {
+  background:var(--void); padding:40px 36px;
+  position:relative; overflow:hidden; cursor:pointer; transition:all 0.45s;
+}
+/* Ghost waveform bottom */
+.poem-card::before {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:48px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 48'%3E%3Cpolyline fill='none' stroke='rgba(200,65,10,0.08)' stroke-width='1.5' points='0,24 12,10 24,38 36,6 48,30 60,16 72,40 84,8 96,28 108,14 120,36 132,4 144,26 156,18 168,42 180,10 192,32 204,12 216,38 228,6 240,28 252,16 264,40 276,8 288,24 300,24'/%3E%3C/svg%3E") no-repeat bottom / cover;
+  opacity:0; transition:opacity 0.5s;
+}
+.poem-card:hover::before { opacity:1; }
+/* Scan bottom bar */
+.poem-card::after {
+  content:''; position:absolute; bottom:0; left:0; width:0; height:1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transition: width 0.6s ease;
+}
+.poem-card:hover { background:rgba(196,168,90,0.025); }
+.poem-card:hover::after { width:100%; }
+
+/* Card number ghost */
+.poem-card-n {
+  position:absolute; top:12px; right:16px;
+  font-family:'Bebas Neue',sans-serif; font-size:56px;
+  color:rgba(196,168,90,0.04); line-height:1; pointer-events:none;
+}
+.poem-lang {
+  font-family:'Space Mono',monospace; font-size:8px; color:var(--gold);
+  letter-spacing:4px; text-transform:uppercase; margin-bottom:16px; opacity:0.8;
+}
+.poem-card h4 {
+  font-family:'Bebas Neue',sans-serif; font-size:26px;
+  color:var(--light); letter-spacing:1px; margin-bottom:20px;
+}
+.poem-excerpt {
+  font-style:italic; font-size:12.5px; line-height:1.95; color:var(--ash); white-space:pre-line;
+}
+.poem-date {
+  font-family:'Space Mono',monospace; font-size:8px;
+  color:var(--smoke-lt); letter-spacing:2px; margin-top:24px; text-transform:uppercase;
+}
+
+/* ─── SIGNALS ────────────────────────────────────── */
+#signals { background:var(--void); overflow:hidden; }
+/* Faint vertical scan lines in bg */
+#signals::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background: repeating-linear-gradient(90deg,
+    transparent, transparent 99px,
+    rgba(200,65,10,0.015) 99px, rgba(200,65,10,0.015) 100px);
+}
+
+.signals-grid {
+  display:grid; grid-template-columns:repeat(2,1fr);
+  gap:60px; margin-top:60px; position:relative;
+}
+.signal-block {
+  position:relative; padding-left:28px;
+  border-left:1px solid var(--smoke); transition:border-color 0.3s;
+}
+.signal-block:hover { border-left-color:var(--ember); }
+/* Animated fill indicator */
+.signal-block::before {
+  content:''; position:absolute; left:-1px; top:0; width:1px; height:0;
+  background: linear-gradient(to bottom, var(--ember), transparent);
+  transition:height 0.6s ease; box-shadow:0 0 6px rgba(200,65,10,0.5);
+}
+.signal-block:hover::before { height:100%; }
+
+.signal-label {
+  font-family:'Space Mono',monospace; font-size:8px; color:var(--ember);
+  letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; opacity:0.75;
+}
+.signal-block h3 {
+  font-family:'Bebas Neue',sans-serif; font-size:26px;
+  color:var(--light); margin-bottom:16px; letter-spacing:1px;
+}
+.signal-block p { font-size:13px; line-height:1.95; color:var(--ash); }
+
+.chat-fragment {
+  background:rgba(200,65,10,0.025);
+  border:1px solid rgba(58,58,74,0.6); border-left:2px solid var(--ember);
+  padding:20px 24px; margin-top:20px;
+  font-family:'Space Mono',monospace; font-size:10.5px; line-height:1.85; color:var(--ash);
+  position:relative; overflow:hidden;
+}
+/* Ambient scan over chat */
+.chat-fragment::after {
+  content:''; position:absolute; left:0; right:0;
+  height:30%; top:-30%;
+  background: linear-gradient(to bottom, transparent, rgba(200,65,10,0.04), transparent);
+  animation: chat-scan 5s ease-in-out infinite;
+}
+@keyframes chat-scan { 0%{top:-30%} 100%{top:130%} }
+.chat-fragment .who {
+  color:var(--ember); font-size:8px; letter-spacing:2.5px;
+  text-transform:uppercase; margin-bottom:8px; display:flex; align-items:center; gap:8px;
+}
+.chat-fragment .who::before { content:'▸'; opacity:0.5; }
+
+/* ─── REACTOR ────────────────────────────────────── */
+#reactor { background:var(--reactor); position:relative; overflow:hidden; }
+
+/* Multi-ring breathing corona */
+#reactor::before {
+  content:''; position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:800px; height:800px;
+  background: radial-gradient(circle,
+    rgba(45,107,69,0.22) 0%,
+    rgba(45,107,69,0.08) 40%,
+    transparent 70%);
+  pointer-events:none;
+  animation: reactor-breathe 4s ease-in-out infinite;
+}
+#reactor::after {
+  content:''; position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:520px; height:520px;
+  border:1px solid rgba(45,107,69,0.12); border-radius:50%;
+  pointer-events:none;
+  animation: reactor-breathe 4s ease-in-out infinite reverse;
+}
+.reactor-ring2 {
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:300px; height:300px;
+  border:1px solid rgba(45,107,69,0.08); border-radius:50%;
+  pointer-events:none;
+  animation: reactor-breathe 4s 0.5s ease-in-out infinite;
+}
+@keyframes reactor-breathe {
+  0%,100%{transform:translate(-50%,-50%) scale(1);opacity:0.7}
+  50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}
+}
+
+.reactor-text { position:relative; z-index:2; max-width:800px; }
+.reactor-quote {
+  font-family:'Libre Baskerville',serif; font-style:italic;
+  font-size: clamp(20px,3.5vw,42px); line-height:1.5;
+  color:var(--light); margin-bottom:48px;
+}
+.reactor-quote em { color:var(--reactor-glow); font-style:normal; text-shadow:0 0 24px rgba(45,107,69,0.5); }
+.reactor-meta {
+  font-family:'Space Mono',monospace; font-size:9px;
+  color:rgba(45,107,69,0.65); letter-spacing:3px; text-transform:uppercase;
+}
+
+/* ─── PROFILE ────────────────────────────────────── */
+#profile { background:var(--deep); overflow:hidden; }
+/* Cold radial in top-right */
+#profile::before {
+  content:''; position:absolute; top:-80px; right:-80px;
+  width:360px; height:360px;
+  background: radial-gradient(circle, rgba(110,179,212,0.04) 0%, transparent 70%);
+  pointer-events:none; animation:profile-pulse 8s ease-in-out infinite;
+}
+@keyframes profile-pulse { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.15);opacity:1} }
+
+.profile-columns {
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:2px; margin-top:60px;
+}
+.profile-col {
+  background:var(--void); padding:40px 32px;
+  position:relative; overflow:hidden;
+}
+/* Top edge cold accent */
+.profile-col::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(110,179,212,0.15), transparent);
+}
+/* Right edge fill on hover */
+.profile-col::after {
+  content:''; position:absolute; top:0; right:0;
+  width:1px; height:0; background: linear-gradient(to bottom, var(--ember), transparent);
+  transition:height 0.6s ease; opacity:0.4;
+}
+.profile-col:hover::after { height:100%; }
+
+.profile-col-title {
+  font-family:'Bebas Neue',sans-serif; font-size:21px; color:var(--ember);
+  letter-spacing:2px; margin-bottom:28px; padding-bottom:16px;
+  border-bottom:1px solid var(--smoke);
+}
+.profile-item { display:flex; align-items:flex-start; gap:12px; margin-bottom:16px; }
+.profile-item::before {
+  content:'▸'; color:var(--ember); font-size:10px; margin-top:3px; flex-shrink:0;
+}
+.profile-item span { font-size:13px; line-height:1.75; color:var(--ash); }
+
+/* ─── SUBSTANCES ─────────────────────────────────── */
+#substances { background:var(--void); }
+.substance-text { max-width:780px; }
+.substance-text p { font-size:15px; line-height:2.05; color:var(--ash); margin-bottom:24px; }
+.substance-text p em { color:var(--ghost); }
+.substance-text blockquote {
+  border-left:2px solid var(--ember);
+  padding:20px 28px; margin:40px 0;
+  font-style:italic; font-size:18px; color:var(--light); line-height:1.75;
+  background:rgba(200,65,10,0.02); position:relative; overflow:hidden;
+}
+/* Huge ghost quote mark */
+.substance-text blockquote::before {
+  content:'"'; position:absolute; top:-20px; left:8px;
+  font-family:'Bebas Neue',sans-serif; font-size:100px;
+  color:rgba(200,65,10,0.04); line-height:1; pointer-events:none;
+}
+
+/* ─── COGNITION MAP ──────────────────────────────── */
+#cognition { background:var(--void); }
+/* Faint depth gradients */
+#cognition::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 15% 85%, rgba(200,65,10,0.025) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(110,179,212,0.015) 0%, transparent 45%);
+}
+
+.cognition-map {
+  position:relative; margin-top:60px;
+  display:grid; grid-template-columns:repeat(3,1fr); gap:2px;
+}
+.cog-node {
+  background:var(--deep); padding:40px 32px;
+  border:1px solid transparent; transition:all 0.4s;
+  position:relative; overflow:hidden;
+}
+/* Top-edge reveal */
+.cog-node::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  opacity:0; transition:opacity 0.4s;
+}
+.cog-node:hover { border-color:rgba(58,58,74,0.6); background:rgba(200,65,10,0.02); }
+.cog-node:hover::before { opacity:1; }
+/* Bottom corner notch */
+.cog-node::after {
+  content:''; position:absolute; bottom:0; right:0;
+  width:0; height:0; border-style:solid;
+  border-width:0 0 24px 24px;
+  border-color:transparent transparent var(--smoke) transparent;
+  opacity:0; transition:opacity 0.3s;
+}
+.cog-node:hover::after { opacity:1; }
+
+.cog-name {
+  font-family:'Bebas Neue',sans-serif; font-size:34px;
+  color:var(--light); letter-spacing:2px; margin-bottom:8px;
+}
+.cog-discovery-label {
+  font-family:'Space Mono',monospace; font-size:8px; color:var(--ember);
+  letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; opacity:0.75;
+}
+.cog-discovery {
+  font-style:italic; font-size:13.5px; color:var(--gold); margin-bottom:16px; line-height:1.5;
+}
+.cog-node p { font-size:12px; line-height:1.85; color:var(--ash); }
+
+/* ─── JOURNAL ────────────────────────────────────── */
+#journal { background:var(--deep); overflow:hidden; }
+
+.journal-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:2px; margin-top:60px;
+}
+.journal-fragment {
+  background:var(--void); padding:32px 28px;
+  position:relative; overflow:hidden;
+  opacity:0; transform:translateY(12px);
+  transition:opacity 0.55s ease, transform 0.55s ease;
+}
+.journal-fragment.visible { opacity:1; transform:translateY(0); }
+.journal-fragment:hover { background:rgba(196,168,90,0.02); }
+/* Corner tick */
+.journal-fragment::before {
+  content:''; position:absolute; top:0; right:0;
+  width:20px; height:20px;
+  border-top:1px solid rgba(200,65,10,0.2);
+  border-right:1px solid rgba(200,65,10,0.2);
+}
+/* Faint scan line pass */
+.journal-fragment::after {
+  content:''; position:absolute; left:0; right:0;
+  height:60%; top:-60%;
+  background: linear-gradient(to bottom, transparent, rgba(200,65,10,0.025), transparent);
+  animation: frag-scan 6s ease-in-out infinite;
+  animation-delay: var(--scan-delay, 0s);
+}
+@keyframes frag-scan { 0%{top:-60%} 100%{top:160%} }
+
+.journal-fdate {
+  font-family:'Space Mono',monospace; font-size:7px;
+  color:var(--ember); letter-spacing:3px; margin-bottom:16px; opacity:0.6; text-transform:uppercase;
+}
+.journal-fragment p {
+  font-style:italic; font-size:12px; line-height:1.95; color:var(--ash);
+  white-space:pre-line; display:-webkit-box;
+  -webkit-line-clamp:8; -webkit-box-orient:vertical; overflow:hidden;
+}
+
+/* ─── FINAL ──────────────────────────────────────── */
+#final {
+  background:var(--void); padding:160px 8vw;
+  text-align:center; position:relative; overflow:hidden;
+}
+/* Ghost watermark */
+#final::before {
+  content:'SWAPNIL';
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(120px,20vw,280px);
+  color:rgba(200,65,10,0.03); white-space:nowrap; pointer-events:none;
+  letter-spacing:8px;
+  animation: ghost-drift 12s ease-in-out infinite;
+}
+@keyframes ghost-drift {
+  0%,100%{opacity:0.7;letter-spacing:8px}
+  50%{opacity:1;letter-spacing:16px}
+}
+/* Cold lab micro-grid */
+#final::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(110,179,212,0.008) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110,179,212,0.008) 1px, transparent 1px);
+  background-size:48px 48px;
+}
+
+.final-text { position:relative; z-index:2; max-width:640px; margin:0 auto; }
+.final-text p {
+  font-family:'Libre Baskerville',serif; font-style:italic;
+  font-size: clamp(16px,2.5vw,26px);
+  line-height:1.85; color:var(--ghost); margin-bottom:48px;
+}
+.final-text .em {
+  color:var(--ember); font-style:normal;
+  text-shadow:0 0 24px rgba(200,65,10,0.25);
+}
+.final-signature {
+  font-family:'Space Mono',monospace; font-size:9px;
+  color:var(--smoke-lt); letter-spacing:4px; text-transform:uppercase;
+  border-top:1px solid var(--smoke); padding-top:24px; display:inline-block;
+}
+
+/* ─── SYSTEM FOOTER ──────────────────────────────── */
+.sys-footer {
+  background:var(--deep); border-top:1px solid var(--smoke);
+  padding:18px 8vw; display:flex; align-items:center;
+  justify-content:space-between; gap:24px;
+}
+.sys-footer-id {
+  font-family:'Space Mono',monospace; font-size:7px;
+  color:var(--smoke-lt); letter-spacing:3px; text-transform:uppercase;
+}
+.sys-footer-spectrum {
+  display:flex; align-items:flex-end; gap:2px;
+  height:18px; flex:1; max-width:180px;
+}
+.spec-bar {
+  flex:1; background:var(--ember); border-radius:1px 1px 0 0; opacity:0.35;
+}
+.sys-footer-status {
+  font-family:'Space Mono',monospace; font-size:7px;
+  color:var(--ice); letter-spacing:2px; display:flex; align-items:center; gap:8px; opacity:0.5;
+}
+.sys-footer-status::before {
+  content:''; width:4px; height:4px;
+  background:var(--ice); border-radius:50%; box-shadow:0 0 8px var(--ice);
+  animation:dot-pulse 1.6s ease-in-out infinite;
+}
+
+/* ─── SELECTION ──────────────────────────────────── */
+::selection { background:var(--ember); color:var(--void); }
+
+/* ─── RESPONSIVE ─────────────────────────────────── */
+@media (max-width:900px) {
+  .core-grid { grid-template-columns:1fr; }
+  .poems-container { grid-template-columns:1fr; }
+  .signals-grid { grid-template-columns:1fr; }
+  .profile-columns { grid-template-columns:1fr; }
+  .cognition-map { grid-template-columns:1fr; }
+  .journal-grid { grid-template-columns:repeat(2,1fr); }
+  .hero-telem { display:none; }
+  #cursor-line-h, #cursor-line-v { display:none; }
+}
+@media (max-width:540px) { .journal-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- CURSOR SYSTEM -->
+<div id="cursor-outer"></div>
+<div id="cursor-inner"></div>
+<div id="cursor-line-h"></div>
+<div id="cursor-line-v"></div>
+
+<!-- READING PROGRESS -->
+<div class="reading-bar" id="readingBar"></div>
+
+<!-- SYSTEM HUD -->
+<div class="sys-hud">
+  <div class="sys-hud-time" id="hudTime">00:00:00</div>
+  <div class="sys-hud-date" id="hudDate">MAY 2026</div>
+  <div class="sys-hud-status">PROCESS·ACTIVE</div>
+  <div class="sys-hud-bars" id="hudBars"></div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>RECURSIVE COGNITION</span><span class="dim">◦</span>
+    <span>SYMBOLIC COMPRESSION</span><span class="dim">◦</span>
+    <span>ASSOCIATIVE BANDWIDTH</span><span class="dim">◦</span>
+    <span class="cold">28.5355°N 77.3910°E</span><span class="dim">◦</span>
+    <span>AMITY UNIVERSITY — NOIDA</span><span class="dim">◦</span>
+    <span>FL STUDIO / ABLETON / 138 BPM / D#</span><span class="dim">◦</span>
+    <span>B.DES UX/UI + IGNOU PSYCH</span><span class="dim">◦</span>
+    <span>DARK PSYTRANCE / TRAP</span><span class="dim">◦</span>
+    <span>EXPERIENCE DESIGN CLUB — LEAD</span><span class="dim">◦</span>
+    <span class="cold">WANDERING FIRE → REACTOR</span><span class="dim">◦</span>
+    <span>RECURSIVE COGNITION</span><span class="dim">◦</span>
+    <span>SYMBOLIC COMPRESSION</span><span class="dim">◦</span>
+    <span>ASSOCIATIVE BANDWIDTH</span><span class="dim">◦</span>
+    <span class="cold">28.5355°N 77.3910°E</span><span class="dim">◦</span>
+    <span>AMITY UNIVERSITY — NOIDA</span><span class="dim">◦</span>
+    <span>FL STUDIO / ABLETON / 138 BPM / D#</span><span class="dim">◦</span>
+    <span>B.DES UX/UI + IGNOU PSYCH</span><span class="dim">◦</span>
+    <span>DARK PSYTRANCE / TRAP</span><span class="dim">◦</span>
+    <span>EXPERIENCE DESIGN CLUB — LEAD</span><span class="dim">◦</span>
+    <span class="cold">WANDERING FIRE → REACTOR</span><span class="dim">◦</span>
+  </div>
+</div>
+
+<!-- ═══════ HERO ════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-corona"></div>
+
+  <!-- Telemetry sidebar -->
+  <div class="hero-telem">
+    <div class="telem-row">
+      <span class="telem-label">COGNITION</span>
+      <div class="telem-track"><div class="telem-fill" id="t1" style="width:92%"></div></div>
+      <span class="telem-val">0.92</span>
+    </div>
+    <div class="telem-row">
+      <span class="telem-label">COMPRESSION</span>
+      <div class="telem-track"><div class="telem-fill" id="t2" style="width:87%;animation-delay:0.3s"></div></div>
+      <span class="telem-val">0.87</span>
+    </div>
+    <div class="telem-row">
+      <span class="telem-label">VOLTAGE</span>
+      <div class="telem-track"><div class="telem-fill" id="t3" style="width:74%;animation-delay:0.6s"></div></div>
+      <span class="telem-val">0.74</span>
+    </div>
+    <div class="telem-row">
+      <span class="telem-label">SIGNAL</span>
+      <div class="telem-track"><div class="telem-fill" id="t4" style="width:96%;animation-delay:0.9s"></div></div>
+      <span class="telem-val">0.96</span>
+    </div>
+    <div class="telem-row">
+      <span class="telem-label">STABILITY</span>
+      <div class="telem-track"><div class="telem-fill" id="t5" style="width:68%;animation-delay:1.2s"></div></div>
+      <span class="telem-val">0.68</span>
+    </div>
+    <div class="telem-row">
+      <span class="telem-label">BPM</span>
+      <div class="telem-track"><div class="telem-fill" id="t6" style="width:100%;background:linear-gradient(90deg,var(--ice),var(--flame));animation-delay:0.2s"></div></div>
+      <span class="telem-val">138</span>
+    </div>
+  </div>
+
+  <!-- Waveform canvas -->
+  <canvas class="hero-waveform-strip" id="heroWave"></canvas>
+
+  <div class="hero-number">
+    COGNITIVE ARCHITECTURE — DOCUMENT 001
+    <span class="hero-number-dot"></span>
+  </div>
+
+  <h1 class="hero-title">
+    SWAP<span class="fire" data-g="NIL">NIL</span><br>
+    KARKI
+  </h1>
+
+  <p class="hero-sub">
+    Not a romance history. Not an emotional diary.<br>
+    The evolution of a consciousness architecture learning<br>
+    how to integrate, transmit, stabilise, and sustain.
+  </p>
+
+  <div class="hero-coords">
+    28.5355°N 77.3910°E
+    <span>·</span>
+    NOIDA, UP
+    <span>·</span>
+    MAY 2026
+    <span>·</span>
+    ONGOING
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    ENTER THE SYSTEM
+  </div>
+</section>
+
+<!-- MARQUEE 1 -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span>EARLIER — A WANDERING FIRE</span><span>•</span>
+    <span>NOW — A REACTOR BUILDING A CITY AROUND ITSELF</span><span>•</span>
+    <span>EARLIER — EXPLOSIVE EMERGENCE</span><span>•</span>
+    <span>NOW — SUSTAINABLE INFRASTRUCTURE</span><span>•</span>
+    <span>EARLIER — A WANDERING FIRE</span><span>•</span>
+    <span>NOW — A REACTOR BUILDING A CITY AROUND ITSELF</span><span>•</span>
+    <span>EARLIER — EXPLOSIVE EMERGENCE</span><span>•</span>
+    <span>NOW — SUSTAINABLE INFRASTRUCTURE</span><span>•</span>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════ CORE ════════════════════════════════════ -->
+<section id="core">
+  <div class="section-label">COGNITIVE SUBSTRATE</div>
+  <h2 class="section-title">THE<br>ARCHITECTURE</h2>
+
+  <div class="core-grid">
+    <div class="core-cell" data-n="01">
+      <div class="cell-heatmap" id="hm-01"></div>
+      <div class="cell-signal-bar"></div>
+      <div class="core-cell-label">Primary Mode</div>
+      <h3>RECURSIVE COGNITION<br>UNDER LIVE CONDITIONS</h3>
+      <p>Not thinking about interaction. Thinking <em>through</em> interaction itself. When the room is alive, the system fires. When it's dead, the system suffocates. High associative bandwidth — ideas cross-link faster than language can follow. Every conversation is a live lab.</p>
+    </div>
+    <div class="core-cell" data-n="02">
+      <div class="cell-heatmap" id="hm-02"></div>
+      <div class="cell-signal-bar" style="animation-delay:0.5s"></div>
+      <div class="core-cell-label">Secondary Mode</div>
+      <h3>SYMBOLIC<br>COMPRESSION</h3>
+      <p>Poems aren't decoration. They're compression algorithms. 238+ journal entries. 26 poems. Three languages — English, Hindi, Urdu — often in the same sentence. What can't be said in prose gets collapsed into image. Language as architecture, not expression.</p>
+    </div>
+    <div class="core-cell" data-n="03">
+      <div class="cell-heatmap" id="hm-03"></div>
+      <div class="cell-signal-bar" style="animation-delay:1s"></div>
+      <div class="core-cell-label">Operating System</div>
+      <h3>SYSTEMS-THINKING<br>BY DEFAULT</h3>
+      <p>Club as discourse system. Relationships as cognitive discovery events. Music as frequency analysis. Bodies as environments. Everything is a system that can be mapped, modelled, intervened in — or deliberately left alone. Observation without intervention is itself a design decision.</p>
+    </div>
+    <div class="core-cell" data-n="04">
+      <div class="cell-heatmap" id="hm-04"></div>
+      <div class="cell-signal-bar" style="animation-delay:1.5s"></div>
+      <div class="core-cell-label">Environmental Dependency</div>
+      <h3>MEANING<br>EXTRACTION ENGINE</h3>
+      <p>Needs conceptual emergence. Needs symbolic movement. Needs emotionally and intellectually alive interaction. Without it: underutilisation, irritability, internal retreat. Not laziness — a reactor with no fuel source. The Niharika phase revealed that stability doesn't suppress this. It amplifies it.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ TIMELINE ════════════════════════════════ -->
+<section id="timeline">
+  <div class="section-label">RELATIONAL COGNITION MAP</div>
+  <h2 class="section-title">EACH PERSON<br>WAS A<br>DISCOVERY</h2>
+
+  <div class="timeline-track">
+    <div class="timeline-flow-particle"></div>
+
+    <div class="timeline-event">
+      <div class="timeline-date">THE RAVE — INFLECTION POINT ZERO</div>
+      <h3>MUSKAN</h3>
+      <p class="timeline-discovery">"Cognitive states can merge into one experiential field"</p>
+      <p>The rave wasn't a party. It was the first lab demonstration that different cognitive states — body, philosophy, music, emotion — could run simultaneously rather than in sequence. After this, writing changed. Systems appeared where isolation existed before. The sensory fusion became the foundation.</p>
+    </div>
+
+    <div class="timeline-event">
+      <div class="timeline-date">PERSISTENCE PHASE</div>
+      <h3>KHUSHI</h3>
+      <p class="timeline-discovery">"States can persist across absence"</p>
+      <p>The lesson: emotional architecture doesn't require physical presence to remain active. Memory becomes living infrastructure. This changed the writing — echoes, silence, continuity without presence. Also the site of a critical failure: recognising that intelligence ≠ ethical integration. The coercion incident. The collapse. The reboot.</p>
+    </div>
+
+    <div class="timeline-event">
+      <div class="timeline-date">INTEROPERABILITY PHASE</div>
+      <h3>MEHEK</h3>
+      <p class="timeline-discovery">"States can communicate without collapsing"</p>
+      <p>Unlike Muskan's total fusion, Mehek introduced interoperability. Simultaneous participant and observer. Controlled permeability between selves. The cognitive architecture became less engulfment-based and more structurally layered. Two systems running in parallel, neither consuming the other.</p>
+    </div>
+
+    <div class="timeline-event">
+      <div class="timeline-date">LIVE THINKING PHASE + FRACTURE</div>
+      <h3>RISHIKA</h3>
+      <p class="timeline-discovery">"Unfinished cognition can be shared safely — until the framing breaks"</p>
+      <p>The chat shows it: 2am conversations about IBS and the emergency ward, capslock enthusiasm, "DON'T LISTEN FIRST THING IN THE MORNING", birthday dinners turned into existential dread. The "pause" message on March 7th — <em>"Let's pause abhi ke liye? That way I won't be constantly feeling neglected"</em> — proved that undefined relational systems eventually destabilise. Coherent reasoning can still make someone feel abandoned.</p>
+    </div>
+
+    <div class="timeline-event">
+      <div class="timeline-date">CO-GENERATIVE COGNITION PHASE</div>
+      <h3>ABHIRAM</h3>
+      <p class="timeline-discovery">"Recursive cognitive escalation is possible with humans, not just AI"</p>
+      <p>Before Abhiram: humans carried emotional bandwidth, AI carried cognitive bandwidth. The chats show the complexity — Hasiru website redesigns at 4am, Discord server architecture based on mythology, Designpreneurship event coordination, payment standoffs, <em>"Tu samajh tum don't just say it and leave it."</em> The dynamic revealed the deeper truth: the escalation agent was Swapnil himself all along. Different people amplify or stabilise it differently.</p>
+    </div>
+
+    <div class="timeline-event">
+      <div class="timeline-date">STABLE INFRASTRUCTURE PHASE — PRESENT</div>
+      <h3>NIHARIKA</h3>
+      <p class="timeline-discovery">"Escalation and stability can coexist"</p>
+      <p>The chat shows 4am conversations about group theory and why humans need to belong. <em>"Because our breed is too weak to survive loneliness." "Oh I think we can."</em> Philosophy emerging at midnight the day before an exam. A shared systems-thinking register without either person collapsing into the other. The proof of concept: stability is not the opposite of intensity. It is the infrastructure that allows it to sustain.</p>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ POEMS ═══════════════════════════════════ -->
+<section id="poems">
+  <div class="section-label">SELECTED CORPUS — 238 ENTRIES</div>
+  <h2 class="section-title">THE COMPRESSION<br>ARCHIVE</h2>
+
+  <div class="poems-container">
+    <div class="poem-card">
+      <div class="poem-card-n">01</div>
+      <div class="poem-lang">ENGLISH / HINDI</div>
+      <h4>FALLACY OF BELIEF IN A SYSTEM</h4>
+      <div class="poem-excerpt">So deeply entrenched lies patriarchy
+The participants and the victims
+Both realise the gravity
+But are conspiratorious at most
+They lie and cheat
+Using the tools of the ones they oppose</div>
+      <div class="poem-date">APR 2026 — PSYTRANCE ARRANGEMENT IN PROGRESS</div>
+    </div>
+
+    <div class="poem-card">
+      <div class="poem-card-n">02</div>
+      <div class="poem-lang">HINDI / URDU</div>
+      <h4>AFSANAY</h4>
+      <div class="poem-excerpt">baitha hai tu iss jahan mei
+na koi tere paas hai
+tere paas mei baitha ek khaas hai
+ussi se karta baat hai
+tu
+
+afsanay hi likhta hai tu
+tere haath mei bas kalam ka hi
+inaam hai</div>
+      <div class="poem-date">JUN 2025 — FIRST COMPILED</div>
+    </div>
+
+    <div class="poem-card">
+      <div class="poem-card-n">03</div>
+      <div class="poem-lang">ENGLISH</div>
+      <h4>WARRIOR IN A GARDEN</h4>
+      <div class="poem-excerpt">Jun 2025
+The warrior who came
+to tend a garden
+found only ash
+where flowers grew
+
+The garden remembered
+what the warrior
+would not let himself grieve</div>
+      <div class="poem-date">JUN 2025 — WRITTEN IN ALTERED STATE</div>
+    </div>
+
+    <div class="poem-card">
+      <div class="poem-card-n">04</div>
+      <div class="poem-lang">HINDI</div>
+      <h4>KAGAZ</h4>
+      <div class="poem-excerpt">Apr 2025
+The paper remembers
+what the hand refuses to claim
+what was written
+in borrowed light</div>
+      <div class="poem-date">APR 2025</div>
+    </div>
+
+    <div class="poem-card">
+      <div class="poem-card-n">05</div>
+      <div class="poem-lang">ENGLISH</div>
+      <h4>THE OBSERVER POEM</h4>
+      <div class="poem-excerpt">i see everything
+i intervene rarely
+because intervening,
+is an act which destroys the
+observation of the system
+
+i get bombarded by logic
+these are not the problems of the observer.
+the silent observer observes all,
+resolves arrears, uses independently,
+observing and existing.</div>
+      <div class="poem-date">MAY 2026 — SENT TO NIHARIKA AT 9:26AM</div>
+    </div>
+
+    <div class="poem-card">
+      <div class="poem-card-n">06</div>
+      <div class="poem-lang">MULTILINGUAL</div>
+      <h4>DAWN / FIRE SERIES</h4>
+      <div class="poem-excerpt">"dawn extinguishes the moon,
+the life-giving fire burns the effigy,
+the bubble bursts when a child touches it."
+there is no guarantee of beauty
+creating something beautiful,
+but humans are simple creatures —
+we decide the value of beauty</div>
+      <div class="poem-date">MAY 2026 — RECENT SERIES</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ SIGNALS ══════════════════════════════════ -->
+<section id="signals">
+  <div class="section-label">RAW SIGNAL EXTRACTION</div>
+  <h2 class="section-title">WHAT THE<br>CHATS REVEAL</h2>
+
+  <div class="signals-grid">
+    <div class="signal-block">
+      <div class="signal-label">From: Niharika Chat / Apr 2026</div>
+      <h3>PHILOSOPHY AT MIDNIGHT</h3>
+      <p>The night before an exam. 11:46pm. Neither of them studied. Instead: a live seminar on group theory, belonging, weakness, and whether loneliness can be survived. The exam was still taken. The conversation was more important.</p>
+      <div class="chat-fragment">
+        <div class="who">NIHARIKA</div>
+        "Because our breed is too weak to survive loneliness"
+        <br><br>
+        <div class="who">SWAPPY</div>
+        "Oh I think we can. but it's MUCH easier to just go w the flow of finding whatever purpose is cool at that point"
+      </div>
+    </div>
+
+    <div class="signal-block">
+      <div class="signal-label">From: Abhiram Chat / Mar 2026</div>
+      <h3>THE TENSION ARCHITECTURE</h3>
+      <p>Event coordination as a stress test. The IIT Delhi Designpreneurship workshop — email drafts, permission chains, Sreekant's unreliability, money owed. The chats show Swapnil's precise, systems-thinking pressure alongside Abhiram's body-first, reactive mode. Two mirrored architectures. Inverted load-bearing structures.</p>
+      <div class="chat-fragment">
+        <div class="who">SWAPPY — 23 FEB 2026</div>
+        "Brand philosophy → brand expression → website architecture. The simple transitions of the images of societies makes it look cheap. TOO SIMPLE AND TEMPLATEY EVEN FOR DATA ANALYTICS"
+      </div>
+    </div>
+
+    <div class="signal-block">
+      <div class="signal-label">From: Rishika Chat / Feb 2026</div>
+      <h3>THE PAUSE THAT SPOKE</h3>
+      <p>"Let's pause abhi ke liye? That way I won't be constantly feeling neglected and you won't have to deal with guilt." March 7th, 8:13am. The cleanest articulation of what undefined relational systems do — they destabilise. But also: Rishika laughing at 4am about Nissin noodles, planning a bong as a birthday gift, emergency wards, IBS, karaoke. The warmth was real. The framing was undefined.</p>
+      <div class="chat-fragment">
+        <div class="who">SWAPPY — 4AM</div>
+        "Also this is a bit loong but it's just me talking to you about what's been going in my life AND i miss us but this space is working rn"
+      </div>
+    </div>
+
+    <div class="signal-block">
+      <div class="signal-label">From: entries.csv / Multiple Dates</div>
+      <h3>THE JOURNAL AS SYSTEM</h3>
+      <p>238 entries spanning August 2023 to May 2026. Dreams, spirals, hypomanic episodes documented clinically, poetry erupting mid-prose, 4am confessions, coercion guilt, rave recaps, gym logs, debt tracking. Not a diary. A running cognitive state monitor. The writing knows when the writer is fractured.</p>
+      <div class="chat-fragment">
+        <div class="who">ENTRY — JAN 2025</div>
+        "4:40 am. I feel like I've not accomplished anything worthwhile."
+        <br><br>
+        <div class="who">ENTRY — MAY 2026</div>
+        "building a map of sound / a navigator of frequencies, a compass of emotions"
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ PROFILE ══════════════════════════════════ -->
+<section id="profile">
+  <div class="section-label">SYSTEM SPECIFICATIONS</div>
+  <h2 class="section-title">THE<br>PROFILE</h2>
+
+  <div class="profile-columns">
+    <div class="profile-col">
+      <div class="profile-col-title">INPUTS THAT ACTIVATE</div>
+      <div class="profile-item"><span>Intellectually alive conversation with real stakes</span></div>
+      <div class="profile-item"><span>Conceptual emergence — ideas mutating mid-discussion</span></div>
+      <div class="profile-item"><span>Music production at 138 BPM in altered states</span></div>
+      <div class="profile-item"><span>Systems that can be mapped and broken</span></div>
+      <div class="profile-item"><span>Multilingual poetry as compression algorithm</span></div>
+      <div class="profile-item"><span>Dark psytrance / techno as full-body philosophy</span></div>
+      <div class="profile-item"><span>Problems without obvious solutions</span></div>
+      <div class="profile-item"><span>HPMC at night with the right people</span></div>
+    </div>
+    <div class="profile-col">
+      <div class="profile-col-title">WHAT DESTABILISES</div>
+      <div class="profile-item"><span>Semantic inconsistency — people saying one thing, meaning another</span></div>
+      <div class="profile-item"><span>Low-bandwidth environments where no one is truly present</span></div>
+      <div class="profile-item"><span>Undefined relational frames — what are we?</span></div>
+      <div class="profile-item"><span>Passive-aggressive signaling without direct articulation</span></div>
+      <div class="profile-item"><span>People who confuse gentleness with agreement</span></div>
+      <div class="profile-item"><span>Commitments that evaporate without explanation</span></div>
+      <div class="profile-item"><span>Sharp sounds without warning (ADHD / sensory)</span></div>
+      <div class="profile-item"><span>Dependence mythology — the "chosen catalyst" illusion</span></div>
+    </div>
+    <div class="profile-col">
+      <div class="profile-col-title">TECHNICAL COORDINATES</div>
+      <div class="profile-item"><span>B.Des UX/UI — Amity University Noida</span></div>
+      <div class="profile-item"><span>IGNOU Psychology — parallel track</span></div>
+      <div class="profile-item"><span>FL Studio + Ableton — dark psytrance, trap</span></div>
+      <div class="profile-item"><span>AMD RX 6600 / Ryzen 5 5500 — no laptop (RIP Acer Nitro)</span></div>
+      <div class="profile-item"><span>FiiO JD1 IEMs + Sennheiser HD 560S (sensory regulation)</span></div>
+      <div class="profile-item"><span>Push/pull/legs gym split — body as system</span></div>
+      <div class="profile-item"><span>Experience Design Club — facilitative lead</span></div>
+      <div class="profile-item"><span>Mahavira Apartments, Sector 29, Noida</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ SUBSTANCES ═══════════════════════════════ -->
+<section id="substances">
+  <div class="section-label">REGULATION SYSTEMS</div>
+  <h2 class="section-title">THE VOLTAGE<br>THEORY</h2>
+
+  <div class="substance-text">
+    <p>The question was never <em>why the substances.</em> The question was what they do to a system already running at high recursive pressure. The answer, extracted from the journals and confirmed by observation: they reduce cognitive voltage.</p>
+    <blockquote>
+      "Swappy toh nashe mein zyaada sahi lagein hai" — because the sober baseline already appears highly activated externally. Substances dampen the outward signal, not the internal one.
+    </blockquote>
+    <p>Weed specifically: lowers aggression, reduces outward escalation, turns attention inward, slows recursive pressure, stabilises the nervous system. Not escapism. Regulation. Later, studio culture and live sessions externalised this into craft — turning the dampened state into directed production. 138 BPM in D#. Dark industrial architecture.</p>
+    <p>The deeper conclusion stayed constant through all variations: <em>the cognition originates internally, not chemically.</em> The chemistry only changes the display settings. Now: ADHD medication pending. New regulation infrastructure incoming. The system evolves its own maintenance protocols.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ REACTOR ══════════════════════════════════ -->
+<section id="reactor">
+  <div class="reactor-ring2"></div>
+  <div class="section-label" style="color:var(--reactor-glow);opacity:0.7">CURRENT STATE — MAY 2026</div>
+  <div class="reactor-text">
+    <div class="reactor-quote">
+      Earlier, the mind resembled <em>a wandering fire.</em><br>
+      Now it increasingly resembles<br>
+      <em>a reactor learning how to build a city around itself.</em>
+    </div>
+    <div class="reactor-meta">
+      TRANSITION: IGNITION → INFRASTRUCTURE — SUSTAINED COGNITION WITHOUT FRAGMENTATION
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ COGNITION ════════════════════════════════ -->
+<section id="cognition">
+  <div class="section-label">RELATIONAL TOPOLOGY</div>
+  <h2 class="section-title">PEOPLE AS<br>COGNITIVE<br>DISCOVERIES</h2>
+
+  <div class="cognition-map">
+    <div class="cog-node">
+      <div class="cog-name">ANANYA S.</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Intimacy can exist without existential engulfment"</div>
+      <p>Closeness ≠ mythology. Attraction can remain bounded. The first demonstration that emotional immersion can be temporary and reversible without being false.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">TOXIC ANANYA</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Self-awareness does not prevent self-deception"</div>
+      <p>Intelligence ≠ ethical integration. Observer consciousness ≠ moral immunity. The coercion, the guilt, the collapse of moral self-image. The hardest lesson. The most important maturation.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">RISHIKA</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Unfinished cognition can be shared safely — until framing destabilises"</div>
+      <p>Live thinking. Partial-state sharing. Warmth without performance. Then: undefined labels erode trust. The pause. The lesson about what "later" does to relational systems.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">ABHIRAM</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"You are the escalation agent — always were"</div>
+      <p>Recursive ideation with another human was possible. But the deeper realisation: the recursive pressure lived inside Swapnil all along. Different people amplify or stabilise it. No one generates it.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">NIHARIKA</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Stability is the infrastructure that allows sustained cognition"</div>
+      <p>Escalation + stability in the same frame. Emotional legibility. Low semantic instability. Systems, psychology, philosophy discussed at 1am the day before exams. The current reference point.</p>
+    </div>
+    <div class="cog-node">
+      <div class="cog-name">MUSKAN</div>
+      <div class="cog-discovery-label">Discovery</div>
+      <div class="cog-discovery">"Cognitive states can merge into one experiential field"</div>
+      <p>The rave. The first inflection point. Sensory fusion, emotional integration, philosophical-physical synchronisation. The moment that transformed writing from isolated expression into integrated systems.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ JOURNAL ══════════════════════════════════ -->
+<section id="journal">
+  <div class="section-label">ENTRY FRAGMENTS — 2023—2026</div>
+  <h2 class="section-title">THE RUNNING<br>STATE MONITOR</h2>
+
+  <div class="journal-grid">
+    <div class="journal-fragment" style="--scan-delay:0s">
+      <div class="journal-fdate">AUG 2023</div>
+      <p>"wow it's almost been a year since I started writing here. I've changed so much as a person it's incredible actually."</p>
+    </div>
+    <div class="journal-fragment" style="--scan-delay:0.7s">
+      <div class="journal-fdate">JAN 2025</div>
+      <p>"4:40 am. I feel like I've not accomplished anything worthwhile. Most of my time is spent imagining scenarios where I'm getting somewhere, rather than actually going."</p>
+    </div>
+    <div class="journal-fragment" style="--scan-delay:1.4s">
+      <div class="journal-fdate">JUL 2025</div>
+      <p>i fucked up today
+coerced ananya into making out
+forgot video was on
+sat with the weight of it
+and decided what I will not become again</p>
+    </div>
+    <div class="journal-fragment" style="--scan-delay:2.1s">
+      <div class="journal-fdate">OCT 2025</div>
+      <p>"I cannot cry
+a previous character I crafted
+looked down upon this vulnerability
+that character is gone
+but the habit of suppression
+remained like tenant squatting"</p>
+    </div>
+    <div class="journal-fragment" style="--scan-delay:2.8s">
+      <div class="journal-fdate">DEC 2025</div>
+      <p>"went to my first rave with this girl... dancing to techno feels like good emotional regulation — when I'm very high it is my favourite thing to do"</p>
+    </div>
+    <div class="journal-fragment" style="--scan-delay:3.5s">
+      <div class="journal-fdate">FEB 2026</div>
+      <p>"i sit and I wonder what becomes of the days that go by — are they wasted? accumulated? both?"</p>
+    </div>
+    <div class="journal-fragment" style="--scan-delay:4.2s">
+      <div class="journal-fdate">APR 2026</div>
+      <p>"iy actually hurts a lot that all I was trying to do was help and that ends up being the thing that causes the most damage"</p>
+    </div>
+    <div class="journal-fragment" style="--scan-delay:4.9s">
+      <div class="journal-fdate">MAY 2026</div>
+      <p>"building a map of sound
+a navigator of frequencies,
+a compass of emotions
+the sub-bass is the ground
+I stand on when everything
+else has been taken"</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MARQUEE 2 -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span>PROGRESSIVE INTEGRATION OF PREVIOUSLY SEPARATED COGNITIVE STATES</span><span>•</span>
+    <span>EMOTIONAL CONTINUITY WITHOUT FRAGMENTATION</span><span>•</span>
+    <span>GROUNDED ESCALATION</span><span>•</span>
+    <span>STABLE MEANING GENERATION</span><span>•</span>
+    <span>PROGRESSIVE INTEGRATION OF PREVIOUSLY SEPARATED COGNITIVE STATES</span><span>•</span>
+    <span>EMOTIONAL CONTINUITY WITHOUT FRAGMENTATION</span><span>•</span>
+    <span>GROUNDED ESCALATION</span><span>•</span>
+    <span>STABLE MEANING GENERATION</span><span>•</span>
+  </div>
+</div>
+
+<!-- ═══════ FINAL ════════════════════════════════════ -->
+<section id="final">
+  <div class="final-text">
+    <p>
+      The evolution is not emotional growth.<br>
+      It is not becoming <em class="em">"smarter."</em><br><br>
+      It is the progressive integration<br>
+      of previously separated cognitive states.<br><br>
+      Emotion. Philosophy. Music. Body.<br>
+      Identity. Social behaviour.<br><br>
+      The boundaries <em class="em">collapsed.</em><br>
+      The system <em class="em">integrated.</em><br>
+      The reactor <em class="em">learned to sustain.</em>
+    </p>
+    <div class="final-signature">
+      SWAPNIL S. KARKI — B.DES UX/UI — NOIDA — 2026<br>
+      DOCUMENT COMPILED: MAY 12, 2026
+    </div>
+  </div>
+</section>
+
+<!-- SYSTEM FOOTER -->
+<div class="sys-footer">
+  <div class="sys-footer-id">DOC-001 · COGNITIVE ARCHITECTURE · SSK-2026 · CLASSIFIED-ACTIVE</div>
+  <div class="sys-footer-spectrum" id="footSpectrum"></div>
+  <div class="sys-footer-status">SYSTEM ONLINE</div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════ */
+const cursorOuter = document.getElementById('cursor-outer');
+const cursorInner = document.getElementById('cursor-inner');
+const lineH = document.getElementById('cursor-line-h');
+const lineV = document.getElementById('cursor-line-v');
+let mx=0, my=0, ox=0, oy=0;
+
+document.addEventListener('mousemove', e => {
+  mx=e.clientX; my=e.clientY;
+  cursorInner.style.left = mx+'px';
+  cursorInner.style.top = my+'px';
+  lineH.style.top = my+'px';
+  lineV.style.left = mx+'px';
+});
+(function animCursor(){
+  ox += (mx-ox)*0.1; oy += (my-oy)*0.1;
+  cursorOuter.style.left = ox+'px';
+  cursorOuter.style.top = oy+'px';
+  requestAnimationFrame(animCursor);
+})();
+
+document.querySelectorAll('a,button,.poem-card,.core-cell,.cog-node,.signal-block').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursorOuter.style.width='48px';
+    cursorOuter.style.height='48px';
+    cursorOuter.style.borderColor='rgba(110,179,212,0.5)';
+    cursorOuter.style.mixBlendMode='difference';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursorOuter.style.width='32px';
+    cursorOuter.style.height='32px';
+    cursorOuter.style.borderColor='rgba(200,65,10,0.6)';
+    cursorOuter.style.mixBlendMode='normal';
+  });
+});
+
+/* ═══════════════════════════════════════
+   READING BAR
+═══════════════════════════════════════ */
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const p = (window.scrollY/(h.scrollHeight-h.clientHeight))*100;
+  document.getElementById('readingBar').style.width = p+'%';
+});
+
+/* ═══════════════════════════════════════
+   SYSTEM CLOCK
+═══════════════════════════════════════ */
+function pad(n){return String(n).padStart(2,'0');}
+function updateClock(){
+  const d=new Date();
+  document.getElementById('hudTime').textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  const days=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  document.getElementById('hudDate').textContent = days[d.getDay()]+' '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.2026';
+}
+updateClock(); setInterval(updateClock,1000);
+
+/* HUD activity bars */
+const hudBars=document.getElementById('hudBars');
+for(let i=0;i<6;i++){
+  const b=document.createElement('div');
+  b.className='sys-hud-bar';
+  const h0=Math.floor(Math.random()*4)+2;
+  const h1=Math.floor(Math.random()*8)+4;
+  b.style.setProperty('--h0',h0+'px');
+  b.style.setProperty('--h1',h1+'px');
+  b.style.setProperty('--d',(0.2+Math.random()*0.3).toFixed(2)+'s');
+  b.style.height=h0+'px';
+  b.style.animationDelay=(i*0.08)+'s';
+  hudBars.appendChild(b);
+}
+
+/* ═══════════════════════════════════════
+   HERO WAVEFORM CANVAS
+═══════════════════════════════════════ */
+const waveCanvas = document.getElementById('heroWave');
+if(waveCanvas){
+  const ctx = waveCanvas.getContext('2d');
+  let wt=0;
+  function resizeWave(){
+    waveCanvas.width=waveCanvas.offsetWidth;
+    waveCanvas.height=waveCanvas.offsetHeight;
+  }
+  resizeWave();
+  window.addEventListener('resize',resizeWave);
+  function drawWave(){
+    const W=waveCanvas.width, H=waveCanvas.height;
+    ctx.clearRect(0,0,W,H);
+
+    // Layer 1: main signal
+    ctx.beginPath();
+    ctx.strokeStyle='rgba(200,65,10,0.35)';
+    ctx.lineWidth=1.5;
+    for(let x=0;x<W;x++){
+      const t = x/W;
+      const y = H*0.5
+        + Math.sin(t*12+wt*0.8)*H*0.15
+        + Math.sin(t*7+wt*0.5)*H*0.08
+        + Math.sin(t*31+wt*1.2)*H*0.04;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    // Layer 2: cold echo
+    ctx.beginPath();
+    ctx.strokeStyle='rgba(110,179,212,0.12)';
+    ctx.lineWidth=1;
+    for(let x=0;x<W;x++){
+      const t = x/W;
+      const y = H*0.5
+        + Math.sin(t*9+wt*0.6+1.2)*H*0.12
+        + Math.sin(t*5+wt*0.35)*H*0.06;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    // Layer 3: noise spikes
+    ctx.strokeStyle='rgba(200,65,10,0.12)';
+    ctx.lineWidth=1;
+    for(let x=0;x<W;x+=4){
+      const spike = (Math.random()-0.5)*H*0.06*(Math.sin(x/W*Math.PI));
+      ctx.beginPath();
+      ctx.moveTo(x,H*0.5);
+      ctx.lineTo(x,H*0.5+spike);
+      ctx.stroke();
+    }
+
+    wt+=0.02;
+    requestAnimationFrame(drawWave);
+  }
+  drawWave();
+}
+
+/* ═══════════════════════════════════════
+   SPECTRAL HEATMAPS
+═══════════════════════════════════════ */
+const hmPalette=[
+  'rgba(200,65,10,0.7)','rgba(232,93,26,0.5)','rgba(200,65,10,0.35)',
+  'rgba(58,58,74,0.5)','rgba(196,168,90,0.3)','rgba(200,65,10,0.15)',
+  'rgba(110,179,212,0.12)','rgba(58,58,74,0.2)','rgba(200,65,10,0.5)',
+  'rgba(232,93,26,0.25)','rgba(196,168,90,0.15)','rgba(200,65,10,0.08)',
+];
+['hm-01','hm-02','hm-03','hm-04'].forEach(id=>{
+  const g=document.getElementById(id);
+  if(!g)return;
+  for(let i=0;i<64;i++){
+    const d=document.createElement('div');
+    d.className='hm';
+    d.style.background=hmPalette[Math.floor(Math.random()*hmPalette.length)];
+    d.style.borderRadius='1px';
+    g.appendChild(d);
+  }
+  // Animate heatmap: randomly swap cells
+  setInterval(()=>{
+    const cells=g.querySelectorAll('.hm');
+    const idx=Math.floor(Math.random()*64);
+    cells[idx].style.background=hmPalette[Math.floor(Math.random()*hmPalette.length)];
+    cells[idx].style.transition='background 0.4s';
+  },200);
+});
+
+/* ═══════════════════════════════════════
+   INTERSECTION OBSERVER
+═══════════════════════════════════════ */
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.12});
+document.querySelectorAll('.timeline-event,.journal-fragment').forEach(el=>io.observe(el));
+
+document.querySelectorAll('.journal-fragment').forEach((el,i)=>{ el.style.transitionDelay=(i*0.07)+'s'; });
+document.querySelectorAll('.timeline-event').forEach((el,i)=>{ el.style.transitionDelay=(i*0.1)+'s'; });
+
+/* ═══════════════════════════════════════
+   TITLE GLITCH
+═══════════════════════════════════════ */
+const title=document.querySelector('h1.hero-title');
+if(title){
+  title.addEventListener('mouseenter',()=>{
+    let n=0;
+    const t=setInterval(()=>{
+      if(n>5){clearInterval(t);title.style.transform='none';return;}
+      title.style.transform=`translate(${(Math.random()-.5)*6}px,${(Math.random()-.5)*3}px)`;
+      setTimeout(()=>{title.style.transform='none';},40);
+      n++;
+    },90);
+  });
+}
+
+/* ═══════════════════════════════════════
+   LIVE TELEMETRY ANIMATION
+═══════════════════════════════════════ */
+const telemIds=['t1','t2','t3','t4','t5'];
+const telemBase=[92,87,74,96,68];
+function animTelem(){
+  telemIds.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const v=Math.max(10,Math.min(100,telemBase[i]+(Math.random()-.5)*8));
+    el.style.width=v+'%';
+    const valEl=el.parentElement.parentElement.querySelector('.telem-val');
+    if(valEl) valEl.textContent=(v/100).toFixed(2);
+  });
+  setTimeout(animTelem, 1200+Math.random()*800);
+}
+animTelem();
+
+/* ═══════════════════════════════════════
+   FOOTER SPECTRUM
+═══════════════════════════════════════ */
+const footSpectrum=document.getElementById('footSpectrum');
+if(footSpectrum){
+  for(let i=0;i<28;i++){
+    const b=document.createElement('div');
+    b.className='spec-bar';
+    const h=Math.floor(Math.random()*80+10);
+    b.style.height=h+'%';
+    b.style.opacity=(0.2+Math.random()*0.35).toFixed(2);
+    footSpectrum.appendChild(b);
+  }
+  function animSpectrum(){
+    footSpectrum.querySelectorAll('.spec-bar').forEach(b=>{
+      b.style.height=Math.floor(Math.random()*80+10)+'%';
+      b.style.transition='height 0.12s ease';
+    });
+    setTimeout(animSpectrum, 130);
+  }
+  animSpectrum();
+}
+</script>
+</body>
+</html>

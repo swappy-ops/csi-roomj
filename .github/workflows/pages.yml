@@ -1,0 +1,43 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          rsync -av --exclude='.git' --exclude='.github' --exclude='_site' ./ _site/
+      - name: Verify build
+        run: |
+          test -s _site/assets/transcripts.js
+          test -s _site/cognition-v5/index.html
+          test -s _site/manifest.json
+          node -e "global.window={};eval(require('fs').readFileSync('_site/assets/transcripts.js','utf8'));const t=global.window.PHONEDATA_TRANSCRIPTS;if(!t||Object.keys(t).length!==16)process.exit(1)"
+          tail -c 20 _site/cognition-v5/index.html | grep -q "</html>"
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
